@@ -13,7 +13,8 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "make-admin": "tsx scripts/make-admin.ts",
     "i18n:check": "tsx scripts/check-i18n.ts",
-    "db:verify": "tsx scripts/verify-db-guards.ts"
+    "db:verify": "tsx scripts/verify-db-guards.ts",
+    "paypal:setup": "tsx scripts/paypal-setup.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

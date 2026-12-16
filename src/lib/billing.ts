@@ -1,0 +1,115 @@
+import "server-only";
+import { eq } from "drizzle-orm";
+import { db } from "@/db";
+import { gym } from "@/db/schema/app";
+import { audit } from "./audit";
+import { isLiveSubscription, stateFromSubscription, type PayPalSubscription } from "./billing-state";
+import { cancelSubscription, getSubscription, isAcceptedPlan } from "./paypal";
+
+export type SyncSource = "return" | "webhook" | "cron" | "owner";
+
+export type SyncResult =
+  | { ok: true; changed: boolean; status: string }
+  | { ok: false; reason: "plan" | "gym" | "stale" | "duplicate" };
+
+/**
+ * Applies a PayPal subscription (always freshly fetched from PayPal — never
+ * taken from a request body) to the gym it belongs to.
+ *
+ * - The gym comes from `custom_id`, which only our server sets.
+ * - A second live subscription for a gym that already pays is cancelled at
+ *   PayPal so the owner is never charged twice.
+ * - A replacement for a suspended/cancelled subscription takes over, and the
+ *   suspended one is cancelled so it cannot resume billing.
+ */
+export async function applySubscription(
+  sub: PayPalSubscription,
+  opts: { source: SyncSource; actorId?: string | null; expectGymId?: string },
+): Promise<SyncResult> {
+  if (!isAcceptedPlan(sub.plan_id)) {
+    console.warn("[billing] subscription on unknown plan ignored", sub.id, sub.plan_id);
+    return { ok: false, reason: "plan" };
+  }
+  const gymId = sub.custom_id;
+  if (!gymId || (opts.expectGymId && gymId !== opts.expectGymId)) return { ok: false, reason: "gym" };
+
+  const [before] = await db.select({ linked: gym.paypalSubscriptionId }).from(gym).where(eq(gym.id, gymId));
+  if (!before) return { ok: false, reason: "gym" };
+
+  // Another subscription is already linked: decide which one wins before locking.
+  let replaces: string | null = null;
+  if (before.linked && before.linked !== sub.id) {
+    if (!isLiveSubscription(sub)) return { ok: false, reason: "stale" }; // old/abandoned one
+    const other = await getSubscription(before.linked);
+    if (other.status === "ACTIVE" || other.status === "APPROVED") {
+      await cancelSubscription(sub.id, "Duplicate subscription: this gym already has an active one");
+      await audit(db, {
+        gymId,
+        actorId: opts.actorId ?? null,
+        action: "billing.duplicate_canceled",
+        entityType: "gym",
+        entityId: gymId,
+        severity: "warning",
+        metadata: { kept: before.linked, canceled: sub.id, source: opts.source },
+      });
+      return { ok: false, reason: "duplicate" };
+    }
+    replaces = other.status === "SUSPENDED" ? before.linked : null;
+  }
+
+  const result = await db.transaction(async (tx) => {
+    const [g] = await tx.select().from(gym).where(eq(gym.id, gymId)).for("update");
+    if (!g) return { ok: false, reason: "gym" } as const;
+    if (g.paypalSubscriptionId !== before.linked) return { ok: false, reason: "stale" } as const; // raced; next event/sync settles it
+
+    const next = stateFromSubscription(g, sub);
+    const linkChanged = g.paypalSubscriptionId !== sub.id;
+    const statusChanged = next !== null && next.billingStatus !== g.billingStatus;
+    const periodChanged = next !== null && next.currentPeriodEnd?.getTime() !== g.currentPeriodEnd?.getTime();
+    if (!linkChanged && !statusChanged && !periodChanged) return { ok: true, changed: false, status: g.billingStatus } as const;
+
+    await tx
+      .update(gym)
+      .set({
+        paypalSubscriptionId: sub.id,
+        ...(next ? { billingStatus: next.billingStatus, currentPeriodEnd: next.currentPeriodEnd } : {}),
+      })
+      .where(eq(gym.id, gymId));
+
+    if (linkChanged) {
+      await audit(tx, {
+        gymId,
+        actorId: opts.actorId ?? null,
+        action: "billing.subscription_linked",
+        entityType: "gym",
+        entityId: gymId,
+        metadata: { subscriptionId: sub.id, previous: g.paypalSubscriptionId, paypalStatus: sub.status, source: opts.source },
+      });
+    }
+    if (statusChanged) {
+      const to = next!.billingStatus;
+      await audit(tx, {
+        gymId,
+        actorId: opts.actorId ?? null,
+        action: "billing.status_changed",
+        entityType: "gym",
+        entityId: gymId,
+        severity: to === "past_due" || to === "canceled" ? "warning" : "info",
+        metadata: { from: g.billingStatus, to, paypalStatus: sub.status, subscriptionId: sub.id, source: opts.source },
+      });
+    }
+    return { ok: true, changed: true, status: next?.billingStatus ?? g.billingStatus } as const;
+  });
+
+  if (result.ok && replaces) {
+    await cancelSubscription(replaces, "Replaced by a new subscription").catch((e) => console.error("[billing] could not cancel replaced subscription", replaces, e));
+  }
+  return result;
+}
+
+/** Re-reads a gym's linked subscription from PayPal and applies it. */
+export async function syncGymBilling(gymId: string, source: SyncSource, actorId?: string | null) {
+  const [g] = await db.select({ linked: gym.paypalSubscriptionId }).from(gym).where(eq(gym.id, gymId));
+  if (!g?.linked) return null;
+  return applySubscription(await getSubscription(g.linked), { source, actorId, expectGymId: gymId });
+}

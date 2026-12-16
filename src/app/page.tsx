@@ -24,6 +24,8 @@ import { ThemeToggle } from "@/components/app/theme-toggle";
 import { buttonVariants } from "@/components/ui/button";
 import { getSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
+import { formatDh } from "@/lib/money";
+import { platformPriceMad } from "@/lib/pricing";
 
 type T = Awaited<ReturnType<typeof getTranslations>>;
 
@@ -190,6 +192,7 @@ export default async function LandingPage() {
   const t = await getTranslations();
   const session = await getSession();
   const primaryHref = session ? "/dashboard" : "/sign-up";
+  const price = platformPriceMad();
   const primaryLabel = session ? t("landing.openApp") : t("landing.ctaLong");
 
   const redBtn = "h-12 rounded-xl bg-red-600 px-6 text-base font-semibold text-white shadow-[0_10px_30px_-10px_rgb(220_38_38/0.8)] hover:bg-red-500";
@@ -488,6 +491,12 @@ export default async function LandingPage() {
                   <p className="font-display text-2xl font-bold uppercase">{t("landing.planName")}</p>
                   <span className="rounded-full bg-red-600 px-3 py-1 text-xs font-semibold">{t("landing.planTrial")}</span>
                 </div>
+                {price ? (
+                  <p className="mt-5 flex items-baseline gap-2">
+                    <span className="font-display text-6xl leading-none font-extrabold tabular">{formatDh(price * 100)}</span>
+                    <span className="text-sm text-white/50">{t("billing.perMonth")}</span>
+                  </p>
+                ) : null}
                 <ul className="mt-6 grid gap-3 sm:grid-cols-2">
                   {["f1", "f2", "f3", "f4", "f5", "f6"].map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-sm text-white/80">

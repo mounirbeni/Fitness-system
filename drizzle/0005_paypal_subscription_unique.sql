@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "gym_paypal_subscription_uidx" ON "gym" USING btree ("paypal_subscription_id") WHERE "gym"."paypal_subscription_id" is not null;

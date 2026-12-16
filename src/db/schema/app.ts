@@ -71,7 +71,7 @@ export const gym = pgTable("gym", {
   currency: text().notNull().default("MAD"),
   /** Colour theme chosen by the owner (allow-list in src/lib/themes.ts). */
   theme: text({ enum: GYM_THEME_IDS }).notNull().default("crimson"),
-  /** Platform subscription state (PayPal, phase 2). */
+  /** Platform subscription state, kept in sync with PayPal (src/lib/billing.ts). */
   billingStatus: text({ enum: BILLING_STATUSES }).notNull().default("trialing"),
   trialEndsAt: timestamp({ withTimezone: true }).notNull(),
   currentPeriodEnd: timestamp({ withTimezone: true }),
@@ -79,7 +79,10 @@ export const gym = pgTable("gym", {
   suspendedReason: text(),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
-});
+}, (t) => [
+  // One PayPal subscription can never be linked to two gyms.
+  uniqueIndex("gym_paypal_subscription_uidx").on(t.paypalSubscriptionId).where(sql`${t.paypalSubscriptionId} is not null`),
+]);
 
 export const staffMember = pgTable(
   "staff_member",

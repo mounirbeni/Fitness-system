@@ -463,6 +463,13 @@
       "trial_extended": "Trial extended by the platform",
       "gym_suspended": "Gym suspended by the platform",
       "gym_reactivated": "Gym reactivated by the platform"
+    },
+    "billing": {
+      "checkout_started": "PayPal checkout started",
+      "subscription_linked": "PayPal subscription linked",
+      "status_changed": "Subscription status changed",
+      "cancel_requested": "Subscription cancelled by the owner",
+      "duplicate_canceled": "Duplicate PayPal subscription cancelled"
     }
   },
   "auditKeys": {
@@ -529,7 +536,48 @@
     "paypalSoonText": "Monthly card payment (Moroccan cards included) through PayPal is arriving very soon. Your trial continues in the meantime.",
     "dataSafe": "Your data is kept safe, even if a payment is late.",
     "trialBanner": "{days, plural, =0 {Last day of your free trial.} one {# day left in your free trial.} other {# days left in your free trial.}}",
-    "readOnlyBanner": "Your gym is read-only. Reactivate your subscription to record new operations."
+    "readOnlyBanner": "Your gym is read-only. Reactivate your subscription to record new operations.",
+    "nextPayment": "Next payment",
+    "trialStillRunning": "Your free trial runs until {date}: nothing is charged before then.",
+    "pastDueTitle": "The last payment didn’t go through",
+    "pastDueText": "PayPal will retry automatically. Your gym stays fully usable until {date}. Update your card or pay with another card.",
+    "updateCard": "Update my card on PayPal",
+    "refresh": "Refresh",
+    "refreshed": "Status updated from PayPal.",
+    "canceledUntil": "Subscription cancelled. You keep full access until {date}.",
+    "canceledExpired": "Subscription cancelled. Subscribe again to get full access back — your data is intact.",
+    "suspendedText": "This gym was suspended by the AtlasFit team. Contact us to reactivate it.",
+    "manageOnPaypal": "Manage payment on PayPal",
+    "cancel": "Cancel",
+    "cancelTitle": "Cancel the subscription?",
+    "cancelText": "Renewals stop immediately. Your data is kept and you can subscribe again at any time.",
+    "cancelTextUntil": "Renewals stop. You keep full access until {date}, then the gym becomes read-only. Your data is kept.",
+    "keep": "Keep my subscription",
+    "cancelConfirm": "Yes, cancel",
+    "canceledToast": "Subscription cancelled.",
+    "planKicker": "One plan, everything included",
+    "perMonth": "/ month",
+    "chargedAs": "Charged {amount} per month via PayPal.",
+    "subscribePaypal": "Subscribe with PayPal",
+    "resubscribe": "Subscribe again with PayPal",
+    "payWithOtherCard": "Pay with another card",
+    "redirecting": "Redirecting to PayPal…",
+    "firstChargeOn": "Nothing is charged before {date}. Then it renews every month.",
+    "firstChargeNow": "First payment today, then it renews every month.",
+    "how1": "Moroccan bank cards accepted, with or without a PayPal account",
+    "how2": "Automatic renewal, PayPal receipt by email",
+    "how3": "Cancel in one click, no commitment",
+    "youAreSubscribed": "Your subscription is active. Thank you for your trust!",
+    "flash": {
+      "successTitle": "Subscription activated",
+      "successText": "Thank you! Your monthly payment is set up. PayPal emails you a receipt.",
+      "pendingTitle": "Payment being confirmed",
+      "pendingText": "PayPal is confirming your subscription. It usually takes under a minute: refresh the page.",
+      "canceledTitle": "Payment cancelled",
+      "canceledText": "You were not charged. You can try again whenever you like.",
+      "errorTitle": "We couldn’t confirm the subscription",
+      "errorText": "If you approved it on PayPal, your status will update automatically shortly. Otherwise, try again."
+    }
   },
   "landing": {
     "badge": "Built for gyms in Morocco",
@@ -739,7 +787,11 @@
     "already_member": "You’re already part of this gym.",
     "cannot_edit_self": "You can’t change your own access.",
     "photo_invalid": "Unsupported photo format (JPEG, PNG or WebP).",
-    "photo_too_large": "Photo is too large."
+    "photo_too_large": "Photo is too large.",
+    "billing_unavailable": "Online payment isn’t available yet.",
+    "billing_suspended": "This gym is suspended. Contact the AtlasFit team.",
+    "already_subscribed": "This gym already has an active subscription.",
+    "paypal_unavailable": "PayPal isn’t responding right now. Try again in a moment."
   },
   "validation": {
     "required": "Required.",

@@ -13,11 +13,12 @@ const vercelHost =
   process.env.VERCEL_ENV === "preview"
     ? (process.env.VERCEL_BRANCH_URL ?? process.env.VERCEL_URL)
     : undefined;
-const appUrl =
+export const appUrl = (
   process.env.BETTER_AUTH_URL ??
   (vercelHost ? `https://${vercelHost}` : undefined) ??
   process.env.NEXT_PUBLIC_APP_URL ??
-  "http://localhost:3000";
+  "http://localhost:3000"
+).replace(/\/+$/, "");
 
 /** Exact origins allowed to call auth endpoints (CSRF protection). */
 const trustedOrigins = Array.from(

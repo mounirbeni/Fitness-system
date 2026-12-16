@@ -463,6 +463,13 @@
       "trial_extended": "Essai prolongé par la plateforme",
       "gym_suspended": "Salle suspendue par la plateforme",
       "gym_reactivated": "Salle réactivée par la plateforme"
+    },
+    "billing": {
+      "checkout_started": "Paiement PayPal lancé",
+      "subscription_linked": "Abonnement PayPal associé",
+      "status_changed": "Statut de l’abonnement modifié",
+      "cancel_requested": "Abonnement résilié par le propriétaire",
+      "duplicate_canceled": "Abonnement PayPal en double annulé"
     }
   },
   "auditKeys": {
@@ -529,7 +536,48 @@
     "paypalSoonText": "Le paiement mensuel par carte (y compris marocaine) via PayPal arrive très prochainement. Votre essai continue d’ici là.",
     "dataSafe": "Vos données sont conservées, même en cas de retard de paiement.",
     "trialBanner": "{days, plural, =0 {Dernier jour de votre essai gratuit.} one {Il vous reste # jour d’essai gratuit.} other {Il vous reste # jours d’essai gratuit.}}",
-    "readOnlyBanner": "Votre salle est en lecture seule. Réactivez l’abonnement pour enregistrer de nouvelles opérations."
+    "readOnlyBanner": "Votre salle est en lecture seule. Réactivez l’abonnement pour enregistrer de nouvelles opérations.",
+    "nextPayment": "Prochain paiement",
+    "trialStillRunning": "Votre essai gratuit continue jusqu’au {date} : aucun débit avant.",
+    "pastDueTitle": "Le dernier paiement n’est pas passé",
+    "pastDueText": "PayPal va réessayer automatiquement. Votre salle reste pleinement utilisable jusqu’au {date}. Mettez à jour votre carte ou payez avec une autre carte.",
+    "updateCard": "Mettre à jour ma carte sur PayPal",
+    "refresh": "Actualiser",
+    "refreshed": "Statut mis à jour depuis PayPal.",
+    "canceledUntil": "Abonnement résilié. Vous gardez l’accès complet jusqu’au {date}.",
+    "canceledExpired": "Abonnement résilié. Réabonnez-vous pour retrouver l’accès complet — vos données sont intactes.",
+    "suspendedText": "Cette salle a été suspendue par l’équipe AtlasFit. Contactez-nous pour la réactiver.",
+    "manageOnPaypal": "Gérer le paiement sur PayPal",
+    "cancel": "Résilier",
+    "cancelTitle": "Résilier l’abonnement ?",
+    "cancelText": "Les renouvellements s’arrêtent immédiatement. Vos données restent conservées et vous pourrez vous réabonner à tout moment.",
+    "cancelTextUntil": "Les renouvellements s’arrêtent. Vous gardez l’accès complet jusqu’au {date}, puis la salle passe en lecture seule. Vos données restent conservées.",
+    "keep": "Garder mon abonnement",
+    "cancelConfirm": "Oui, résilier",
+    "canceledToast": "Abonnement résilié.",
+    "planKicker": "Une seule formule, tout inclus",
+    "perMonth": "/ mois",
+    "chargedAs": "Prélevé {amount} par mois via PayPal.",
+    "subscribePaypal": "S’abonner avec PayPal",
+    "resubscribe": "Se réabonner avec PayPal",
+    "payWithOtherCard": "Payer avec une autre carte",
+    "redirecting": "Redirection vers PayPal…",
+    "firstChargeOn": "Aucun débit avant le {date}. Ensuite, renouvellement chaque mois.",
+    "firstChargeNow": "Premier paiement aujourd’hui, puis renouvellement chaque mois.",
+    "how1": "Carte bancaire marocaine acceptée, avec ou sans compte PayPal",
+    "how2": "Renouvellement automatique, reçu PayPal par e-mail",
+    "how3": "Résiliable en un clic, sans engagement",
+    "youAreSubscribed": "Votre abonnement est actif. Merci de votre confiance !",
+    "flash": {
+      "successTitle": "Abonnement activé",
+      "successText": "Merci ! Votre paiement mensuel est en place. Un reçu vous est envoyé par PayPal.",
+      "pendingTitle": "Paiement en cours de confirmation",
+      "pendingText": "PayPal confirme votre abonnement. Cela prend en général moins d’une minute : actualisez la page.",
+      "canceledTitle": "Paiement annulé",
+      "canceledText": "Vous n’avez pas été débité. Vous pouvez réessayer quand vous voulez.",
+      "errorTitle": "Nous n’avons pas pu confirmer l’abonnement",
+      "errorText": "Si vous avez validé sur PayPal, votre statut se mettra à jour automatiquement sous peu. Sinon, réessayez."
+    }
   },
   "landing": {
     "badge": "Conçu pour les salles de sport au Maroc",
@@ -739,7 +787,11 @@
     "already_member": "Vous faites déjà partie de cette salle.",
     "cannot_edit_self": "Vous ne pouvez pas modifier votre propre accès.",
     "photo_invalid": "Format de photo non pris en charge (JPEG, PNG ou WebP).",
-    "photo_too_large": "Photo trop lourde."
+    "photo_too_large": "Photo trop lourde.",
+    "billing_unavailable": "Le paiement en ligne n’est pas encore disponible.",
+    "billing_suspended": "Cette salle est suspendue. Contactez l’équipe AtlasFit.",
+    "already_subscribed": "Cette salle a déjà un abonnement actif.",
+    "paypal_unavailable": "PayPal ne répond pas pour le moment. Réessayez dans un instant."
   },
   "validation": {
     "required": "Champ obligatoire.",

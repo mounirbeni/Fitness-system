@@ -8,10 +8,10 @@ import { gym, staffMember, type StaffRole } from "@/db/schema/app";
 import { requireUser } from "./session";
 import { can, type Permission } from "./permissions";
 import { AppError } from "./errors";
+import { isGymWritable } from "./billing-state";
 
 export const ACTIVE_GYM_COOKIE = "active_gym";
-/** Days a gym keeps full access after a failed platform payment. */
-export const PAST_DUE_GRACE_DAYS = 7;
+export { isGymWritable, PAST_DUE_GRACE_DAYS } from "./billing-state";
 
 export type Gym = typeof gym.$inferSelect;
 
@@ -22,22 +22,6 @@ export type GymContext = {
   can: (p: Permission) => boolean;
   writable: boolean;
 };
-
-/** Whether a gym may create/modify data (platform subscription state). */
-export function isGymWritable(g: Pick<Gym, "billingStatus" | "trialEndsAt" | "currentPeriodEnd">, now = new Date()) {
-  switch (g.billingStatus) {
-    case "active":
-      return true;
-    case "trialing":
-      return g.trialEndsAt > now;
-    case "past_due": {
-      const end = g.currentPeriodEnd ?? g.trialEndsAt;
-      return end.getTime() + PAST_DUE_GRACE_DAYS * 86_400_000 > now.getTime();
-    }
-    default:
-      return false;
-  }
-}
 
 /** All gyms the current user works in. */
 export const getMyGyms = cache(async (userId: string) => {
