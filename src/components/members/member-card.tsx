@@ -29,26 +29,6 @@ function initials(name: string) {
   );
 }
 
-/** Contact chip, drawn so it prints crisply at any size. */
-function Chip() {
-  return (
-    <svg viewBox="0 0 50 38" aria-hidden className="h-auto w-[11.5cqw] drop-shadow-[0_0.3cqw_0.4cqw_rgb(0_0_0/0.35)]">
-      <defs>
-        <linearGradient id="mc-chip" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f6e7a8" />
-          <stop offset=".45" stopColor="#d4b05a" />
-          <stop offset="1" stopColor="#a8822e" />
-        </linearGradient>
-      </defs>
-      <rect x="0.5" y="0.5" width="49" height="37" rx="6.5" fill="url(#mc-chip)" stroke="#8a6a22" strokeOpacity=".6" />
-      <g fill="none" stroke="#7a5c1c" strokeOpacity=".55" strokeWidth="1.1">
-        <path d="M0.5 13h15M0.5 25h15M34.5 13h15M34.5 25h15M15.5 0.5v37M34.5 0.5v37" />
-        <rect x="15.5" y="9" width="19" height="20" rx="4" />
-      </g>
-    </svg>
-  );
-}
-
 function LogoTile({ logoUrl, gymName, big }: { logoUrl: string | null; gymName: string; big?: boolean }) {
   return logoUrl ? (
     <span className={cn("grid shrink-0 place-items-center overflow-hidden bg-white", big ? "size-[26cqw] rounded-[3.2cqw] p-[2.6cqw]" : "size-[8.5cqw] rounded-[1.8cqw] p-[0.9cqw]")}>
@@ -112,7 +92,6 @@ export async function MemberCard({ gymName, logoUrl, firstName, lastName, member
             </div>
 
             <div className="mt-auto grid gap-[2.2cqw]">
-              <Chip />
               <p className="font-mono text-[6.1cqw] leading-none font-semibold tracking-[0.14em] whitespace-nowrap tabular-nums [text-shadow:0_0.25cqw_0.3cqw_rgb(0_0_0/0.45)]" dir="ltr">
                 {cardNumber(memberNumber)}
               </p>
