@@ -6,6 +6,16 @@ import { Toaster } from "@/components/ui/sonner";
 import { BRAND } from "@/lib/brand";
 import "./globals.css";
 
+/**
+ * Browser page translation (e.g. Chrome's Google Translate) replaces text nodes
+ * behind React's back, which makes React's next DOM update throw
+ * ("insertBefore/removeChild: not a child of this node") and the whole page
+ * fall into the error screen. Many of our users translate the FR/EN UI, so we
+ * make those two DOM operations tolerant instead of disabling translation.
+ * Ref: https://github.com/facebook/react/issues/11538
+ */
+const TRANSLATE_GUARD = `(function(){if(typeof Node!=="function"||!Node.prototype)return;var r=Node.prototype.removeChild;Node.prototype.removeChild=function(c){if(c.parentNode!==this){return c;}return r.apply(this,arguments);};var i=Node.prototype.insertBefore;Node.prototype.insertBefore=function(n,ref){if(ref&&ref.parentNode!==this){return n;}return i.apply(this,arguments);};})();`;
+
 const geistSans = Geist({ variable: "--font-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
@@ -19,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#0f5e4a",
+  themeColor: "#0a0a0a",
   width: "device-width",
   initialScale: 1,
 };
@@ -28,6 +38,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getLocale();
   return (
     <html lang={locale} className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: TRANSLATE_GUARD }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <NextIntlClientProvider>
           {children}
