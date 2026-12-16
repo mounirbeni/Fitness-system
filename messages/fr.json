@@ -698,7 +698,13 @@
     "address": "Adresse",
     "city": "Ville",
     "cancel": "Annuler",
-    "back": "Retour"
+    "back": "Retour",
+    "colorScheme": {
+      "label": "Apparence",
+      "light": "Clair",
+      "dark": "Sombre",
+      "system": "Automatique (système)"
+    }
   },
   "errors": {
     "internal": "Une erreur inattendue est survenue. Réessayez dans un instant.",

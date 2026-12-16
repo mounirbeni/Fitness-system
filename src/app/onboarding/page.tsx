@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { CheckIcon } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { LocaleSwitcher } from "@/components/app/locale-switcher";
+import { ThemeToggle } from "@/components/app/theme-toggle";
 import { CreateGymForm } from "@/components/onboarding/create-gym-form";
 import { getMyGyms } from "@/lib/context";
 import { requireUser } from "@/lib/session";
@@ -26,7 +27,10 @@ export default async function OnboardingPage({ searchParams }: PageProps<"/onboa
         <Link href="/">
           <Logo />
         </Link>
-        <LocaleSwitcher />
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <LocaleSwitcher />
+        </div>
       </header>
       <main className="mx-auto grid max-w-5xl gap-10 px-6 pb-16 pt-6 lg:grid-cols-[1fr_420px] lg:pt-14">
         <section className="space-y-6">

@@ -51,7 +51,8 @@ function Kpi({
       className={cn(
         "relative h-full transition-all",
         href && "hover:-translate-y-0.5 hover:shadow-lg",
-        featured && "bg-sidebar text-sidebar-foreground ring-0",
+        featured &&
+          "bg-sidebar text-sidebar-foreground ring-0 dark:bg-[color-mix(in_oklch,var(--primary)_14%,var(--card))] dark:ring-1 dark:ring-primary/30",
       )}
     >
       {featured ? <div aria-hidden className="stripes pointer-events-none absolute inset-0" /> : null}

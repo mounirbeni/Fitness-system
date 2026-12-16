@@ -190,7 +190,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
                   {t("members.totalDebt")} <span className="font-semibold tabular">{formatDh(balance)}</span>
                 </span>
                 {waDebt ? (
-                  <a href={waDebt} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", size: "sm", className: "bg-white" })}>
+                  <a href={waDebt} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", size: "sm", className: "bg-background" })}>
                     <MessageCircleIcon className="text-emerald-600" />
                     {t("whatsapp.remindDebt")}
                   </a>

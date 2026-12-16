@@ -7,6 +7,7 @@ import { Nav, type NavItem } from "@/components/app/nav";
 import { MobileNav } from "@/components/app/mobile-nav";
 import { GymSwitcher, UserMenu } from "@/components/app/user-menu";
 import { LocaleSwitcher } from "@/components/app/locale-switcher";
+import { ThemeToggle } from "@/components/app/theme-toggle";
 import { getGymContext, getMyGyms } from "@/lib/context";
 import { GymThemeStyle } from "@/components/app/gym-theme-style";
 
@@ -47,8 +48,9 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         </Link>
         {switcher}
         <Nav items={items} />
-        <div className="mt-auto">
+        <div className="mt-auto flex flex-wrap items-center gap-2">
           <LocaleSwitcher dark />
+          <ThemeToggle dark />
         </div>
       </aside>
 
@@ -81,7 +83,8 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
             <Logo />
           </div>
           <div className="ml-auto flex items-center gap-2">
-            <div className="lg:hidden">
+            <div className="flex items-center gap-2 lg:hidden">
+              <ThemeToggle className="max-sm:hidden" />
               <LocaleSwitcher />
             </div>
             <UserMenu

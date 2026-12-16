@@ -698,7 +698,13 @@
     "address": "Address",
     "city": "City",
     "cancel": "Cancel",
-    "back": "Back"
+    "back": "Back",
+    "colorScheme": {
+      "label": "Appearance",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "Automatic (system)"
+    }
   },
   "errors": {
     "internal": "Something went wrong. Please try again in a moment.",

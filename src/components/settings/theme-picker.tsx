@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { CheckIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { GYM_THEME_IDS, GYM_THEMES, themeEntries, type GymThemeId } from "@/lib/themes";
+import { GYM_THEME_IDS, GYM_THEMES, themeCss, type GymThemeId } from "@/lib/themes";
 
 /**
  * Colour-theme chooser (a native radio group named `theme`, so it works in any form).
@@ -17,12 +17,13 @@ export function ThemePicker({ defaultValue, livePreview = false }: { defaultValu
 
   useEffect(() => {
     if (!livePreview) return;
-    const root = document.documentElement;
-    const entries = themeEntries(value);
-    for (const [k, v] of entries) root.style.setProperty(k, v);
-    return () => {
-      for (const [k] of entries) root.style.removeProperty(k);
-    };
+    // A <style> appended after the gym's own theme wins the cascade and covers
+    // both light and dark mode (values come from the fixed allow-list only).
+    const el = document.createElement("style");
+    el.dataset.themePreview = value;
+    el.textContent = themeCss(value);
+    document.body.appendChild(el);
+    return () => el.remove();
   }, [value, livePreview]);
 
   return (

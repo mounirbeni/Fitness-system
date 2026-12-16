@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { ShieldCheckIcon, WalletIcon, QrCodeIcon } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { LocaleSwitcher } from "@/components/app/locale-switcher";
+import { ThemeToggle } from "@/components/app/theme-toggle";
 
 export default async function AuthLayout({ children }: LayoutProps<"/">) {
   const t = await getTranslations();
@@ -43,7 +44,10 @@ export default async function AuthLayout({ children }: LayoutProps<"/">) {
           <Link href="/" className="lg:invisible">
             <Logo />
           </Link>
-          <LocaleSwitcher />
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <LocaleSwitcher />
+          </div>
         </div>
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">{children}</div>
       </main>

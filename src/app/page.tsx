@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { LocaleSwitcher } from "@/components/app/locale-switcher";
+import { ThemeToggle } from "@/components/app/theme-toggle";
 import { buttonVariants } from "@/components/ui/button";
 import { getSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
@@ -42,7 +43,7 @@ function QrArt({ className }: { className?: string }) {
   const eye = (x: number, y: number) => (
     <g key={`${x}-${y}`}>
       <rect x={x} y={y} width="7" height="7" rx="1.6" className="fill-current" />
-      <rect x={x + 1} y={y + 1} width="5" height="5" rx="1.1" className="fill-white" />
+      <rect x={x + 1} y={y + 1} width="5" height="5" rx="1.1" className="fill-muted" />
       <rect x={x + 2} y={y + 2} width="3" height="3" rx="0.7" className="fill-current" />
     </g>
   );
@@ -194,7 +195,7 @@ export default async function LandingPage() {
   const redBtn = "h-12 rounded-xl bg-red-600 px-6 text-base font-semibold text-white shadow-[0_10px_30px_-10px_rgb(220_38_38/0.8)] hover:bg-red-500";
 
   return (
-    <div className="flex min-h-svh flex-col bg-white">
+    <div className="flex min-h-svh flex-col bg-background">
       {/* ───────────── Header ───────────── */}
       <header className="sticky top-0 z-50 border-b border-white/10 bg-neutral-950/80 text-white backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-6">
@@ -208,7 +209,8 @@ export default async function LandingPage() {
             <a href="#faq" className="transition-colors hover:text-white">{t("landing.nav.faq")}</a>
           </nav>
           <div className="ml-auto flex items-center gap-2">
-            <div className="hidden sm:block">
+            <div className="hidden items-center gap-2 sm:flex">
+              <ThemeToggle dark />
               <LocaleSwitcher dark />
             </div>
             {session ? (
@@ -280,19 +282,19 @@ export default async function LandingPage() {
             </div>
           </div>
           {/* Slanted bottom edge */}
-          <div aria-hidden className="absolute inset-x-0 bottom-0 h-16 bg-white [clip-path:polygon(0_100%,100%_0,100%_100%)]" />
+          <div aria-hidden className="absolute inset-x-0 bottom-0 h-16 bg-background [clip-path:polygon(0_100%,100%_0,100%_100%)]" />
         </section>
 
         {/* ───────────── Stats band ───────────── */}
         <section className="relative mx-auto -mt-2 max-w-6xl px-6">
-          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border bg-neutral-200 lg:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border bg-border lg:grid-cols-4">
             {["s1", "s2", "s3", "s4"].map((s) => (
-              <div key={s} className="bg-white p-6">
+              <div key={s} className="bg-card p-6">
                 <dt className="sr-only">{t(`landing.stats.${s}`)}</dt>
-                <dd className="font-display text-5xl font-extrabold tracking-tight text-neutral-950 tabular">
+                <dd className="font-display text-5xl font-extrabold tracking-tight text-foreground tabular">
                   {t(`landing.stats.${s}v`)}
                 </dd>
-                <dd className="mt-1 text-sm text-neutral-500">{t(`landing.stats.${s}`)}</dd>
+                <dd className="mt-1 text-sm text-muted-foreground">{t(`landing.stats.${s}`)}</dd>
               </div>
             ))}
           </dl>
@@ -303,12 +305,12 @@ export default async function LandingPage() {
           <div className="max-w-2xl space-y-4">
             <Kicker>{t("landing.featuresKicker")}</Kicker>
             <h2 className="font-display text-4xl font-extrabold tracking-tight uppercase sm:text-5xl">{t("landing.pillarsTitle")}</h2>
-            <p className="text-lg text-neutral-500">{t("landing.pillarsSubtitle")}</p>
+            <p className="text-lg text-muted-foreground">{t("landing.pillarsSubtitle")}</p>
           </div>
 
           <div className="mt-12 grid gap-4 lg:grid-cols-6">
             {/* Blind cash — large dark */}
-            <article className="relative overflow-hidden rounded-3xl bg-neutral-950 p-7 text-white lg:col-span-4">
+            <article className="relative overflow-hidden rounded-3xl bg-neutral-950 p-7 text-white ring-1 ring-white/10 lg:col-span-4">
               <div aria-hidden className="stripes absolute inset-0" />
               <div className="relative grid gap-8 sm:grid-cols-2">
                 <div className="space-y-3">
@@ -335,14 +337,14 @@ export default async function LandingPage() {
             </article>
 
             {/* QR */}
-            <article className="flex flex-col rounded-3xl border bg-white p-7 lg:col-span-2">
+            <article className="flex flex-col rounded-3xl border bg-card p-7 lg:col-span-2">
               <FeatureIcon icon={QrCodeIcon} />
               <h3 className="mt-3 font-display text-2xl font-bold uppercase">{t("landing.pillars.checkin.title")}</h3>
-              <p className="mt-2 text-neutral-500">{t("landing.pillars.checkin.text")}</p>
-              <div aria-hidden className="mt-6 flex items-center gap-4 rounded-2xl bg-neutral-100 p-4">
-                <QrArt className="size-20 text-neutral-950" />
+              <p className="mt-2 text-muted-foreground">{t("landing.pillars.checkin.text")}</p>
+              <div aria-hidden className="mt-6 flex items-center gap-4 rounded-2xl bg-muted p-4">
+                <QrArt className="size-20 text-foreground" />
                 <div className="space-y-1">
-                  <span className="grid size-10 place-items-center rounded-full bg-neutral-900 font-display font-bold text-white">SB</span>
+                  <span className="grid size-10 place-items-center rounded-full bg-foreground font-display font-bold text-background">SB</span>
                   <p className="text-sm font-semibold">Salma Bennani</p>
                   <p className="flex items-center gap-1 text-xs font-medium text-emerald-600">
                     <CheckIcon className="size-3.5" strokeWidth={3} />
@@ -353,10 +355,10 @@ export default async function LandingPage() {
             </article>
 
             {/* Debts / WhatsApp */}
-            <article className="flex flex-col rounded-3xl border bg-white p-7 lg:col-span-2">
+            <article className="flex flex-col rounded-3xl border bg-card p-7 lg:col-span-2">
               <FeatureIcon icon={BanknoteIcon} />
               <h3 className="mt-3 font-display text-2xl font-bold uppercase">{t("landing.pillars.debts.title")}</h3>
-              <p className="mt-2 text-neutral-500">{t("landing.pillars.debts.text")}</p>
+              <p className="mt-2 text-muted-foreground">{t("landing.pillars.debts.text")}</p>
               <div aria-hidden className="mt-6 rounded-2xl bg-[#efeae2] p-3">
                 <div className="ml-auto max-w-[88%] rounded-xl rounded-tr-sm bg-[#d9fdd3] px-3 py-2 text-[13px] leading-snug text-neutral-800 shadow-sm">
                   {t("landing.vis.waMsg")}
@@ -368,10 +370,10 @@ export default async function LandingPage() {
             </article>
 
             {/* Retention */}
-            <article className="flex flex-col rounded-3xl border bg-white p-7 lg:col-span-2">
+            <article className="flex flex-col rounded-3xl border bg-card p-7 lg:col-span-2">
               <FeatureIcon icon={BellRingIcon} />
               <h3 className="mt-3 font-display text-2xl font-bold uppercase">{t("landing.pillars.retention.title")}</h3>
-              <p className="mt-2 text-neutral-500">{t("landing.pillars.retention.text")}</p>
+              <p className="mt-2 text-muted-foreground">{t("landing.pillars.retention.text")}</p>
               <ul aria-hidden className="mt-6 divide-y rounded-2xl border text-sm">
                 {[
                   ["Amine K.", 1],
@@ -392,16 +394,16 @@ export default async function LandingPage() {
             </article>
 
             {/* Staff */}
-            <article className="flex flex-col rounded-3xl border bg-white p-7 lg:col-span-2">
+            <article className="flex flex-col rounded-3xl border bg-card p-7 lg:col-span-2">
               <FeatureIcon icon={UsersIcon} />
               <h3 className="mt-3 font-display text-2xl font-bold uppercase">{t("landing.pillars.staff.title")}</h3>
-              <p className="mt-2 text-neutral-500">{t("landing.pillars.staff.text")}</p>
+              <p className="mt-2 text-muted-foreground">{t("landing.pillars.staff.text")}</p>
               <div aria-hidden className="mt-6 flex flex-wrap gap-2">
                 {[
-                  ["owner", "bg-neutral-950 text-white"],
+                  ["owner", "bg-foreground text-background"],
                   ["manager", "bg-red-600 text-white"],
-                  ["reception", "bg-neutral-200 text-neutral-900"],
-                  ["coach", "border border-neutral-300 text-neutral-700"],
+                  ["reception", "bg-muted text-foreground"],
+                  ["coach", "border border-border text-muted-foreground"],
                 ].map(([k, c]) => (
                   <span key={k} className={cn("rounded-full px-3 py-1.5 text-sm font-medium", c)}>
                     {t(`landing.vis.${k}`)}
@@ -411,7 +413,7 @@ export default async function LandingPage() {
             </article>
 
             {/* Audit log — wide dark red */}
-            <article className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-red-600 to-red-800 p-7 text-white lg:col-span-6">
+            <article className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-red-600 to-[#991b1b] p-7 text-white lg:col-span-6">
               <div aria-hidden className="stripes absolute inset-0 opacity-60" />
               <div className="relative grid items-center gap-8 lg:grid-cols-[1fr_1.2fr]">
                 <div className="space-y-3">
@@ -438,13 +440,13 @@ export default async function LandingPage() {
           </div>
 
           {/* Gym colours strip */}
-          <div className="mt-4 flex flex-col items-start gap-4 rounded-3xl border bg-neutral-50 p-7 sm:flex-row sm:items-center">
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-neutral-950 text-white">
+          <div className="mt-4 flex flex-col items-start gap-4 rounded-3xl border bg-muted/50 p-7 sm:flex-row sm:items-center">
+            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-foreground text-background">
               <PaletteIcon className="size-5" />
             </span>
             <div>
               <h3 className="font-display text-2xl font-bold uppercase">{t("landing.colorsTitle")}</h3>
-              <p className="text-neutral-500">{t("landing.colorsText")}</p>
+              <p className="text-muted-foreground">{t("landing.colorsText")}</p>
             </div>
           </div>
         </section>
@@ -477,9 +479,9 @@ export default async function LandingPage() {
             <div className="space-y-4">
               <Kicker>{t("landing.pricingKicker")}</Kicker>
               <h2 className="font-display text-4xl font-extrabold tracking-tight uppercase sm:text-5xl">{t("landing.pricingTitle")}</h2>
-              <p className="text-lg text-neutral-500">{t("landing.pricingSubtitle")}</p>
+              <p className="text-lg text-muted-foreground">{t("landing.pricingSubtitle")}</p>
             </div>
-            <div className="relative overflow-hidden rounded-3xl bg-neutral-950 p-8 text-white shadow-2xl">
+            <div className="relative overflow-hidden rounded-3xl bg-neutral-950 p-8 text-white shadow-2xl ring-1 ring-white/10">
               <div aria-hidden className="glow-red absolute -top-24 -right-24 size-72 opacity-60" />
               <div className="relative">
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -507,22 +509,22 @@ export default async function LandingPage() {
         </section>
 
         {/* ───────────── FAQ ───────────── */}
-        <section id="faq" className="scroll-mt-16 border-t bg-neutral-50">
+        <section id="faq" className="scroll-mt-16 border-t bg-muted/40">
           <div className="mx-auto grid max-w-6xl gap-12 px-6 py-24 lg:grid-cols-[1fr_1.6fr]">
             <div className="space-y-4">
               <Kicker>{t("landing.faqKicker")}</Kicker>
               <h2 className="font-display text-4xl font-extrabold tracking-tight uppercase sm:text-5xl">{t("landing.faqTitle")}</h2>
             </div>
-            <div className="divide-y rounded-3xl border bg-white">
+            <div className="divide-y rounded-3xl border bg-card">
               {["1", "2", "3", "4", "5", "6"].map((n) => (
                 <details key={n} className="group px-6 py-5 [&[open]_.faq-icon]:rotate-45" name="faq">
                   <summary className="flex cursor-pointer items-center justify-between gap-4 font-semibold">
                     {t(`landing.faq.q${n}`)}
-                    <span className="faq-icon grid size-7 shrink-0 place-items-center rounded-full bg-neutral-100 transition-transform">
+                    <span className="faq-icon grid size-7 shrink-0 place-items-center rounded-full bg-muted transition-transform">
                       <PlusIcon className="size-4" />
                     </span>
                   </summary>
-                  <p className="mt-3 pr-10 text-neutral-500">{t(`landing.faq.a${n}`)}</p>
+                  <p className="mt-3 pr-10 text-muted-foreground">{t(`landing.faq.a${n}`)}</p>
                 </details>
               ))}
             </div>
@@ -569,7 +571,10 @@ export default async function LandingPage() {
               <a href="#pricing" className="hover:text-white">{t("landing.nav.pricing")}</a>
               <a href="#faq" className="hover:text-white">{t("landing.nav.faq")}</a>
             </nav>
-            <LocaleSwitcher dark />
+            <div className="flex items-center gap-2">
+              <ThemeToggle dark />
+              <LocaleSwitcher dark />
+            </div>
             <p className="text-white/40">{t("landing.footer", { year: new Date().getFullYear() })}</p>
           </div>
         </div>

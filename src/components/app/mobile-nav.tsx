@@ -5,6 +5,7 @@ import { MenuIcon } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Nav, type NavItem } from "./nav";
+import { ThemeToggle } from "./theme-toggle";
 
 export function MobileNav({ items, header }: { items: NavItem[]; header: ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -17,6 +18,9 @@ export function MobileNav({ items, header }: { items: NavItem[]; header: ReactNo
         <SheetTitle className="sr-only">Menu</SheetTitle>
         <div className="mb-6">{header}</div>
         <Nav items={items} onNavigate={() => setOpen(false)} />
+        <div className="mt-auto pt-6">
+          <ThemeToggle dark />
+        </div>
       </SheetContent>
     </Sheet>
   );

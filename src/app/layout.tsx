@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Toaster } from "@/components/ui/sonner";
 import { BRAND } from "@/lib/brand";
+import { COLOR_SCHEME_SCRIPT } from "@/lib/color-scheme";
 import "./globals.css";
 
 /**
@@ -39,8 +40,14 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getLocale();
   return (
-    <html lang={locale} className={`${geistSans.variable} ${geistMono.variable} ${display.variable} h-full antialiased`}>
+    // `dark` is toggled by COLOR_SCHEME_SCRIPT before paint, hence suppressHydrationWarning.
+    <html
+      lang={locale}
+      suppressHydrationWarning
+      className={`${geistSans.variable} ${geistMono.variable} ${display.variable} h-full antialiased`}
+    >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: COLOR_SCHEME_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: TRANSLATE_GUARD }} />
       </head>
       <body className="min-h-full flex flex-col">

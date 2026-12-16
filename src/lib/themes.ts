@@ -30,6 +30,9 @@ type ThemeVars = {
   sidebarAccent: string;
   sidebarAccentForeground: string;
   sidebarBorder: string;
+  /** Chart colours for dark mode (validated against the dark card surface). */
+  chartDark: string;
+  chartDarkStrong: string;
 };
 
 export const GYM_THEMES: Record<GymThemeId, ThemeVars> = {
@@ -48,6 +51,8 @@ export const GYM_THEMES: Record<GymThemeId, ThemeVars> = {
     sidebarAccent: "oklch(0.28 0.035 170)",
     sidebarAccentForeground: "oklch(0.98 0.01 170)",
     sidebarBorder: "oklch(0.3 0.03 170)",
+    chartDark: "#10b981",
+    chartDarkStrong: "#34d399",
   },
   // Red & black
   crimson: {
@@ -65,6 +70,8 @@ export const GYM_THEMES: Record<GymThemeId, ThemeVars> = {
     sidebarAccent: "oklch(0.25 0.01 20)",
     sidebarAccentForeground: "oklch(0.98 0 0)",
     sidebarBorder: "oklch(0.27 0.01 20)",
+    chartDark: "#ef4444",
+    chartDarkStrong: "#f87171",
   },
   // Blue & grey
   cobalt: {
@@ -82,6 +89,8 @@ export const GYM_THEMES: Record<GymThemeId, ThemeVars> = {
     sidebarAccent: "oklch(0.35 0.022 255)",
     sidebarAccentForeground: "oklch(0.98 0.005 255)",
     sidebarBorder: "oklch(0.37 0.02 255)",
+    chartDark: "#3b82f6",
+    chartDarkStrong: "#60a5fa",
   },
   // Grey & black
   graphite: {
@@ -99,6 +108,8 @@ export const GYM_THEMES: Record<GymThemeId, ThemeVars> = {
     sidebarAccent: "oklch(0.27 0.005 260)",
     sidebarAccentForeground: "oklch(0.98 0 0)",
     sidebarBorder: "oklch(0.29 0.005 260)",
+    chartDark: "#5b8fd0",
+    chartDarkStrong: "#7ea6d8",
   },
   // Orange & black
   ember: {
@@ -116,6 +127,8 @@ export const GYM_THEMES: Record<GymThemeId, ThemeVars> = {
     sidebarAccent: "oklch(0.25 0.012 50)",
     sidebarAccentForeground: "oklch(0.98 0.005 60)",
     sidebarBorder: "oklch(0.27 0.012 50)",
+    chartDark: "#ea580c",
+    chartDarkStrong: "#fb923c",
   },
   // Purple & black
   royal: {
@@ -133,6 +146,8 @@ export const GYM_THEMES: Record<GymThemeId, ThemeVars> = {
     sidebarAccent: "oklch(0.27 0.04 295)",
     sidebarAccentForeground: "oklch(0.98 0.01 295)",
     sidebarBorder: "oklch(0.29 0.04 295)",
+    chartDark: "#8b5cf6",
+    chartDarkStrong: "#a78bfa",
   },
   // Gold & black (bronze-gold on light surfaces so text stays readable)
   gold: {
@@ -150,6 +165,8 @@ export const GYM_THEMES: Record<GymThemeId, ThemeVars> = {
     sidebarAccent: "oklch(0.24 0.01 80)",
     sidebarAccentForeground: "oklch(0.98 0.01 85)",
     sidebarBorder: "oklch(0.26 0.01 80)",
+    chartDark: "#ca8a04",
+    chartDarkStrong: "#eab308",
   },
 };
 
@@ -179,9 +196,29 @@ export function themeEntries(id: GymThemeId): [string, string][] {
   ];
 }
 
-/** `:root { … }` rule applying a theme (values come from the allow-list above only). */
+/**
+ * Dark-mode overrides for a theme. On dark surfaces the brand colour uses the
+ * lighter "sidebar primary" step (built for dark backgrounds), tints are mixed
+ * into the card colour, and the sidebar is deepened so it sits below the content.
+ */
+export function themeDarkEntries(id: GymThemeId): [string, string][] {
+  const t = GYM_THEMES[isGymTheme(id) ? id : DEFAULT_GYM_THEME];
+  return [
+    ["--primary", t.sidebarPrimary],
+    ["--primary-foreground", t.sidebarPrimaryForeground],
+    ["--ring", t.sidebarPrimary],
+    ["--accent", `color-mix(in oklch, ${t.sidebarPrimary} 16%, var(--card))`],
+    ["--accent-foreground", t.sidebarPrimary],
+    ["--chart-1", t.chartDark],
+    ["--chart-1-strong", t.chartDarkStrong],
+    ["--sidebar", `color-mix(in oklch, ${t.sidebar} 60%, black)`],
+    ["--sidebar-border", "oklch(1 0 0 / 8%)"],
+  ];
+}
+
+const rule = (sel: string, entries: [string, string][]) => `${sel}{${entries.map(([k, v]) => `${k}:${v}`).join(";")}}`;
+
+/** CSS applying a theme in light and dark mode (values come from the allow-list above only). */
 export function themeCss(id: GymThemeId): string {
-  return `:root{${themeEntries(id)
-    .map(([k, v]) => `${k}:${v}`)
-    .join(";")}}`;
+  return rule(":root", themeEntries(id)) + rule(":root.dark", themeDarkEntries(id));
 }
