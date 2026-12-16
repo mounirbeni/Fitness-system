@@ -29,6 +29,13 @@
       "when": 1797424324242,
       "tag": "0003_gym_theme",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797424998558,
+      "tag": "0004_default_theme_crimson",
+      "breakpoints": true
     }
   ]
 }

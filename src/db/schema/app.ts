@@ -70,7 +70,7 @@ export const gym = pgTable("gym", {
   locale: text().notNull().default("fr"),
   currency: text().notNull().default("MAD"),
   /** Colour theme chosen by the owner (allow-list in src/lib/themes.ts). */
-  theme: text({ enum: GYM_THEME_IDS }).notNull().default("emerald"),
+  theme: text({ enum: GYM_THEME_IDS }).notNull().default("crimson"),
   /** Platform subscription state (PayPal, phase 2). */
   billingStatus: text({ enum: BILLING_STATUSES }).notNull().default("trialing"),
   trialEndsAt: timestamp({ withTimezone: true }).notNull(),

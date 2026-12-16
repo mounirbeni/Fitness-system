@@ -10,9 +10,10 @@
  * input — so injecting them into a <style> tag is safe.
  */
 
-export const GYM_THEME_IDS = ["emerald", "crimson", "cobalt", "graphite", "ember", "royal", "gold"] as const;
+export const GYM_THEME_IDS = ["crimson", "cobalt", "graphite", "ember", "royal", "gold", "emerald"] as const;
 export type GymThemeId = (typeof GYM_THEME_IDS)[number];
-export const DEFAULT_GYM_THEME: GymThemeId = "emerald";
+/** Matches the platform brand (red, black, white). */
+export const DEFAULT_GYM_THEME: GymThemeId = "crimson";
 
 type ThemeVars = {
   primary: string;

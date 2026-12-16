@@ -1,0 +1,1 @@
+ALTER TABLE "gym" ALTER COLUMN "theme" SET DEFAULT 'crimson';

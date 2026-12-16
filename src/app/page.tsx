@@ -6,6 +6,7 @@ import {
   BellRingIcon,
   CheckIcon,
   LineChartIcon,
+  PaletteIcon,
   QrCodeIcon,
   ShieldCheckIcon,
   SmartphoneIcon,
@@ -16,7 +17,6 @@ import { Logo } from "@/components/brand/logo";
 import { LocaleSwitcher } from "@/components/app/locale-switcher";
 import { buttonVariants } from "@/components/ui/button";
 import { getSession } from "@/lib/session";
-import { GYM_THEME_IDS, GYM_THEMES } from "@/lib/themes";
 
 export default async function LandingPage() {
   const t = await getTranslations();
@@ -104,22 +104,22 @@ export default async function LandingPage() {
                 </div>
                 <div className="flex h-28 items-end gap-1 rounded-xl border p-3">
                   {[30, 45, 38, 60, 52, 70, 48, 66, 80, 58, 74, 90, 62, 85].map((h, i) => (
-                    <div key={i} className="flex-1 rounded-t-[3px] bg-[#059669]/80" style={{ height: `${h}%` }} />
+                    <div key={i} className="flex-1 rounded-t-[3px] bg-chart-1" style={{ height: `${h}%` }} />
                   ))}
                 </div>
-                <div className="flex items-center gap-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 p-3">
-                  <span className="grid size-10 place-items-center rounded-full bg-emerald-600 text-white">
+                <div className="flex items-center gap-3 rounded-xl border-2 border-foreground/80 bg-white p-3">
+                  <span className="grid size-10 place-items-center rounded-full bg-foreground text-background">
                     <CheckIcon />
                   </span>
                   <div className="flex-1">
                     <p className="text-sm font-semibold">Youssef El Amrani</p>
                     <p className="text-xs text-muted-foreground">{t("landing.mock.access")}</p>
                   </div>
-                  <span className="text-xs font-medium text-emerald-700">{t("landing.mock.days")}</span>
+                  <span className="text-xs font-semibold text-foreground">{t("landing.mock.days")}</span>
                 </div>
-                <div className="flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm">
-                  <ShieldCheckIcon className="size-5 text-amber-700" />
-                  <p className="flex-1 text-amber-900">{t("landing.mock.alert")}</p>
+                <div className="flex items-center gap-3 rounded-xl border border-primary/25 bg-primary/5 p-3 text-sm">
+                  <ShieldCheckIcon className="size-5 text-primary" />
+                  <p className="flex-1 font-medium text-primary">{t("landing.mock.alert")}</p>
                 </div>
               </div>
             </div>
@@ -145,36 +145,17 @@ export default async function LandingPage() {
         </section>
 
         <section className="mx-auto max-w-6xl px-6 pb-20">
-          <div className="grid items-center gap-10 rounded-3xl border bg-card p-8 lg:grid-cols-[1fr_1.4fr] lg:p-10">
-            <div className="space-y-3">
-              <h2 className="text-2xl font-semibold tracking-tight">{t("landing.colorsTitle")}</h2>
-              <p className="text-muted-foreground">{t("landing.colorsText")}</p>
+          <div className="relative overflow-hidden rounded-3xl bg-sidebar px-8 py-10 text-white lg:px-12">
+            <div aria-hidden className="zellige absolute inset-0 opacity-[0.04]" />
+            <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+              <div className="max-w-2xl space-y-3">
+                <span className="inline-flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+                  <PaletteIcon className="size-5" />
+                </span>
+                <h2 className="text-2xl font-semibold tracking-tight">{t("landing.colorsTitle")}</h2>
+                <p className="text-sidebar-foreground/75">{t("landing.colorsText")}</p>
+              </div>
             </div>
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {GYM_THEME_IDS.map((id) => {
-                const th = GYM_THEMES[id];
-                return (
-                  <li key={id} className="space-y-1.5">
-                    <div aria-hidden className="flex h-20 overflow-hidden rounded-xl border shadow-sm">
-                      <div className="flex w-1/3 flex-col gap-1.5 p-2" style={{ background: th.sidebar }}>
-                        <span className="h-2 w-full rounded-full" style={{ background: th.sidebarPrimary }} />
-                        <span className="h-1 w-3/4 rounded-full opacity-40" style={{ background: th.sidebarForeground }} />
-                        <span className="h-1 w-2/3 rounded-full opacity-40" style={{ background: th.sidebarForeground }} />
-                      </div>
-                      <div className="flex flex-1 flex-col justify-between bg-white p-2">
-                        <span className="h-3 w-12 rounded" style={{ background: th.primary }} />
-                        <span className="flex h-7 items-end gap-1">
-                          {[40, 65, 50, 85, 70].map((h, i) => (
-                            <span key={i} className="w-2 rounded-t-sm" style={{ height: `${h}%`, background: th.chart }} />
-                          ))}
-                        </span>
-                      </div>
-                    </div>
-                    <p className="text-xs font-medium text-muted-foreground">{t(`themes.${id}`)}</p>
-                  </li>
-                );
-              })}
-            </ul>
           </div>
         </section>
 
