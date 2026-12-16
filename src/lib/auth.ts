@@ -5,13 +5,39 @@ import { nextCookies } from "better-auth/next-js";
 import { db } from "@/db";
 import * as schema from "@/db/schema/auth";
 
-const appUrl = process.env.BETTER_AUTH_URL ?? process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+/**
+ * Public base URL. Production sets BETTER_AUTH_URL explicitly; Vercel preview
+ * deployments fall back to their own branch URL so sign-in works there too.
+ */
+const vercelHost =
+  process.env.VERCEL_ENV === "preview"
+    ? (process.env.VERCEL_BRANCH_URL ?? process.env.VERCEL_URL)
+    : undefined;
+const appUrl =
+  process.env.BETTER_AUTH_URL ??
+  (vercelHost ? `https://${vercelHost}` : undefined) ??
+  process.env.NEXT_PUBLIC_APP_URL ??
+  "http://localhost:3000";
+
+/** Exact origins allowed to call auth endpoints (CSRF protection). */
+const trustedOrigins = Array.from(
+  new Set(
+    [
+      appUrl,
+      process.env.NEXT_PUBLIC_APP_URL,
+      process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
+      process.env.VERCEL_ENV === "preview" && process.env.VERCEL_BRANCH_URL
+        ? `https://${process.env.VERCEL_BRANCH_URL}`
+        : undefined,
+    ].filter((o): o is string => Boolean(o)),
+  ),
+);
 
 export const auth = betterAuth({
   appName: "AtlasFit",
   baseURL: appUrl,
   secret: process.env.BETTER_AUTH_SECRET,
-  trustedOrigins: [appUrl],
+  trustedOrigins,
   database: drizzleAdapter(db, {
     provider: "pg",
     schema: {
