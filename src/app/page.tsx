@@ -241,10 +241,13 @@ export default async function LandingPage() {
         {/* ───────────── Hero ───────────── */}
         <section className="relative -mt-16 overflow-hidden bg-neutral-950 pt-16 text-white">
           <div aria-hidden className="bg-grid absolute inset-0" />
-          <div aria-hidden className="glow-red absolute -top-40 left-1/2 h-[500px] w-[900px] -translate-x-1/2 opacity-40" />
+          <div aria-hidden className="absolute -top-40 left-1/2 h-[500px] w-[900px] -translate-x-1/2">
+            <div className="glow-red glow-drift size-full" />
+          </div>
+          <div aria-hidden className="horizon pointer-events-none absolute inset-x-[-20%] bottom-0 h-[55%]" />
           <div className="relative mx-auto grid max-w-6xl items-center gap-16 px-6 pt-16 pb-28 lg:grid-cols-[1.05fr_1fr] lg:pt-24 lg:pb-36">
             <div className="space-y-8">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-white/80">
+              <span className="rise inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-white/80">
                 <span className="relative flex size-2">
                   <span className="absolute inline-flex size-full animate-ping rounded-full bg-red-500 opacity-60" />
                   <span className="relative inline-flex size-2 rounded-full bg-red-500" />
@@ -252,11 +255,11 @@ export default async function LandingPage() {
                 {t("landing.badge")} 🇲🇦
               </span>
               <h1 className="font-display text-[3.4rem] leading-[0.92] font-extrabold tracking-tight uppercase sm:text-7xl lg:text-[5.4rem]">
-                <span className="block">{t("landing.titleA")}</span>
-                <span className="block bg-gradient-to-r from-red-500 to-red-600 bg-clip-text text-transparent">{t("landing.titleB")}</span>
+                <span className="rise block [--d:0.12s]">{t("landing.titleA")}</span>
+                <span className="rise block bg-gradient-to-r from-red-500 to-red-600 bg-clip-text text-transparent [--d:0.3s]">{t("landing.titleB")}</span>
               </h1>
-              <p className="max-w-xl text-lg leading-relaxed text-white/65">{t("landing.subtitle")}</p>
-              <div className="flex flex-wrap items-center gap-3">
+              <p className="rise max-w-xl text-lg leading-relaxed text-white/65 [--d:0.45s]">{t("landing.subtitle")}</p>
+              <div className="rise flex flex-wrap items-center gap-3 [--d:0.6s]">
                 <Link href={primaryHref} className={buttonVariants({ className: redBtn })}>
                   {primaryLabel}
                   <ArrowRightIcon />
@@ -271,7 +274,7 @@ export default async function LandingPage() {
                   {t("landing.ctaSecondary")}
                 </a>
               </div>
-              <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/55">
+              <ul className="rise flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/55 [--d:0.75s]">
                 {["trust1", "trust2", "trust3"].map((k) => (
                   <li key={k} className="flex items-center gap-1.5">
                     <CheckIcon className="size-4 text-red-500" />
@@ -280,8 +283,27 @@ export default async function LandingPage() {
                 ))}
               </ul>
             </div>
-            <div className="lg:pl-6">
-              <HeroMock t={t} />
+            <div className="relative lg:pl-6">
+              <svg aria-hidden viewBox="0 0 440 440" className="light-ring pointer-events-none absolute top-1/2 left-1/2 -z-0 size-[130%] -translate-x-1/2 -translate-y-1/2 overflow-visible opacity-80">
+                <defs>
+                  <linearGradient id="ring-g" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stopColor="#ff7a5c" stopOpacity="0" />
+                    <stop offset="0.6" stopColor="#ef4444" />
+                    <stop offset="1" stopColor="#ffd2c4" />
+                  </linearGradient>
+                  <filter id="ring-glow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur stdDeviation="4" result="b" />
+                    <feMerge>
+                      <feMergeNode in="b" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+                <circle cx="220" cy="220" r="206" fill="none" stroke="url(#ring-g)" strokeWidth="2.5" strokeLinecap="round" filter="url(#ring-glow)" />
+              </svg>
+              <div className="tilt-in relative [--d:0.35s]">
+                <HeroMock t={t} />
+              </div>
             </div>
           </div>
           {/* Slanted bottom edge */}
@@ -305,7 +327,7 @@ export default async function LandingPage() {
 
         {/* ───────────── Features bento ───────────── */}
         <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-24">
-          <div className="max-w-2xl space-y-4">
+          <div className="reveal max-w-2xl space-y-4">
             <Kicker>{t("landing.featuresKicker")}</Kicker>
             <h2 className="font-display text-4xl font-extrabold tracking-tight uppercase sm:text-5xl">{t("landing.pillarsTitle")}</h2>
             <p className="text-lg text-muted-foreground">{t("landing.pillarsSubtitle")}</p>
@@ -313,7 +335,7 @@ export default async function LandingPage() {
 
           <div className="mt-12 grid gap-4 lg:grid-cols-6">
             {/* Blind cash — large dark */}
-            <article className="relative overflow-hidden rounded-3xl bg-neutral-950 p-7 text-white ring-1 ring-white/10 lg:col-span-4">
+            <article className="reveal relative overflow-hidden rounded-3xl bg-neutral-950 p-7 text-white ring-1 ring-white/10 lg:col-span-4">
               <div aria-hidden className="stripes absolute inset-0" />
               <div className="relative grid gap-8 sm:grid-cols-2">
                 <div className="space-y-3">
@@ -340,7 +362,7 @@ export default async function LandingPage() {
             </article>
 
             {/* QR */}
-            <article className="flex flex-col rounded-3xl border bg-card p-7 lg:col-span-2">
+            <article className="reveal flex flex-col rounded-3xl border bg-card p-7 lg:col-span-2">
               <FeatureIcon icon={QrCodeIcon} />
               <h3 className="mt-3 font-display text-2xl font-bold uppercase">{t("landing.pillars.checkin.title")}</h3>
               <p className="mt-2 text-muted-foreground">{t("landing.pillars.checkin.text")}</p>
@@ -358,7 +380,7 @@ export default async function LandingPage() {
             </article>
 
             {/* Debts / WhatsApp */}
-            <article className="flex flex-col rounded-3xl border bg-card p-7 lg:col-span-2">
+            <article className="reveal flex flex-col rounded-3xl border bg-card p-7 lg:col-span-2">
               <FeatureIcon icon={BanknoteIcon} />
               <h3 className="mt-3 font-display text-2xl font-bold uppercase">{t("landing.pillars.debts.title")}</h3>
               <p className="mt-2 text-muted-foreground">{t("landing.pillars.debts.text")}</p>
@@ -373,7 +395,7 @@ export default async function LandingPage() {
             </article>
 
             {/* Retention */}
-            <article className="flex flex-col rounded-3xl border bg-card p-7 lg:col-span-2">
+            <article className="reveal flex flex-col rounded-3xl border bg-card p-7 lg:col-span-2">
               <FeatureIcon icon={BellRingIcon} />
               <h3 className="mt-3 font-display text-2xl font-bold uppercase">{t("landing.pillars.retention.title")}</h3>
               <p className="mt-2 text-muted-foreground">{t("landing.pillars.retention.text")}</p>
@@ -397,7 +419,7 @@ export default async function LandingPage() {
             </article>
 
             {/* Staff */}
-            <article className="flex flex-col rounded-3xl border bg-card p-7 lg:col-span-2">
+            <article className="reveal flex flex-col rounded-3xl border bg-card p-7 lg:col-span-2">
               <FeatureIcon icon={UsersIcon} />
               <h3 className="mt-3 font-display text-2xl font-bold uppercase">{t("landing.pillars.staff.title")}</h3>
               <p className="mt-2 text-muted-foreground">{t("landing.pillars.staff.text")}</p>
@@ -416,7 +438,7 @@ export default async function LandingPage() {
             </article>
 
             {/* Audit log — wide dark red */}
-            <article className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-red-600 to-[#991b1b] p-7 text-white lg:col-span-6">
+            <article className="reveal relative overflow-hidden rounded-3xl bg-gradient-to-br from-red-600 to-[#991b1b] p-7 text-white lg:col-span-6">
               <div aria-hidden className="stripes absolute inset-0 opacity-60" />
               <div className="relative grid items-center gap-8 lg:grid-cols-[1fr_1.2fr]">
                 <div className="space-y-3">
@@ -443,7 +465,7 @@ export default async function LandingPage() {
           </div>
 
           {/* Gym colours strip */}
-          <div className="mt-4 flex flex-col items-start gap-4 rounded-3xl border bg-muted/50 p-7 sm:flex-row sm:items-center">
+          <div className="reveal mt-4 flex flex-col items-start gap-4 rounded-3xl border bg-muted/50 p-7 sm:flex-row sm:items-center">
             <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-foreground text-background">
               <PaletteIcon className="size-5" />
             </span>
@@ -464,7 +486,7 @@ export default async function LandingPage() {
             </div>
             <ol className="relative mt-14 grid gap-6 lg:grid-cols-3">
               {["s1", "s2", "s3"].map((s, i) => (
-                <li key={s} className="group relative rounded-3xl border border-white/10 bg-white/[0.03] p-7 transition-colors hover:border-red-500/50">
+                <li key={s} className="reveal group relative rounded-3xl border border-white/10 bg-white/[0.03] p-7 transition-colors hover:border-red-500/50">
                   <span className="font-display text-7xl font-extrabold text-transparent [-webkit-text-stroke:1.5px_rgb(239_68_68)]">
                     0{i + 1}
                   </span>
@@ -484,7 +506,7 @@ export default async function LandingPage() {
               <h2 className="font-display text-4xl font-extrabold tracking-tight uppercase sm:text-5xl">{t("landing.pricingTitle")}</h2>
               <p className="text-lg text-muted-foreground">{t("landing.pricingSubtitle")}</p>
             </div>
-            <div className="relative overflow-hidden rounded-3xl bg-neutral-950 p-8 text-white shadow-2xl ring-1 ring-white/10">
+            <div className="reveal relative overflow-hidden rounded-3xl bg-neutral-950 p-8 text-white shadow-2xl ring-1 ring-white/10">
               <div aria-hidden className="glow-red absolute -top-24 -right-24 size-72 opacity-60" />
               <div className="relative">
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -524,7 +546,7 @@ export default async function LandingPage() {
               <Kicker>{t("landing.faqKicker")}</Kicker>
               <h2 className="font-display text-4xl font-extrabold tracking-tight uppercase sm:text-5xl">{t("landing.faqTitle")}</h2>
             </div>
-            <div className="divide-y rounded-3xl border bg-card">
+            <div className="reveal divide-y rounded-3xl border bg-card">
               {["1", "7", "2", "3", "4", "5", "6"].map((n) => (
                 <details key={n} className="group px-6 py-5 [&[open]_.faq-icon]:rotate-45" name="faq">
                   <summary className="flex cursor-pointer items-center justify-between gap-4 font-semibold">
@@ -542,7 +564,7 @@ export default async function LandingPage() {
 
         {/* ───────────── Final CTA ───────────── */}
         <section className="px-6 py-20">
-          <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-red-600 px-8 py-14 text-white sm:px-14">
+          <div className="reveal relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-red-600 px-8 py-14 text-white sm:px-14">
             <div aria-hidden className="stripes absolute inset-0" />
             <div aria-hidden className="absolute -right-20 -bottom-24 size-96 rounded-full bg-black/20 blur-3xl" />
             <div className="relative grid items-center gap-8 lg:grid-cols-[1.5fr_1fr]">

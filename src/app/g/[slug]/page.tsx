@@ -72,7 +72,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 
 function SectionTitle({ kicker, title }: { kicker: string; title: string }) {
   return (
-    <div className="mb-8 space-y-2">
+    <div className="reveal mb-8 space-y-2">
       <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-primary uppercase">
         <span className="h-px w-6 bg-current" />
         {kicker}
@@ -149,17 +149,18 @@ export default async function GymSitePage({ params, searchParams }: Props) {
             className="absolute inset-0 -z-10 opacity-70 [background:radial-gradient(60rem_30rem_at_80%_-10%,var(--primary),transparent_60%),radial-gradient(40rem_20rem_at_0%_110%,color-mix(in_oklch,var(--primary)_55%,transparent),transparent_60%)]"
           />
           <div aria-hidden className="stripes absolute inset-0 -z-10 opacity-60" />
+          <div aria-hidden className="horizon pointer-events-none absolute inset-x-[-20%] bottom-0 -z-10 h-[50%] opacity-70" />
           <div className="mx-auto flex min-h-[64svh] max-w-6xl flex-col justify-end px-4 pt-20 pb-14 sm:px-6 sm:pb-20">
-            {logo ? <GymMark site={site} logo={logo} className="mb-8 size-24 rounded-3xl p-3 shadow-2xl shadow-black/40 sm:size-28" /> : null}
+            {logo ? <GymMark site={site} logo={logo} className="pop-in mb-8 size-24 rounded-3xl p-3 shadow-2xl shadow-black/40 sm:size-28" /> : null}
             {site.city ? (
-              <p className="mb-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium backdrop-blur">
+              <p className="rise mb-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-white/10 [--d:0.2s] px-3 py-1 text-xs font-medium backdrop-blur">
                 <MapPinIcon className="size-3.5" />
                 {site.city}
               </p>
             ) : null}
-            <h1 className="max-w-4xl font-display text-6xl leading-[0.9] font-extrabold tracking-tight uppercase sm:text-8xl">{site.name}</h1>
-            {site.tagline ? <p className="mt-5 max-w-2xl text-lg text-white/80 sm:text-xl">{site.tagline}</p> : null}
-            <div className="mt-8 flex flex-wrap gap-3">
+            <h1 className="rise max-w-4xl font-display [--d:0.3s] text-6xl leading-[0.9] font-extrabold tracking-tight uppercase sm:text-8xl">{site.name}</h1>
+            {site.tagline ? <p className="rise mt-5 max-w-2xl [--d:0.45s] text-lg text-white/80 sm:text-xl">{site.tagline}</p> : null}
+            <div className="rise mt-8 flex flex-wrap gap-3 [--d:0.6s]">
               <a href={site.plans.length ? "#formules" : "#contact"} className={buttonVariants({ size: "lg", className: "h-12 px-6 text-base" })}>
                 {t(site.plans.length ? "site.public.ctaPlans" : "site.public.ctaContact")}
                 <ArrowRightIcon />
@@ -177,7 +178,7 @@ export default async function GymSitePage({ params, searchParams }: Props) {
               ) : null}
             </div>
             {site.activities.length ? (
-              <div className="mt-10 flex flex-wrap gap-2">
+              <div className="rise mt-10 flex flex-wrap gap-2 [--d:0.75s]">
                 {site.activities.map((a) => (
                   <span key={a} className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/20 px-3 py-1 text-xs font-medium text-white/85 backdrop-blur">
                     <ActivityIcon id={a} className="size-3.5" />
@@ -215,7 +216,7 @@ export default async function GymSitePage({ params, searchParams }: Props) {
                     ) : null}
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                       {g.plans.map((p) => (
-                        <article key={p.id} className="flex flex-col rounded-2xl border bg-card p-6 shadow-xs">
+                        <article key={p.id} className="reveal flex flex-col rounded-2xl border bg-card p-6 shadow-xs">
                           <h4 className="text-lg font-semibold">{p.name}</h4>
                           <p className="text-sm text-muted-foreground">{t(`plans.durationLabel.${p.durationUnit}`, { n: p.durationValue })}</p>
                           <p className="mt-5 font-display text-5xl font-extrabold tracking-tight tabular">
@@ -259,7 +260,7 @@ export default async function GymSitePage({ params, searchParams }: Props) {
             <SectionTitle kicker={t("site.public.contactKicker")} title={t("site.public.contactTitle")} />
             <div className={cn("grid gap-4", hours.length && "md:grid-cols-2")}>
               {hours.length ? (
-                <div className="rounded-2xl border bg-card p-6">
+                <div className="reveal rounded-2xl border bg-card p-6">
                   <h3 className="mb-4 flex items-center gap-2 font-semibold">
                     <ClockIcon className="size-4 text-primary" />
                     {t("site.public.hours")}
@@ -274,7 +275,7 @@ export default async function GymSitePage({ params, searchParams }: Props) {
                   </dl>
                 </div>
               ) : null}
-              <div className="grid gap-3 rounded-2xl border bg-card p-6 text-sm">
+              <div className="reveal grid gap-3 rounded-2xl border bg-card p-6 text-sm">
                 <h3 className="font-semibold">{t("site.public.contact")}</h3>
                 {site.address || site.city ? (
                   <p className="flex items-start gap-3">
