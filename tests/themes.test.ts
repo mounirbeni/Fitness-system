@@ -3,12 +3,21 @@ import { DEFAULT_GYM_THEME, GYM_THEME_IDS, GYM_THEMES, isGymTheme, themeCss, the
 
 describe("gym themes", () => {
   it("every theme defines every variable", () => {
-    const keys = Object.keys(GYM_THEMES[DEFAULT_GYM_THEME]).sort();
-    for (const id of GYM_THEME_IDS) expect(Object.keys(GYM_THEMES[id]).sort()).toEqual(keys);
+    const colours = (id: (typeof GYM_THEME_IDS)[number]) => Object.keys(GYM_THEMES[id]).filter((k) => k !== "lightFillInDark").sort();
+    const keys = colours(DEFAULT_GYM_THEME);
+    for (const id of GYM_THEME_IDS) expect(colours(id)).toEqual(keys);
   });
   it("values are plain colours (safe to inline in a <style> tag)", () => {
     for (const id of GYM_THEME_IDS)
       for (const [, v] of themeEntries(id)) expect(v).toMatch(/^(oklch\([\d. ]+\)|#[0-9a-f]{6})$/);
+  });
+  it("dark mode keeps deep brand fills, lighter ink for text", () => {
+    const dark = Object.fromEntries(themeDarkEntries("crimson"));
+    expect(dark["--primary"]).toBe(GYM_THEMES.crimson.primary);
+    expect(dark["--sidebar-primary"]).toBe(GYM_THEMES.crimson.primary);
+    expect(dark["--primary-ink"]).toBe(GYM_THEMES.crimson.sidebarPrimary);
+    // near-black graphite must stay visible on dark surfaces
+    expect(Object.fromEntries(themeDarkEntries("graphite"))["--primary"]).toBe(GYM_THEMES.graphite.sidebarPrimary);
   });
   it("offers the classic gym looks", () => {
     expect(GYM_THEME_IDS).toEqual(expect.arrayContaining(["crimson", "cobalt", "graphite", "gold"]));

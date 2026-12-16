@@ -30,6 +30,12 @@ type ThemeVars = {
   sidebarAccent: string;
   sidebarAccentForeground: string;
   sidebarBorder: string;
+  /**
+   * Dark mode keeps the deep brand colour for fills (buttons, active items) and
+   * uses the lighter step only for text/icons. Near-black themes (graphite)
+   * would vanish on a dark surface, so they flip to their light step instead.
+   */
+  lightFillInDark?: boolean;
   /** Chart colours for dark mode (validated against the dark card surface). */
   chartDark: string;
   chartDarkStrong: string;
@@ -94,6 +100,7 @@ export const GYM_THEMES: Record<GymThemeId, ThemeVars> = {
   },
   // Grey & black
   graphite: {
+    lightFillInDark: true,
     primary: "oklch(0.29 0.008 260)",
     primaryForeground: "oklch(0.985 0 0)",
     accent: "oklch(0.955 0.003 260)",
@@ -203,15 +210,20 @@ export function themeEntries(id: GymThemeId): [string, string][] {
  */
 export function themeDarkEntries(id: GymThemeId): [string, string][] {
   const t = GYM_THEMES[isGymTheme(id) ? id : DEFAULT_GYM_THEME];
+  const fill = t.lightFillInDark ? t.sidebarPrimary : t.primary;
+  const fillFg = t.lightFillInDark ? t.sidebarPrimaryForeground : t.primaryForeground;
   return [
-    ["--primary", t.sidebarPrimary],
-    ["--primary-foreground", t.sidebarPrimaryForeground],
+    ["--primary", fill],
+    ["--primary-foreground", fillFg],
+    ["--primary-ink", t.sidebarPrimary],
     ["--ring", t.sidebarPrimary],
     ["--accent", `color-mix(in oklch, ${t.sidebarPrimary} 16%, var(--card))`],
     ["--accent-foreground", t.sidebarPrimary],
     ["--chart-1", t.chartDark],
     ["--chart-1-strong", t.chartDarkStrong],
     ["--sidebar", `color-mix(in oklch, ${t.sidebar} 60%, black)`],
+    ["--sidebar-primary", fill],
+    ["--sidebar-primary-foreground", fillFg],
     ["--sidebar-border", "oklch(1 0 0 / 8%)"],
   ];
 }

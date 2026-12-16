@@ -94,7 +94,9 @@
   --card-foreground: oklch(0.965 0.003 20);
   --popover: oklch(0.2 0.006 20);
   --popover-foreground: oklch(0.965 0.003 20);
-  --primary: oklch(0.66 0.2 25);
+  --primary: oklch(0.55 0.2 25);
+  /* Lighter step for red text/icons on dark surfaces (fills stay deep). */
+  --primary-ink: oklch(0.68 0.19 25);
   --primary-foreground: oklch(0.985 0.01 25);
   --secondary: oklch(0.24 0.006 20);
   --secondary-foreground: oklch(0.965 0.003 20);
@@ -102,7 +104,8 @@
   --muted-foreground: oklch(0.72 0.01 20);
   --accent: oklch(0.25 0.04 25);
   --accent-foreground: oklch(0.8 0.1 25);
-  --destructive: oklch(0.66 0.21 25);
+  --destructive: oklch(0.57 0.21 26);
+  --destructive-ink: oklch(0.7 0.18 25);
   --border: oklch(1 0 0 / 9%);
   --input: oklch(1 0 0 / 14%);
   --ring: oklch(0.66 0.2 25);
@@ -114,7 +117,7 @@
   --chart-5: oklch(0.68 0.17 25);
   --sidebar: oklch(0.1 0.004 20);
   --sidebar-foreground: oklch(0.93 0.005 20);
-  --sidebar-primary: oklch(0.66 0.2 25);
+  --sidebar-primary: oklch(0.55 0.2 25);
   --sidebar-primary-foreground: oklch(0.985 0.01 25);
   --sidebar-accent: oklch(0.2 0.008 20);
   --sidebar-accent-foreground: oklch(0.98 0 0);
@@ -191,3 +194,16 @@
 @media (prefers-reduced-motion: reduce) { .animate-float { animation: none; } }
 details > summary { list-style: none; }
 details > summary::-webkit-details-marker { display: none; }
+
+/*
+ * Dark mode: brand fills are deep (bg-primary), but deep red text on a dark
+ * surface is hard to read, so text/icon uses get the lighter --primary-ink.
+ * Unlayered on purpose so it wins over the utilities layer.
+ */
+.dark .text-primary,
+.dark .hover\:text-primary:hover {
+  color: var(--primary-ink, var(--primary));
+}
+.dark .text-destructive {
+  color: var(--destructive-ink, var(--destructive));
+}
