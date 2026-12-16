@@ -1,6 +1,6 @@
 /** Product branding — change the platform name here. */
 export const BRAND = {
-  name: "AtlasFit",
+  name: "MBNFit",
   tagline: "Gym management, built for Morocco",
-  supportEmail: "support@atlasfit.ma",
+  supportEmail: "support@mbnfit.ma",
 } as const;

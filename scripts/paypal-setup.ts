@@ -1,6 +1,6 @@
 /**
  * One-time PayPal setup for the platform subscription.
- * Creates the AtlasFit product, a monthly plan at a fixed EUR price and
+ * Creates the MBNFit product, a monthly plan at a fixed EUR price and
  * (optionally) the webhook, then prints the env values to configure.
  *
  * Usage:
@@ -51,15 +51,15 @@ async function main() {
   };
 
   const product = await api("/v1/catalogs/products", {
-    name: "AtlasFit",
-    description: "AtlasFit gym management platform",
+    name: "MBNFit",
+    description: "MBNFit gym management platform",
     type: "SERVICE",
     category: "SOFTWARE",
   });
   const plan = await api("/v1/billing/plans", {
     product_id: product.id,
-    name: "AtlasFit Pro",
-    description: "AtlasFit Pro, monthly",
+    name: "MBNFit Pro",
+    description: "MBNFit Pro, monthly",
     status: "ACTIVE",
     billing_cycles: [
       { frequency: { interval_unit: "MONTH", interval_count: 1 }, tenure_type: "REGULAR", sequence: 1, total_cycles: 0, pricing_scheme: { fixed_price: { value: eur, currency_code: "EUR" } } },

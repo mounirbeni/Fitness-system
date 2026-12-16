@@ -35,7 +35,7 @@ const trustedOrigins = Array.from(
 );
 
 export const auth = betterAuth({
-  appName: "AtlasFit",
+  appName: "MBNFit",
   baseURL: appUrl,
   secret: process.env.BETTER_AUTH_SECRET,
   trustedOrigins,

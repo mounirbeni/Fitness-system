@@ -1,6 +1,6 @@
-# AtlasFit — Gym management SaaS (Morocco first)
+# MBNFit — Gym management SaaS (Morocco first)
 
-> Working name: **AtlasFit** (change it in `src/lib/brand.ts`).
+> Working name: **MBNFit** (change it in `src/lib/brand.ts`).
 
 ## Vision
 A multi-tenant platform where **any gym owner** signs up, creates their gym and manages

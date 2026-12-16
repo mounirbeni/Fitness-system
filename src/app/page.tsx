@@ -85,7 +85,7 @@ function HeroMock({ t }: { t: T }) {
           <span className="size-2.5 rounded-full bg-white/15" />
           <span className="size-2.5 rounded-full bg-white/15" />
           <span className="size-2.5 rounded-full bg-white/15" />
-          <span className="mx-auto rounded-md bg-white/5 px-10 py-0.5 text-[10px] text-white/40">atlasfit.app/dashboard</span>
+          <span className="mx-auto rounded-md bg-white/5 px-10 py-0.5 text-[10px] text-white/40">mbnfit.app/dashboard</span>
         </div>
         <div className="grid grid-cols-[136px_1fr] bg-neutral-50 text-neutral-900 max-sm:grid-cols-1">
           <div className="space-y-1 bg-neutral-950 p-3 text-[10px] text-white/60 max-sm:hidden">
