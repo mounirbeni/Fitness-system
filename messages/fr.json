@@ -36,7 +36,7 @@
     "gymName": "Nom de la salle",
     "gymNamePh": "Ex. : Atlas Gym Maârif",
     "starterPlans": "Créer des formules de départ",
-    "starterPlansHint": "Mensuel, trimestriel et annuel — modifiables à tout moment.",
+    "starterPlansHint": "Des formules adaptées à vos activités — modifiables à tout moment.",
     "create": "Créer ma salle",
     "perk1": "14 jours d’essai, toutes les fonctionnalités",
     "perk2": "Invitez votre équipe gratuitement",
@@ -162,7 +162,9 @@
       "debt": "Avec reste dû",
       "frozen": "Gelés",
       "archived": "Archivés"
-    }
+    },
+    "byActivity": "Activité :",
+    "allActivities": "Toutes"
   },
   "sale": {
     "title": "Vendre un abonnement",
@@ -354,7 +356,8 @@
       "week": "{n, plural, one {# semaine} other {# semaines}}",
       "month": "{n} mois",
       "year": "{n, plural, one {# an} other {# ans}}"
-    }
+    },
+    "activity": "Activité"
   },
   "staff": {
     "subtitle": "Chaque employé a son propre compte et ne voit que ce que son rôle permet.",
@@ -707,7 +710,9 @@
       "q5": "Je gère plusieurs salles, c’est possible ?",
       "a5": "Oui. Passez d’une salle à l’autre depuis le même compte, chacune avec son équipe, sa caisse et ses couleurs.",
       "q6": "Que se passe-t-il à la fin de l’essai ?",
-      "a6": "Vous choisissez de vous abonner. Sans abonnement, la salle passe en lecture seule : vos données sont conservées et vous pouvez réactiver à tout moment."
+      "a6": "Vous choisissez de vous abonner. Sans abonnement, la salle passe en lecture seule : vos données sont conservées et vous pouvez réactiver à tout moment.",
+      "q7": "Mon club propose plusieurs disciplines, ça marche ?",
+      "a7": "Oui. Musculation, boxe, yoga, CrossFit, danse, natation, cours enfants… Choisissez les activités de votre club : chaque formule peut être liée à une discipline et vous filtrez vos membres par activité."
     },
     "finalTitle": "Prêt à reprendre le contrôle de votre salle ?",
     "finalText": "14 jours gratuits, toutes les fonctionnalités, sans engagement.",
@@ -791,7 +796,9 @@
     "billing_unavailable": "Le paiement en ligne n’est pas encore disponible.",
     "billing_suspended": "Cette salle est suspendue. Contactez l’équipe MBNFit.",
     "already_subscribed": "Cette salle a déjà un abonnement actif.",
-    "paypal_unavailable": "PayPal ne répond pas pour le moment. Réessayez dans un instant."
+    "paypal_unavailable": "PayPal ne répond pas pour le moment. Réessayez dans un instant.",
+    "activity_in_use": "Impossible de retirer « {activity, select, bodybuilding {Musculation} fitness {Fitness & cardio} crossfit {CrossFit / Cross-training} boxing {Boxe} kickboxing_mma {Kickboxing & MMA} martial_arts {Arts martiaux} yoga {Yoga} pilates {Pilates} dance {Danse & Zumba} cycling {Spinning / RPM} swimming {Natation & aquagym} kids {Enfants} other {{activity}}} » : une formule active l'utilise encore. Désactivez-la d'abord.",
+    "activity_not_offered": "Cette activité n'est pas proposée par votre salle. Ajoutez-la dans les paramètres."
   },
   "validation": {
     "required": "Champ obligatoire.",
@@ -805,7 +812,8 @@
     "time": "Heure invalide (HH:MM).",
     "time_window": "Indiquez les deux heures, ou aucune.",
     "name": "Nom invalide.",
-    "password_min": "8 caractères minimum."
+    "password_min": "8 caractères minimum.",
+    "activities_required": "Choisissez au moins une activité."
   },
   "themes": {
     "emerald": "Émeraude",
@@ -815,5 +823,24 @@
     "ember": "Orange & noir",
     "royal": "Violet & noir",
     "gold": "Or & noir"
+  },
+  "activities": {
+    "title": "Activités proposées",
+    "general": "Général / accès libre",
+    "bodybuilding": "Musculation",
+    "fitness": "Fitness & cardio",
+    "crossfit": "CrossFit / Cross-training",
+    "boxing": "Boxe",
+    "kickboxing_mma": "Kickboxing & MMA",
+    "martial_arts": "Arts martiaux",
+    "yoga": "Yoga",
+    "pilates": "Pilates",
+    "dance": "Danse & Zumba",
+    "cycling": "Spinning / RPM",
+    "swimming": "Natation & aquagym",
+    "kids": "Enfants",
+    "onboardingHint": "Choisissez une ou plusieurs disciplines. Nous créerons des formules adaptées à chacune.",
+    "settingsHint": "Les disciplines de votre salle. Chaque formule peut être liée à l'une d'elles.",
+    "planHint": "Laissez « Général » pour une formule valable pour toute la salle."
   }
 }

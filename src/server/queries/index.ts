@@ -1,4 +1,5 @@
 import "server-only";
+import type { ActivityId } from "@/lib/activities";
 import { and, asc, desc, eq, gte, isNull, lt, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { user } from "@/db/schema/auth";
@@ -44,7 +45,7 @@ export type ClientRow = {
 
 export async function listClients(
   ctx: GymContext,
-  opts: { q?: string; filter?: string; page?: number; pageSize?: number },
+  opts: { q?: string; filter?: string; activity?: ActivityId | null; page?: number; pageSize?: number },
 ): Promise<{ rows: ClientRow[]; total: number }> {
   const today = todayIn(ctx.gym.timezone);
   const soon = addDays(today, 7);
@@ -83,6 +84,15 @@ export async function listClients(
   };
   const filter = filters[opts.filter ?? ""] ?? sql`AND status <> 'archived'`;
 
+  // Members with a current or upcoming subscription in this activity.
+  const activityClause = opts.activity
+    ? sql`AND EXISTS (
+        SELECT 1 FROM subscription s JOIN plan p ON p.id = s.plan_id
+        WHERE s.client_id = c.id AND s.gym_id = ${ctx.gym.id} AND s.status <> 'canceled'
+          AND s.end_date >= ${today}::date AND p.activity = ${opts.activity}
+      )`
+    : sql``;
+
   const base = sql`
     WITH rows AS (
       SELECT c.id, c.member_number, c.first_name, c.last_name, c.phone,
@@ -100,7 +110,7 @@ export async function listClients(
         ORDER BY (s.start_date <= ${today}::date AND s.end_date >= ${today}::date) DESC, s.end_date DESC
         LIMIT 1
       ) cur ON true
-      WHERE c.gym_id = ${ctx.gym.id} ${search}
+      WHERE c.gym_id = ${ctx.gym.id} ${search} ${activityClause}
     )
     SELECT *, count(*) OVER() AS total FROM rows WHERE true ${filter}
     ORDER BY created_at DESC
@@ -232,6 +242,7 @@ export async function listPlans(ctx: GymContext, opts: { activeOnly?: boolean } 
       durationValue: plan.durationValue,
       durationUnit: plan.durationUnit,
       price: plan.price,
+      activity: plan.activity,
       sessionsLimit: plan.sessionsLimit,
       accessFrom: plan.accessFrom,
       accessTo: plan.accessTo,

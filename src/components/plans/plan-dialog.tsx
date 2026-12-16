@@ -9,6 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { Field, NativeSelect, SubmitButton, useFormAction } from "@/components/forms/form";
 import { useCall } from "@/components/forms/use-call";
 import { savePlanAction, setPlanActiveAction } from "@/server/actions/plans";
+import type { ActivityId } from "@/lib/activities";
 
 export type PlanValues = {
   id: string;
@@ -17,12 +18,22 @@ export type PlanValues = {
   durationValue: number;
   durationUnit: "day" | "week" | "month" | "year";
   price: number;
+  activity: ActivityId | null;
   sessionsLimit: number | null;
   accessFrom: string | null;
   accessTo: string | null;
 };
 
-export function PlanDialog({ plan }: { plan?: PlanValues }) {
+export function PlanDialog({
+  plan,
+  activities,
+  defaultActivity,
+}: {
+  plan?: PlanValues;
+  /** Activities the gym offers; the plan can belong to one of them or be general. */
+  activities: readonly ActivityId[];
+  defaultActivity?: ActivityId | null;
+}) {
   const t = useTranslations();
   const [open, setOpen] = useState(false);
   const { formProps, pending, fieldErrors } = useFormAction(savePlanAction, {
@@ -50,6 +61,17 @@ export function PlanDialog({ plan }: { plan?: PlanValues }) {
           <form {...formProps} className="grid gap-4">
             {plan ? <input type="hidden" name="id" value={plan.id} /> : null}
             <Field label={t("plans.name")} name="name" required defaultValue={plan?.name} placeholder={t("plans.namePh")} error={fieldErrors.name} />
+            <Field label={t("plans.activity")} name="activity" error={fieldErrors.activity} hint={t("activities.planHint")}>
+              <NativeSelect id="f-activity" name="activity" defaultValue={plan ? (plan.activity ?? "") : (defaultActivity ?? (activities.length === 1 ? activities[0] : ""))}>
+                <option value="">{t("activities.general")}</option>
+                {/* Keep a plan's current activity selectable even if the gym no longer lists it. */}
+                {[...activities, ...(plan?.activity && !activities.includes(plan.activity) ? [plan.activity] : [])].map((a) => (
+                  <option key={a} value={a}>
+                    {t(`activities.${a}`)}
+                  </option>
+                ))}
+              </NativeSelect>
+            </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label={t("plans.duration")} name="durationValue" type="number" min={1} max={1000} required defaultValue={plan?.durationValue ?? 1} error={fieldErrors.durationValue} />
               <Field label={t("plans.unit")} name="durationUnit" error={fieldErrors.durationUnit}>

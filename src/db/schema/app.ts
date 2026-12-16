@@ -9,6 +9,7 @@
  */
 import { sql } from "drizzle-orm";
 import { GYM_THEME_IDS } from "../../lib/themes";
+import { ACTIVITY_IDS } from "../../lib/activities";
 import {
   pgTable,
   text,
@@ -71,6 +72,8 @@ export const gym = pgTable("gym", {
   currency: text().notNull().default("MAD"),
   /** Colour theme chosen by the owner (allow-list in src/lib/themes.ts). */
   theme: text({ enum: GYM_THEME_IDS }).notNull().default("crimson"),
+  /** Activities this gym offers (allow-list in src/lib/activities.ts). */
+  activities: text({ enum: ACTIVITY_IDS }).array().notNull().default(sql`'{}'::text[]`),
   /** Platform subscription state, kept in sync with PayPal (src/lib/billing.ts). */
   billingStatus: text({ enum: BILLING_STATUSES }).notNull().default("trialing"),
   trialEndsAt: timestamp({ withTimezone: true }).notNull(),
@@ -159,6 +162,8 @@ export const plan = pgTable(
     durationValue: integer().notNull(),
     durationUnit: text({ enum: DURATION_UNITS }).notNull(),
     price: integer().notNull(),
+    /** Activity this plan belongs to (one of the gym's activities). null = general access. */
+    activity: text({ enum: ACTIVITY_IDS }),
     /** Max visits during the subscription. null = unlimited. */
     sessionsLimit: integer(),
     /** Optional daily access window, "HH:MM" local gym time. */
@@ -170,6 +175,7 @@ export const plan = pgTable(
   },
   (t) => [
     index("plan_gym_idx").on(t.gymId),
+    index("plan_gym_activity_idx").on(t.gymId, t.activity),
     check("plan_price_nonneg", sql`${t.price} >= 0`),
     check("plan_duration_pos", sql`${t.durationValue} > 0`),
     check("plan_sessions_pos", sql`${t.sessionsLimit} IS NULL OR ${t.sessionsLimit} > 0`),

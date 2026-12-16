@@ -525,7 +525,7 @@ export default async function LandingPage() {
               <h2 className="font-display text-4xl font-extrabold tracking-tight uppercase sm:text-5xl">{t("landing.faqTitle")}</h2>
             </div>
             <div className="divide-y rounded-3xl border bg-card">
-              {["1", "2", "3", "4", "5", "6"].map((n) => (
+              {["1", "7", "2", "3", "4", "5", "6"].map((n) => (
                 <details key={n} className="group px-6 py-5 [&[open]_.faq-icon]:rotate-45" name="faq">
                   <summary className="flex cursor-pointer items-center justify-between gap-4 font-semibold">
                     {t(`landing.faq.q${n}`)}

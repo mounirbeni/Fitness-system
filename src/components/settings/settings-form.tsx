@@ -4,9 +4,11 @@ import { useTranslations } from "next-intl";
 import { Field, NativeSelect, SubmitButton, useFormAction } from "@/components/forms/form";
 import { updateGymSettingsAction } from "@/server/actions/gym";
 import type { GymThemeId } from "@/lib/themes";
+import type { ActivityId } from "@/lib/activities";
+import { ActivityPicker } from "@/components/activities/activity-picker";
 import { ThemePicker } from "./theme-picker";
 
-export function SettingsForm({ gym }: { gym: { name: string; city: string | null; phone: string | null; email: string | null; address: string | null; locale: string; theme: GymThemeId } }) {
+export function SettingsForm({ gym }: { gym: { name: string; city: string | null; phone: string | null; email: string | null; address: string | null; locale: string; theme: GymThemeId; activities: readonly ActivityId[] } }) {
   const t = useTranslations();
   const { formProps, pending, fieldErrors } = useFormAction(updateGymSettingsAction, { successMessage: t("common.saved") });
   return (
@@ -22,6 +24,13 @@ export function SettingsForm({ gym }: { gym: { name: string; city: string | null
         </NativeSelect>
       </Field>
       <Field label={t("common.address")} name="address" defaultValue={gym.address ?? ""} error={fieldErrors.address} className="sm:col-span-2" hint={t("settings.addressHint")} />
+      <div className="grid gap-2 border-t pt-5 sm:col-span-2">
+        <div>
+          <p className="text-sm font-medium">{t("activities.title")}</p>
+          <p className="text-xs text-muted-foreground">{t("activities.settingsHint")}</p>
+        </div>
+        <ActivityPicker defaultValue={gym.activities} error={fieldErrors.activities} />
+      </div>
       <div className="grid gap-2 border-t pt-5 sm:col-span-2">
         <div>
           <p className="text-sm font-medium">{t("settings.appearance")}</p>

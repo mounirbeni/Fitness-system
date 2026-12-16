@@ -36,7 +36,7 @@
     "gymName": "Gym name",
     "gymNamePh": "e.g. Atlas Gym Maârif",
     "starterPlans": "Create starter plans",
-    "starterPlansHint": "Monthly, quarterly and yearly — editable at any time.",
+    "starterPlansHint": "Plans suited to your activities — editable at any time.",
     "create": "Create my gym",
     "perk1": "14-day trial with every feature",
     "perk2": "Invite your team for free",
@@ -162,7 +162,9 @@
       "debt": "With balance due",
       "frozen": "Frozen",
       "archived": "Archived"
-    }
+    },
+    "byActivity": "Activity:",
+    "allActivities": "All"
   },
   "sale": {
     "title": "Sell a subscription",
@@ -354,7 +356,8 @@
       "week": "{n, plural, one {# week} other {# weeks}}",
       "month": "{n, plural, one {# month} other {# months}}",
       "year": "{n, plural, one {# year} other {# years}}"
-    }
+    },
+    "activity": "Activity"
   },
   "staff": {
     "subtitle": "Each staff member has their own account and only sees what their role allows.",
@@ -707,7 +710,9 @@
       "q5": "I run several gyms — is that possible?",
       "a5": "Yes. Switch between gyms from the same account, each with its own team, till and colours.",
       "q6": "What happens when the trial ends?",
-      "a6": "You choose to subscribe. Without a subscription the gym becomes read-only: your data is kept and you can reactivate at any time."
+      "a6": "You choose to subscribe. Without a subscription the gym becomes read-only: your data is kept and you can reactivate at any time.",
+      "q7": "My club offers several disciplines — does it work?",
+      "a7": "Yes. Weight training, boxing, yoga, CrossFit, dance, swimming, kids' classes… Pick your club's activities: each plan can be tied to a discipline and you can filter members by activity."
     },
     "finalTitle": "Ready to take back control of your gym?",
     "finalText": "14 days free, every feature, no commitment.",
@@ -791,7 +796,9 @@
     "billing_unavailable": "Online payment isn’t available yet.",
     "billing_suspended": "This gym is suspended. Contact the MBNFit team.",
     "already_subscribed": "This gym already has an active subscription.",
-    "paypal_unavailable": "PayPal isn’t responding right now. Try again in a moment."
+    "paypal_unavailable": "PayPal isn’t responding right now. Try again in a moment.",
+    "activity_in_use": "Can't remove “{activity, select, bodybuilding {Weight training} fitness {Fitness & cardio} crossfit {CrossFit / Cross-training} boxing {Boxing} kickboxing_mma {Kickboxing & MMA} martial_arts {Martial arts} yoga {Yoga} pilates {Pilates} dance {Dance & Zumba} cycling {Indoor cycling} swimming {Swimming & aqua} kids {Kids} other {{activity}}}”: an active plan still uses it. Deactivate that plan first.",
+    "activity_not_offered": "Your gym doesn't offer this activity. Add it in settings first."
   },
   "validation": {
     "required": "Required.",
@@ -805,7 +812,8 @@
     "time": "Invalid time (HH:MM).",
     "time_window": "Enter both times, or neither.",
     "name": "Invalid name.",
-    "password_min": "At least 8 characters."
+    "password_min": "At least 8 characters.",
+    "activities_required": "Pick at least one activity."
   },
   "themes": {
     "emerald": "Emerald",
@@ -815,5 +823,24 @@
     "ember": "Orange & black",
     "royal": "Purple & black",
     "gold": "Gold & black"
+  },
+  "activities": {
+    "title": "Activities offered",
+    "general": "General / open access",
+    "bodybuilding": "Weight training",
+    "fitness": "Fitness & cardio",
+    "crossfit": "CrossFit / Cross-training",
+    "boxing": "Boxing",
+    "kickboxing_mma": "Kickboxing & MMA",
+    "martial_arts": "Martial arts",
+    "yoga": "Yoga",
+    "pilates": "Pilates",
+    "dance": "Dance & Zumba",
+    "cycling": "Indoor cycling",
+    "swimming": "Swimming & aqua",
+    "kids": "Kids",
+    "onboardingHint": "Pick one or more disciplines. We'll create starter plans suited to each.",
+    "settingsHint": "Your gym's disciplines. Each plan can be linked to one of them.",
+    "planHint": "Keep “General” for a plan valid across the whole gym."
   }
 }

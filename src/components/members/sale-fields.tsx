@@ -7,6 +7,7 @@ import { formatDh, parseDh } from "@/lib/money";
 import { periodEnd } from "@/lib/dates";
 import type { DurationUnit } from "@/db/schema/app";
 import { cn } from "@/lib/utils";
+import { groupPlansByActivity, type ActivityId } from "@/lib/activities";
 
 export type PlanOption = {
   id: string;
@@ -15,7 +16,9 @@ export type PlanOption = {
   durationValue: number;
   durationUnit: DurationUnit;
   sessionsLimit: number | null;
+  activity?: ActivityId | null;
 };
+
 
 export const PAYMENT_METHOD_KEYS = ["cash", "card", "transfer", "cheque", "other"] as const;
 
@@ -60,11 +63,21 @@ export function SaleFields({
           }}
         >
           {optional ? <option value="">{t("sale.noPlan")}</option> : null}
-          {plans.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name} — {formatDh(p.price)}
-            </option>
-          ))}
+          {(() => {
+            const groups = groupPlansByActivity(plans);
+            const option = (p: PlanOption) => (
+              <option key={p.id} value={p.id}>
+                {p.name} — {formatDh(p.price)}
+              </option>
+            );
+            // A single group needs no headings.
+            if (groups.length <= 1) return plans.map(option);
+            return groups.map((g) => (
+              <optgroup key={g.key ?? "general"} label={t(g.key ? `activities.${g.key}` : "activities.general")}>
+                {g.plans.map(option)}
+              </optgroup>
+            ));
+          })()}
         </NativeSelect>
       </Field>
 

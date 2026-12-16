@@ -1,3 +1,4 @@
+import { ACTIVITY_IDS, normalizeActivities } from "./activities";
 import { z } from "zod";
 import { parseDh } from "./money";
 import { isIsoDate } from "./dates";
@@ -61,3 +62,17 @@ export const optionalTime = z
   .refine((v) => v === undefined || /^([01]\d|2[0-3]):[0-5]\d$/.test(v), { message: "v:time" });
 
 export const idSchema = z.string().uuid();
+
+/** Comma-separated activity ids from ActivityPicker → validated, ordered, deduplicated list (≥ 1). */
+export const activitiesField = z
+  .string()
+  .default("")
+  .transform((v) => normalizeActivities(v.split(",").map((x) => x.trim())))
+  .pipe(z.array(z.enum(ACTIVITY_IDS)).min(1, "v:activities_required"));
+
+/** Optional single activity for a plan ("" = general access). */
+export const optionalActivity = z
+  .string()
+  .optional()
+  .transform((v) => (v ? v : null))
+  .pipe(z.enum(ACTIVITY_IDS).nullable());

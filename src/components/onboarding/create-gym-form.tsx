@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { createGymAction } from "@/server/actions/gym";
 import { ThemePicker } from "@/components/settings/theme-picker";
 import { DEFAULT_GYM_THEME } from "@/lib/themes";
+import { ActivityPicker } from "@/components/activities/activity-picker";
 
 export function CreateGymForm() {
   const t = useTranslations();
@@ -17,6 +18,13 @@ export function CreateGymForm() {
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t("common.city")} name="city" placeholder="Casablanca" error={fieldErrors.city} />
         <Field label={t("common.phone")} name="phone" type="tel" placeholder="06 12 34 56 78" error={fieldErrors.phone} />
+      </div>
+      <div className="grid gap-2">
+        <div>
+          <p className="text-sm font-medium">{t("activities.title")}</p>
+          <p className="text-xs text-muted-foreground">{t("activities.onboardingHint")}</p>
+        </div>
+        <ActivityPicker narrow defaultValue={["bodybuilding"]} error={fieldErrors.activities} />
       </div>
       <div className="grid gap-2">
         <div>
