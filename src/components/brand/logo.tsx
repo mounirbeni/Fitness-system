@@ -1,25 +1,21 @@
 import { BRAND } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
-/** Geometric mark inspired by Moroccan zellige stars. */
+/** The MBNFit "M" monogram. The body takes the current text colour; the bar stays brand red. */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" aria-hidden className={cn("size-7", className)}>
-      <rect width="32" height="32" rx="8" className="fill-primary" />
-      <path
-        d="M16 5.5l3.2 4.4 5.3-1.1-1.1 5.3 4.4 3.2-4.4 3.2 1.1 5.3-5.3-1.1L16 26.5l-3.2-4.4-5.3 1.1 1.1-5.3L4.2 16l4.4-3.2-1.1-5.3 5.3 1.1z"
-        className="fill-primary-foreground/95"
-      />
-      <circle cx="16" cy="16" r="3.6" className="fill-primary" />
+    <svg viewBox="-8 -8 583 586" aria-hidden className={cn("size-7 shrink-0", className)}>
+      <path d="M0 0L110 68.8L110 570L0 570ZM102 63.8L270.1 168.8L170 231.3L102 188.8ZM160 254L567 0L567 125L160 379ZM457 397.8L567 329L567 570L457 570Z" fill="currentColor" />
+      <path d="M160 444L567 190L567 315L160 569Z" fill="#e11d24" />
     </svg>
   );
 }
 
 export function Logo({ className, light }: { className?: string; light?: boolean }) {
   return (
-    <span className={cn("inline-flex items-center gap-2 font-semibold tracking-tight", className)}>
+    <span className={cn("inline-flex items-center gap-2 font-semibold tracking-tight", light && "text-white", className)}>
       <LogoMark />
-      <span className={cn("text-lg", light && "text-white")}>{BRAND.name}</span>
+      <span className="text-lg">{BRAND.name}</span>
     </span>
   );
 }
