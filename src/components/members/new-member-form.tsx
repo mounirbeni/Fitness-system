@@ -1,0 +1,58 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SubmitButton, useFormAction } from "@/components/forms/form";
+import { createClientAction } from "@/server/actions/clients";
+import { MemberFields } from "./member-fields";
+import { PhotoPicker } from "./photo-picker";
+import { SaleFields, type PlanOption } from "./sale-fields";
+
+export function NewMemberForm({
+  plans,
+  today,
+  canSell,
+  canDiscount,
+}: {
+  plans: PlanOption[];
+  today: string;
+  canSell: boolean;
+  canDiscount: boolean;
+}) {
+  const t = useTranslations();
+  const router = useRouter();
+  const { formProps, pending, fieldErrors } = useFormAction(createClientAction, {
+    successMessage: t("members.created"),
+    onSuccess: (d) => d && router.push(`/members/${d.id}`),
+  });
+  return (
+    <form {...formProps} className="grid gap-6 lg:grid-cols-[1fr_380px]">
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("members.identity")}</CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-6">
+          <PhotoPicker />
+          <MemberFields errors={fieldErrors} />
+        </CardContent>
+      </Card>
+      <div className="space-y-4">
+        {canSell && plans.length > 0 ? (
+          <Card>
+            <CardHeader>
+              <CardTitle>{t("sale.title")}</CardTitle>
+              <CardDescription>{t("sale.optionalHint")}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <SaleFields plans={plans} errors={fieldErrors} defaultStart={today} canDiscount={canDiscount} optional />
+            </CardContent>
+          </Card>
+        ) : null}
+        <SubmitButton pending={pending} className="w-full">
+          {t("members.save")}
+        </SubmitButton>
+      </div>
+    </form>
+  );
+}

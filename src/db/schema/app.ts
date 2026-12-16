@@ -1,0 +1,387 @@
+/**
+ * Application (tenant) tables.
+ *
+ * Every tenant-owned row carries `gym_id`. All reads and writes go through
+ * `requireGym()` (src/lib/context.ts) which supplies the gym id from the
+ * authenticated session — never from user input.
+ *
+ * Money is stored as integer centimes (1 DH = 100).
+ */
+import { sql } from "drizzle-orm";
+import { GYM_THEME_IDS } from "../../lib/themes";
+import {
+  pgTable,
+  text,
+  integer,
+  boolean,
+  timestamp,
+  date,
+  jsonb,
+  index,
+  uniqueIndex,
+  primaryKey,
+  check,
+  customType,
+} from "drizzle-orm/pg-core";
+import { user } from "./auth";
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType() {
+    return "bytea";
+  },
+});
+
+const id = () =>
+  text()
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID());
+const createdAt = () => timestamp({ withTimezone: true }).defaultNow().notNull();
+const updatedAt = () =>
+  timestamp({ withTimezone: true })
+    .defaultNow()
+    .$onUpdate(() => new Date())
+    .notNull();
+
+export const STAFF_ROLES = ["owner", "manager", "receptionist", "coach"] as const;
+export type StaffRole = (typeof STAFF_ROLES)[number];
+
+export const BILLING_STATUSES = ["trialing", "active", "past_due", "canceled", "suspended"] as const;
+export type BillingStatus = (typeof BILLING_STATUSES)[number];
+
+export const PAYMENT_METHODS = ["cash", "card", "transfer", "cheque", "other"] as const;
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+
+export const DURATION_UNITS = ["day", "week", "month", "year"] as const;
+export type DurationUnit = (typeof DURATION_UNITS)[number];
+
+/* ------------------------------------------------------------------ */
+/* Gym (tenant)                                                        */
+/* ------------------------------------------------------------------ */
+
+export const gym = pgTable("gym", {
+  id: id(),
+  name: text().notNull(),
+  slug: text().notNull().unique(),
+  phone: text(),
+  email: text(),
+  city: text(),
+  address: text(),
+  timezone: text().notNull().default("Africa/Casablanca"),
+  locale: text().notNull().default("fr"),
+  currency: text().notNull().default("MAD"),
+  /** Colour theme chosen by the owner (allow-list in src/lib/themes.ts). */
+  theme: text({ enum: GYM_THEME_IDS }).notNull().default("emerald"),
+  /** Platform subscription state (PayPal, phase 2). */
+  billingStatus: text({ enum: BILLING_STATUSES }).notNull().default("trialing"),
+  trialEndsAt: timestamp({ withTimezone: true }).notNull(),
+  currentPeriodEnd: timestamp({ withTimezone: true }),
+  paypalSubscriptionId: text(),
+  suspendedReason: text(),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+export const staffMember = pgTable(
+  "staff_member",
+  {
+    id: id(),
+    gymId: text()
+      .notNull()
+      .references(() => gym.id, { onDelete: "cascade" }),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    role: text({ enum: STAFF_ROLES }).notNull(),
+    active: boolean().notNull().default(true),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex("staff_member_gym_user_uidx").on(t.gymId, t.userId),
+    index("staff_member_user_idx").on(t.userId),
+  ],
+);
+
+export const staffInvitation = pgTable(
+  "staff_invitation",
+  {
+    id: id(),
+    gymId: text()
+      .notNull()
+      .references(() => gym.id, { onDelete: "cascade" }),
+    email: text().notNull(),
+    role: text({ enum: STAFF_ROLES }).notNull(),
+    /** SHA-256 of the invitation token. The raw token is only ever shown once. */
+    tokenHash: text().notNull().unique(),
+    status: text({ enum: ["pending", "accepted", "revoked"] })
+      .notNull()
+      .default("pending"),
+    expiresAt: timestamp({ withTimezone: true }).notNull(),
+    invitedBy: text()
+      .notNull()
+      .references(() => user.id),
+    acceptedBy: text().references(() => user.id),
+    acceptedAt: timestamp({ withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("staff_invitation_gym_idx").on(t.gymId)],
+);
+
+/** Per-gym sequential counters (member numbers, receipt numbers). */
+export const gymCounter = pgTable(
+  "gym_counter",
+  {
+    gymId: text()
+      .notNull()
+      .references(() => gym.id, { onDelete: "cascade" }),
+    key: text().notNull(),
+    value: integer().notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.gymId, t.key] })],
+);
+
+/* ------------------------------------------------------------------ */
+/* Plans & members                                                     */
+/* ------------------------------------------------------------------ */
+
+export const plan = pgTable(
+  "plan",
+  {
+    id: id(),
+    gymId: text()
+      .notNull()
+      .references(() => gym.id, { onDelete: "cascade" }),
+    name: text().notNull(),
+    description: text(),
+    durationValue: integer().notNull(),
+    durationUnit: text({ enum: DURATION_UNITS }).notNull(),
+    price: integer().notNull(),
+    /** Max visits during the subscription. null = unlimited. */
+    sessionsLimit: integer(),
+    /** Optional daily access window, "HH:MM" local gym time. */
+    accessFrom: text(),
+    accessTo: text(),
+    active: boolean().notNull().default(true),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("plan_gym_idx").on(t.gymId),
+    check("plan_price_nonneg", sql`${t.price} >= 0`),
+    check("plan_duration_pos", sql`${t.durationValue} > 0`),
+    check("plan_sessions_pos", sql`${t.sessionsLimit} IS NULL OR ${t.sessionsLimit} > 0`),
+  ],
+);
+
+export const client = pgTable(
+  "client",
+  {
+    id: id(),
+    gymId: text()
+      .notNull()
+      .references(() => gym.id, { onDelete: "cascade" }),
+    memberNumber: integer().notNull(),
+    firstName: text().notNull(),
+    lastName: text().notNull(),
+    gender: text({ enum: ["male", "female"] }),
+    phone: text(),
+    email: text(),
+    birthDate: date(),
+    nationalId: text(),
+    address: text(),
+    emergencyName: text(),
+    emergencyPhone: text(),
+    medicalNotes: text(),
+    notes: text(),
+    photo: bytea(),
+    photoMime: text(),
+    photoUpdatedAt: timestamp({ withTimezone: true }),
+    /** Opaque random token encoded in the member QR code. */
+    qrToken: text().notNull().unique(),
+    archivedAt: timestamp({ withTimezone: true }),
+    createdBy: text().references(() => user.id),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex("client_gym_number_uidx").on(t.gymId, t.memberNumber),
+    index("client_gym_name_idx").on(t.gymId, t.lastName, t.firstName),
+    index("client_gym_phone_idx").on(t.gymId, t.phone),
+  ],
+);
+
+export const subscription = pgTable(
+  "subscription",
+  {
+    id: id(),
+    gymId: text()
+      .notNull()
+      .references(() => gym.id, { onDelete: "cascade" }),
+    clientId: text()
+      .notNull()
+      .references(() => client.id, { onDelete: "cascade" }),
+    planId: text().references(() => plan.id, { onDelete: "set null" }),
+    /** Snapshot of the plan at sale time — later plan edits never change history. */
+    planName: text().notNull(),
+    startDate: date().notNull(),
+    endDate: date().notNull(),
+    /** Final price after discount, centimes. */
+    price: integer().notNull(),
+    discount: integer().notNull().default(0),
+    sessionsLimit: integer(),
+    sessionsUsed: integer().notNull().default(0),
+    accessFrom: text(),
+    accessTo: text(),
+    status: text({ enum: ["active", "frozen", "canceled"] })
+      .notNull()
+      .default("active"),
+    frozenAt: date(),
+    totalFrozenDays: integer().notNull().default(0),
+    canceledAt: timestamp({ withTimezone: true }),
+    cancelReason: text(),
+    notes: text(),
+    createdBy: text().references(() => user.id),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("subscription_gym_client_idx").on(t.gymId, t.clientId),
+    index("subscription_gym_end_idx").on(t.gymId, t.endDate),
+    check("subscription_price_nonneg", sql`${t.price} >= 0`),
+    check("subscription_discount_nonneg", sql`${t.discount} >= 0`),
+    check("subscription_dates", sql`${t.endDate} >= ${t.startDate}`),
+  ],
+);
+
+/* ------------------------------------------------------------------ */
+/* Money                                                               */
+/* ------------------------------------------------------------------ */
+
+export const cashSession = pgTable(
+  "cash_session",
+  {
+    id: id(),
+    gymId: text()
+      .notNull()
+      .references(() => gym.id, { onDelete: "cascade" }),
+    openedBy: text()
+      .notNull()
+      .references(() => user.id),
+    openedAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+    openingFloat: integer().notNull().default(0),
+    closedAt: timestamp({ withTimezone: true }),
+    closedBy: text().references(() => user.id),
+    expectedCash: integer(),
+    countedCash: integer(),
+    difference: integer(),
+    closingNote: text(),
+  },
+  (t) => [
+    index("cash_session_gym_idx").on(t.gymId, t.openedAt),
+    // One open register per staff member per gym.
+    uniqueIndex("cash_session_one_open_uidx")
+      .on(t.gymId, t.openedBy)
+      .where(sql`${t.closedAt} IS NULL`),
+    check("cash_session_float_nonneg", sql`${t.openingFloat} >= 0`),
+  ],
+);
+
+export const payment = pgTable(
+  "payment",
+  {
+    id: id(),
+    gymId: text()
+      .notNull()
+      .references(() => gym.id, { onDelete: "cascade" }),
+    clientId: text()
+      .notNull()
+      .references(() => client.id),
+    subscriptionId: text().references(() => subscription.id),
+    receiptNumber: integer().notNull(),
+    amount: integer().notNull(),
+    method: text({ enum: PAYMENT_METHODS }).notNull(),
+    cashSessionId: text().references(() => cashSession.id),
+    receivedBy: text()
+      .notNull()
+      .references(() => user.id),
+    note: text(),
+    createdAt: createdAt(),
+    voidedAt: timestamp({ withTimezone: true }),
+    voidedBy: text().references(() => user.id),
+    voidReason: text(),
+  },
+  (t) => [
+    uniqueIndex("payment_gym_receipt_uidx").on(t.gymId, t.receiptNumber),
+    index("payment_gym_created_idx").on(t.gymId, t.createdAt),
+    index("payment_subscription_idx").on(t.subscriptionId),
+    index("payment_cash_session_idx").on(t.cashSessionId),
+    check("payment_amount_pos", sql`${t.amount} > 0`),
+    check("payment_cash_needs_session", sql`${t.method} <> 'cash' OR ${t.cashSessionId} IS NOT NULL`),
+  ],
+);
+
+export const expense = pgTable(
+  "expense",
+  {
+    id: id(),
+    gymId: text()
+      .notNull()
+      .references(() => gym.id, { onDelete: "cascade" }),
+    category: text().notNull(),
+    amount: integer().notNull(),
+    spentOn: date().notNull(),
+    note: text(),
+    createdBy: text()
+      .notNull()
+      .references(() => user.id),
+    createdAt: createdAt(),
+    voidedAt: timestamp({ withTimezone: true }),
+  },
+  (t) => [index("expense_gym_date_idx").on(t.gymId, t.spentOn), check("expense_amount_pos", sql`${t.amount} > 0`)],
+);
+
+/* ------------------------------------------------------------------ */
+/* Attendance & audit                                                  */
+/* ------------------------------------------------------------------ */
+
+export const attendance = pgTable(
+  "attendance",
+  {
+    id: id(),
+    gymId: text()
+      .notNull()
+      .references(() => gym.id, { onDelete: "cascade" }),
+    clientId: text()
+      .notNull()
+      .references(() => client.id, { onDelete: "cascade" }),
+    subscriptionId: text().references(() => subscription.id, { onDelete: "set null" }),
+    checkedInAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+    method: text({ enum: ["qr", "manual"] }).notNull(),
+    granted: boolean().notNull(),
+    denyReason: text(),
+    recordedBy: text().references(() => user.id),
+  },
+  (t) => [
+    index("attendance_gym_time_idx").on(t.gymId, t.checkedInAt),
+    index("attendance_client_idx").on(t.clientId, t.checkedInAt),
+  ],
+);
+
+export const auditLog = pgTable(
+  "audit_log",
+  {
+    id: id(),
+    gymId: text().references(() => gym.id),
+    actorId: text().references(() => user.id),
+    action: text().notNull(),
+    entityType: text(),
+    entityId: text(),
+    severity: text({ enum: ["info", "warning", "critical"] })
+      .notNull()
+      .default("info"),
+    metadata: jsonb().$type<Record<string, unknown>>(),
+    ip: text(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("audit_log_gym_time_idx").on(t.gymId, t.createdAt)],
+);

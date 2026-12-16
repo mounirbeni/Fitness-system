@@ -1,0 +1,1 @@
+ALTER TABLE "gym" ADD COLUMN "theme" text DEFAULT 'emerald' NOT NULL;
