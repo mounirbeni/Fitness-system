@@ -532,25 +532,52 @@
     "readOnlyBanner": "Votre salle est en lecture seule. Réactivez l’abonnement pour enregistrer de nouvelles opérations."
   },
   "landing": {
-    "badge": "Conçu pour les salles de sport au Maroc 🇲🇦",
-    "title": "Votre salle tourne. Votre argent ne fuit plus.",
-    "subtitle": "Membres, abonnements, caisse, contrôle d’accès par QR et équipe — un seul outil, en dirhams, simple pour l’accueil et transparent pour le propriétaire.",
+    "badge": "Conçu pour les salles de sport au Maroc",
+    "titleA": "Votre salle tourne.",
+    "titleB": "Votre argent ne fuit plus.",
+    "subtitle": "Membres, abonnements, caisse, contrôle d’accès par QR et équipe — un seul outil en dirhams, rapide pour l’accueil et transparent pour le propriétaire.",
     "cta": "Essai gratuit",
-    "ctaLong": "Démarrer l’essai gratuit de 14 jours",
+    "ctaLong": "Démarrer l’essai gratuit — 14 jours",
+    "ctaSecondary": "Voir comment ça marche",
     "openApp": "Ouvrir l’application",
     "trust1": "Sans carte bancaire",
     "trust2": "Prêt en 2 minutes",
     "trust3": "Français & anglais",
+    "nav": {
+      "features": "Fonctionnalités",
+      "how": "Comment ça marche",
+      "pricing": "Tarif",
+      "faq": "Questions"
+    },
     "mock": {
       "today": "Encaissé aujourd’hui",
       "active": "Membres actifs",
       "inside": "Sur place",
-      "access": "Accès autorisé · Mensuel",
-      "days": "23 jours",
-      "alert": "Écart de caisse de −150 DH à la clôture de 22h"
+      "due": "Reste à encaisser",
+      "revenue": "Recettes — 14 derniers jours",
+      "access": "Accès autorisé",
+      "plan": "Mensuel · 23 jours restants",
+      "alertTitle": "Écart de caisse",
+      "alert": "−150 DH à la clôture de 22h",
+      "now": "à l’instant",
+      "nav1": "Tableau de bord",
+      "nav2": "Accueil & entrées",
+      "nav3": "Membres",
+      "nav4": "Caisse"
     },
+    "stats": {
+      "s1v": "14 j",
+      "s1": "d’essai gratuit, tout inclus",
+      "s2v": "0 DH",
+      "s2": "de dette oubliée grâce au reste à payer",
+      "s3v": "1 s",
+      "s3": "pour contrôler une entrée par QR",
+      "s4v": "100 %",
+      "s4": "des opérations sensibles journalisées"
+    },
+    "featuresKicker": "Fonctionnalités",
     "pillarsTitle": "Tout ce qu’un propriétaire veut vraiment contrôler",
-    "pillarsSubtitle": "Pas un logiciel de plus : un système qui protège votre chiffre d’affaires.",
+    "pillarsSubtitle": "Pas un logiciel de plus : un système qui protège votre chiffre d’affaires, même quand vous n’êtes pas là.",
     "pillars": {
       "cash": {
         "title": "Caisse à l’aveugle",
@@ -558,7 +585,7 @@
       },
       "checkin": {
         "title": "Accès par QR & photo",
-        "text": "Carte membre imprimable, scan caméra ou douchette. Photo affichée à chaque passage : fini les cartes prêtées."
+        "text": "Carte membre imprimable, scan caméra ou douchette. La photo s’affiche à chaque passage : fini les cartes prêtées."
       },
       "debts": {
         "title": "Zéro dette oubliée",
@@ -566,7 +593,7 @@
       },
       "retention": {
         "title": "Renouvellements anticipés",
-        "text": "Liste des abonnements qui expirent cette semaine, avec message de rappel prêt à envoyer."
+        "text": "Les abonnements qui expirent cette semaine, avec un rappel prêt à envoyer."
       },
       "staff": {
         "title": "Une équipe, des rôles",
@@ -577,10 +604,31 @@
         "text": "Chaque annulation, remise ou écart est enregistré à jamais. Rien ne peut être effacé, même par un gérant."
       }
     },
+    "vis": {
+      "expected": "Montant attendu",
+      "hidden": "masqué",
+      "counted": "Compté",
+      "gap": "Écart",
+      "waMsg": "Bonjour Youssef 👋 Il reste 150 DH à régler sur votre abonnement mensuel. Merci et bon entraînement !",
+      "waSent": "Envoyé via WhatsApp",
+      "expiresIn": "{n, plural, one {dans # jour} other {dans # jours}}",
+      "remind": "Relancer",
+      "owner": "Propriétaire",
+      "manager": "Gérant",
+      "reception": "Réception",
+      "coach": "Coach",
+      "log1": "Remise de 50 DH accordée",
+      "log2": "Paiement annulé",
+      "log3": "Caisse clôturée avec écart"
+    },
+    "colorsTitle": "Aux couleurs de votre salle",
+    "colorsText": "Choisissez les couleurs de votre marque : l’application, les cartes membres et les reçus s’y adaptent pour toute votre équipe.",
+    "howKicker": "Comment ça marche",
+    "howTitle": "Opérationnel avant votre prochain client",
     "steps": {
       "s1": {
         "title": "Créez votre salle",
-        "text": "Nom, ville, formules de départ. C’est prêt."
+        "text": "Nom, ville, couleurs et formules de départ. C’est prêt."
       },
       "s2": {
         "title": "Ajoutez vos membres",
@@ -591,12 +639,33 @@
         "text": "Un lien par employé, envoyé par WhatsApp. Chacun son compte, chacun sa caisse."
       }
     },
+    "pricingKicker": "Tarif",
+    "pricingTitle": "Un seul plan. Tout est inclus.",
+    "pricingSubtitle": "Pas d’options cachées, pas de frais par membre. Payez une fois par mois, gérez sans limite.",
+    "planName": "AtlasFit Pro",
+    "planTrial": "14 jours gratuits",
+    "planNote": "Ensuite, abonnement mensuel en dirhams, payable par carte (y compris marocaine) via PayPal. Aucun paiement pendant l’essai.",
+    "faqKicker": "Questions fréquentes",
+    "faqTitle": "Vous vous demandez…",
+    "faq": {
+      "q1": "Faut-il une carte bancaire pour commencer ?",
+      "a1": "Non. Créez votre compte et votre salle, et utilisez toutes les fonctionnalités pendant 14 jours sans rien payer.",
+      "q2": "Mes membres paient-ils en ligne ?",
+      "a2": "Non. Vos membres paient à l’accueil comme d’habitude (espèces, carte, virement) et vous enregistrez le paiement en quelques secondes. Le seul paiement en ligne est votre abonnement à la plateforme.",
+      "q3": "Mes données sont-elles en sécurité ?",
+      "a3": "Chaque salle est strictement isolée, les échanges sont chiffrés et chaque opération sensible est journalisée. Personne d’autre ne voit vos membres ni vos chiffres.",
+      "q4": "Ça marche sur téléphone ?",
+      "a4": "Oui. AtlasFit fonctionne dans le navigateur, sur ordinateur, tablette et téléphone. Rien à installer.",
+      "q5": "Je gère plusieurs salles, c’est possible ?",
+      "a5": "Oui. Passez d’une salle à l’autre depuis le même compte, chacune avec son équipe, sa caisse et ses couleurs.",
+      "q6": "Que se passe-t-il à la fin de l’essai ?",
+      "a6": "Vous choisissez de vous abonner. Sans abonnement, la salle passe en lecture seule : vos données sont conservées et vous pouvez réactiver à tout moment."
+    },
     "finalTitle": "Prêt à reprendre le contrôle de votre salle ?",
     "finalText": "14 jours gratuits, toutes les fonctionnalités, sans engagement.",
-    "devices": "Fonctionne sur ordinateur, tablette et téléphone — rien à installer.",
-    "footer": "© {year} · Fait au Maroc",
-    "colorsTitle": "Aux couleurs de votre salle",
-    "colorsText": "Rouge et noir, bleu et gris, or et noir… Choisissez les couleurs de votre marque : l’application, les cartes membres et les reçus s’y adaptent pour toute votre équipe."
+    "devices": "Ordinateur, tablette et téléphone — rien à installer.",
+    "footer": "© {year} AtlasFit · Fait au Maroc",
+    "footerTag": "Le logiciel de gestion pensé pour les salles de sport marocaines."
   },
   "admin": {
     "totalGyms": "Salles inscrites",

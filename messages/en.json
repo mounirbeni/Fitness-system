@@ -532,71 +532,140 @@
     "readOnlyBanner": "Your gym is read-only. Reactivate your subscription to record new operations."
   },
   "landing": {
-    "badge": "Built for gyms in Morocco 🇲🇦",
-    "title": "Your gym runs. Your money stops leaking.",
-    "subtitle": "Members, subscriptions, cash register, QR access control and staff — one tool, in dirhams, simple for the front desk and transparent for the owner.",
+    "badge": "Built for gyms in Morocco",
+    "titleA": "Your gym runs.",
+    "titleB": "Your money stops leaking.",
+    "subtitle": "Members, memberships, cash desk, QR access control and staff — one tool in dirhams, fast for the front desk and transparent for the owner.",
     "cta": "Free trial",
-    "ctaLong": "Start your 14-day free trial",
+    "ctaLong": "Start the 14-day free trial",
+    "ctaSecondary": "See how it works",
     "openApp": "Open the app",
     "trust1": "No credit card",
     "trust2": "Ready in 2 minutes",
     "trust3": "French & English",
+    "nav": {
+      "features": "Features",
+      "how": "How it works",
+      "pricing": "Pricing",
+      "faq": "FAQ"
+    },
     "mock": {
       "today": "Collected today",
       "active": "Active members",
-      "inside": "Inside now",
-      "access": "Access granted · Monthly",
-      "days": "23 days",
-      "alert": "−150 DH cash difference at the 10 pm close"
+      "inside": "On site",
+      "due": "Left to collect",
+      "revenue": "Revenue — last 14 days",
+      "access": "Access granted",
+      "plan": "Monthly · 23 days left",
+      "alertTitle": "Cash discrepancy",
+      "alert": "−150 DH at the 10 pm close",
+      "now": "just now",
+      "nav1": "Dashboard",
+      "nav2": "Front desk",
+      "nav3": "Members",
+      "nav4": "Cash desk"
     },
+    "stats": {
+      "s1v": "14 d",
+      "s1": "free trial, everything included",
+      "s2v": "0 DH",
+      "s2": "of forgotten debt thanks to balances",
+      "s3v": "1 s",
+      "s3": "to check a member in by QR",
+      "s4v": "100%",
+      "s4": "of sensitive operations logged"
+    },
+    "featuresKicker": "Features",
     "pillarsTitle": "Everything an owner actually wants to control",
-    "pillarsSubtitle": "Not just more software: a system that protects your revenue.",
+    "pillarsSubtitle": "Not just another app: a system that protects your revenue, even when you’re not there.",
     "pillars": {
       "cash": {
         "title": "Blind cash count",
-        "text": "Each receptionist opens and closes their register without seeing the expected amount. Differences go straight to the owner."
+        "text": "Each receptionist opens and closes their own till without seeing the expected amount. Discrepancies go straight to the owner."
       },
       "checkin": {
         "title": "QR & photo access",
-        "text": "Printable member card, camera or scanner check-in. The photo shows at every entry: no more shared cards."
+        "text": "Printable member card, camera or scanner check-in. The photo shows on every visit: no more shared cards."
       },
       "debts": {
-        "title": "No forgotten debts",
-        "text": "Partial payments, balance due shown everywhere and a ready-made WhatsApp reminder in one click."
+        "title": "No forgotten debt",
+        "text": "Partial payments, balances visible everywhere and a pre-written WhatsApp reminder in one click."
       },
       "retention": {
-        "title": "Early renewals",
-        "text": "See which subscriptions expire this week, with a reminder message ready to send."
+        "title": "Renewals ahead of time",
+        "text": "Memberships expiring this week, with a reminder ready to send."
       },
       "staff": {
         "title": "One team, clear roles",
-        "text": "Owner, manager, receptionist, coach: everyone sees only what they need to."
+        "text": "Owner, manager, receptionist, coach: everyone sees only what they need."
       },
       "reports": {
         "title": "Tamper-proof log",
-        "text": "Every void, discount or cash difference is recorded forever. Nothing can be erased, not even by a manager."
+        "text": "Every void, discount or discrepancy is recorded forever. Nothing can be erased, not even by a manager."
       }
     },
+    "vis": {
+      "expected": "Expected amount",
+      "hidden": "hidden",
+      "counted": "Counted",
+      "gap": "Discrepancy",
+      "waMsg": "Hi Youssef 👋 There’s 150 DH left to pay on your monthly membership. Thanks and enjoy your workout!",
+      "waSent": "Sent via WhatsApp",
+      "expiresIn": "{n, plural, one {in # day} other {in # days}}",
+      "remind": "Remind",
+      "owner": "Owner",
+      "manager": "Manager",
+      "reception": "Front desk",
+      "coach": "Coach",
+      "log1": "50 DH discount granted",
+      "log2": "Payment voided",
+      "log3": "Till closed with a discrepancy"
+    },
+    "colorsTitle": "In your gym’s colours",
+    "colorsText": "Pick your brand colours: the app, member cards and receipts adapt for your whole team.",
+    "howKicker": "How it works",
+    "howTitle": "Up and running before your next client",
     "steps": {
       "s1": {
         "title": "Create your gym",
-        "text": "Name, city, starter plans. Done."
+        "text": "Name, city, colours and starter plans. Done."
       },
       "s2": {
         "title": "Add your members",
-        "text": "Registration, photo, subscription and first payment on one screen."
+        "text": "Sign-up, photo, membership and first payment on a single screen."
       },
       "s3": {
         "title": "Invite your team",
-        "text": "One link per staff member, sent over WhatsApp. Everyone gets their own account and register."
+        "text": "One link per employee, sent over WhatsApp. Everyone gets their own account and till."
       }
+    },
+    "pricingKicker": "Pricing",
+    "pricingTitle": "One plan. Everything included.",
+    "pricingSubtitle": "No hidden add-ons, no per-member fees. Pay once a month, manage without limits.",
+    "planName": "AtlasFit Pro",
+    "planTrial": "14 days free",
+    "planNote": "Then a monthly subscription in dirhams, payable by card (Moroccan cards included) via PayPal. Nothing to pay during the trial.",
+    "faqKicker": "FAQ",
+    "faqTitle": "You might be wondering…",
+    "faq": {
+      "q1": "Do I need a credit card to start?",
+      "a1": "No. Create your account and gym, and use every feature for 14 days without paying anything.",
+      "q2": "Do my members pay online?",
+      "a2": "No. Members pay at the front desk as usual (cash, card, transfer) and you record the payment in seconds. The only online payment is your platform subscription.",
+      "q3": "Is my data safe?",
+      "a3": "Every gym is strictly isolated, traffic is encrypted and every sensitive operation is logged. Nobody else sees your members or your numbers.",
+      "q4": "Does it work on a phone?",
+      "a4": "Yes. AtlasFit runs in the browser on computers, tablets and phones. Nothing to install.",
+      "q5": "I run several gyms — is that possible?",
+      "a5": "Yes. Switch between gyms from the same account, each with its own team, till and colours.",
+      "q6": "What happens when the trial ends?",
+      "a6": "You choose to subscribe. Without a subscription the gym becomes read-only: your data is kept and you can reactivate at any time."
     },
     "finalTitle": "Ready to take back control of your gym?",
     "finalText": "14 days free, every feature, no commitment.",
-    "devices": "Works on computer, tablet and phone — nothing to install.",
-    "footer": "© {year} · Made in Morocco",
-    "colorsTitle": "In your gym’s colours",
-    "colorsText": "Red and black, blue and grey, gold and black… Pick your brand’s colours: the app, member cards and receipts follow them for your whole team."
+    "devices": "Computer, tablet and phone — nothing to install.",
+    "footer": "© {year} AtlasFit · Made in Morocco",
+    "footerTag": "The management software built for Moroccan gyms."
   },
   "admin": {
     "totalGyms": "Registered gyms",

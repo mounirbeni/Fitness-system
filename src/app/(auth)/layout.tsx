@@ -13,28 +13,30 @@ export default async function AuthLayout({ children }: LayoutProps<"/">) {
   ];
   return (
     <div className="grid min-h-svh lg:grid-cols-[1.05fr_1fr]">
-      <aside className="relative hidden overflow-hidden bg-sidebar p-10 text-sidebar-foreground lg:flex lg:flex-col">
-        <div aria-hidden className="zellige absolute inset-0 opacity-[0.07]" />
+      <aside className="relative hidden overflow-hidden bg-neutral-950 p-10 text-white lg:flex lg:flex-col">
+        <div aria-hidden className="bg-grid absolute inset-0" />
+        <div aria-hidden className="glow-red absolute -bottom-40 -left-32 size-[560px] opacity-50" />
+        <div aria-hidden className="stripes absolute inset-y-0 right-0 w-24 opacity-60" />
         <Link href="/" className="relative">
           <Logo light />
         </Link>
         <div className="relative mt-auto max-w-md space-y-8">
-          <h2 className="text-3xl font-semibold leading-tight text-white">{t("auth.side.title")}</h2>
+          <h2 className="font-display text-5xl leading-[0.95] font-extrabold tracking-tight text-white uppercase">{t("auth.side.title")}</h2>
           <ul className="space-y-5">
             {points.map((p) => (
               <li key={p.title} className="flex gap-3">
-                <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg bg-sidebar-accent text-sidebar-primary">
+                <span className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-xl bg-red-600 text-white">
                   <p.icon className="size-4.5" />
                 </span>
                 <div>
                   <p className="font-medium text-white">{p.title}</p>
-                  <p className="text-sm text-sidebar-foreground/75">{p.text}</p>
+                  <p className="text-sm text-white/60">{p.text}</p>
                 </div>
               </li>
             ))}
           </ul>
         </div>
-        <p className="relative mt-10 text-xs text-sidebar-foreground/50">{t("auth.side.footer")}</p>
+        <p className="relative mt-10 text-xs text-white/40">{t("auth.side.footer")}</p>
       </aside>
       <main className="flex flex-col p-6 sm:p-10">
         <div className="flex items-center justify-between">

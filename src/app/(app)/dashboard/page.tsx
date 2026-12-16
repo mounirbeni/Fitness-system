@@ -36,6 +36,7 @@ function Kpi({
   sub,
   href,
   tone = "default",
+  featured,
 }: {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
@@ -43,19 +44,33 @@ function Kpi({
   sub?: string;
   href?: string;
   tone?: "default" | "warning";
+  featured?: boolean;
 }) {
   const body = (
-    <Card className={cn("h-full transition-shadow", href && "hover:shadow-md")}>
-      <CardContent className="flex items-start justify-between gap-3">
-        <div className="space-y-1.5">
-          <p className="text-xs font-medium text-muted-foreground">{label}</p>
-          <p className="text-2xl font-semibold tracking-tight tabular">{value}</p>
-          {sub ? <p className="text-xs text-muted-foreground">{sub}</p> : null}
+    <Card
+      className={cn(
+        "relative h-full transition-all",
+        href && "hover:-translate-y-0.5 hover:shadow-lg",
+        featured && "bg-sidebar text-sidebar-foreground ring-0",
+      )}
+    >
+      {featured ? <div aria-hidden className="stripes pointer-events-none absolute inset-0" /> : null}
+      <CardContent className="relative flex items-start justify-between gap-3">
+        <div className="min-w-0 space-y-1">
+          <p className={cn("text-xs font-semibold tracking-wide uppercase", featured ? "text-sidebar-foreground/60" : "text-muted-foreground")}>
+            {label}
+          </p>
+          <p className={cn("font-display text-4xl leading-tight font-bold tracking-tight tabular", featured && "text-white")}>{value}</p>
+          {sub ? <p className={cn("text-xs", featured ? "text-sidebar-foreground/60" : "text-muted-foreground")}>{sub}</p> : null}
         </div>
         <span
           className={cn(
-            "grid size-9 place-items-center rounded-lg",
-            tone === "warning" ? "bg-amber-100 text-amber-700" : "bg-primary/10 text-primary",
+            "grid size-10 shrink-0 place-items-center rounded-xl",
+            featured
+              ? "bg-sidebar-primary text-sidebar-primary-foreground"
+              : tone === "warning"
+                ? "bg-amber-100 text-amber-700"
+                : "bg-primary/10 text-primary",
           )}
         >
           <Icon className="size-4.5" />
@@ -131,7 +146,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {finance ? (
-          <Kpi icon={BanknoteIcon} label={t("dashboard.todayRevenue")} value={formatDh(d.todayRevenue)} sub={t("dashboard.monthRevenue", { amount: formatDh(d.monthRevenue) })} href="/payments" />
+          <Kpi icon={BanknoteIcon} label={t("dashboard.todayRevenue")} value={formatDh(d.todayRevenue)} sub={t("dashboard.monthRevenue", { amount: formatDh(d.monthRevenue) })} href="/payments" featured />
         ) : null}
         <Kpi icon={UsersIcon} label={t("dashboard.activeMembers")} value={String(d.activeMembers)} sub={t("dashboard.totalMembers", { n: d.totalMembers })} href="/members?filter=active" />
         <Kpi icon={DoorOpenIcon} label={t("dashboard.checkinsToday")} value={String(d.checkinsToday)} sub={t("dashboard.insideNow", { n: d.insideNow })} href="/check-in" />

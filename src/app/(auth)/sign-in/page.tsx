@@ -17,7 +17,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
   return (
     <div className="space-y-6">
       <div className="space-y-1.5">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("auth.welcomeBack")}</h1>
+        <h1 className="font-display text-5xl leading-none font-extrabold tracking-tight uppercase">{t("auth.welcomeBack")}</h1>
         <p className="text-sm text-muted-foreground">{t("auth.signInSubtitle")}</p>
       </div>
       <SignInForm next={next} />

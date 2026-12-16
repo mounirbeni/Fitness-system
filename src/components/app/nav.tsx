@@ -58,11 +58,11 @@ export function Nav({ items, onNavigate }: { items: NavItem[]; onNavigate?: () =
                 className={cn(
                   "group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                   active
-                    ? "bg-sidebar-accent text-white shadow-[inset_2px_0_0_var(--sidebar-primary)]"
-                    : "text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-white",
+                    ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-[0_8px_20px_-8px_var(--sidebar-primary)]"
+                    : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-white",
                 )}
               >
-                <Icon className={cn("size-4.5", active ? "text-sidebar-primary" : "text-sidebar-foreground/55 group-hover:text-sidebar-foreground")} />
+                <Icon className={cn("size-4.5", active ? "text-sidebar-primary-foreground" : "text-sidebar-foreground/50 group-hover:text-sidebar-foreground")} />
                 {t(`nav.${item.key}`)}
               </Link>
             );

@@ -31,7 +31,7 @@ export default async function OnboardingPage({ searchParams }: PageProps<"/onboa
       <main className="mx-auto grid max-w-5xl gap-10 px-6 pb-16 pt-6 lg:grid-cols-[1fr_420px] lg:pt-14">
         <section className="space-y-6">
           <p className="text-sm font-medium text-primary">{t("onboarding.hello", { name: user.name.split(" ")[0] })}</p>
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("onboarding.title")}</h1>
+          <h1 className="font-display text-5xl leading-none font-extrabold tracking-tight uppercase sm:text-6xl">{t("onboarding.title")}</h1>
           <p className="max-w-lg text-muted-foreground">{t("onboarding.subtitle")}</p>
           <ul className="space-y-3">
             {perks.map((p) => (
