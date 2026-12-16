@@ -74,6 +74,8 @@ export const gym = pgTable("gym", {
   theme: text({ enum: GYM_THEME_IDS }).notNull().default("crimson"),
   /** Activities this gym offers (allow-list in src/lib/activities.ts). */
   activities: text({ enum: ACTIVITY_IDS }).array().notNull().default(sql`'{}'::text[]`),
+  /** Print the check-in QR code on member cards (off for gyms without a scanner/gate). */
+  cardQr: boolean().notNull().default(true),
   /** Platform subscription state, kept in sync with PayPal (src/lib/billing.ts). */
   billingStatus: text({ enum: BILLING_STATUSES }).notNull().default("trialing"),
   trialEndsAt: timestamp({ withTimezone: true }).notNull(),
@@ -394,3 +396,35 @@ export const auditLog = pgTable(
   },
   (t) => [index("audit_log_gym_time_idx").on(t.gymId, t.createdAt)],
 );
+
+/* ------------------------------------------------------------------ */
+/* Gym landing page & branding                                         */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Landing page and branding of a gym (page served at /g/<gym.slug>). Kept out of
+ * `gym` so the logo bytes are never loaded with the tenant row on every request.
+ * Nothing here is private: the page content is shown to anonymous visitors once
+ * published, and the logo is printed on member cards.
+ */
+export const gymSite = pgTable("gym_site", {
+  gymId: text()
+    .primaryKey()
+    .references(() => gym.id, { onDelete: "cascade" }),
+  /** Off until the owner publishes it. */
+  enabled: boolean().notNull().default(false),
+  tagline: text(),
+  about: text(),
+  /** Free-form opening hours, one line per row ("Lun–Ven : 6h – 23h"). */
+  hours: text(),
+  /** WhatsApp number for the contact button (falls back to gym.phone). */
+  whatsapp: text(),
+  /** Instagram handle without "@". */
+  instagram: text(),
+  showPrices: boolean().notNull().default(true),
+  /** Gym logo (PNG/WebP/JPEG, max ~300 KB), shown on the landing page and member cards. */
+  logo: bytea(),
+  logoMime: text(),
+  logoUpdatedAt: timestamp({ withTimezone: true }),
+  updatedAt: updatedAt(),
+});

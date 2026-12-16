@@ -68,7 +68,8 @@
     "myGym": "Ma salle",
     "myGyms": "Mes salles",
     "addGym": "Ajouter une salle",
-    "platformAdmin": "Admin plateforme"
+    "platformAdmin": "Admin plateforme",
+    "site": "Page vitrine"
   },
   "dashboard": {
     "hello": "Bonjour, {name}",
@@ -148,9 +149,7 @@
     "restore": "Restaurer",
     "restored": "Membre restauré",
     "printCard": "Imprimer la carte",
-    "cardHint": "Format carte bancaire (CR80). Utilisez « Imprimer » et choisissez « taille réelle ».",
-    "qrTitle": "QR code d’accès",
-    "qrDesc": "À scanner à l’entrée. Personnel et unique à ce membre.",
+    "cardHint": "Format carte bancaire (CR80). Utilisez « Imprimer » et choisissez « taille réelle ». Réimprimez après un renouvellement.",
     "regenerateQr": "Régénérer le QR code",
     "regenerateQrDesc": "L’ancienne carte ne fonctionnera plus. À utiliser en cas de perte ou de prêt.",
     "qrRegenerated": "Nouveau QR code généré — pensez à réimprimer la carte",
@@ -164,7 +163,11 @@
       "archived": "Archivés"
     },
     "byActivity": "Activité :",
-    "allActivities": "Toutes"
+    "allActivities": "Toutes",
+    "cardTitle": "Carte de membre",
+    "cardDesc": "Toujours à jour : les dates suivent chaque renouvellement. Le QR code sert à l’entrée.",
+    "cardDescNoQr": "Toujours à jour : les dates suivent chaque renouvellement.",
+    "cardHintNoQr": "Format carte bancaire (CR80). Utilisez « Imprimer » et choisissez « taille réelle ». Réimprimez après un renouvellement."
   },
   "sale": {
     "title": "Vendre un abonnement",
@@ -424,7 +427,9 @@
   "audit": {
     "gym": {
       "created": "Salle créée",
-      "settings_updated": "Paramètres modifiés"
+      "settings_updated": "Paramètres modifiés",
+      "logo_updated": "Logo modifié",
+      "logo_removed": "Logo supprimé"
     },
     "client": {
       "created": "Membre inscrit",
@@ -473,6 +478,9 @@
       "status_changed": "Statut de l’abonnement modifié",
       "cancel_requested": "Abonnement résilié par le propriétaire",
       "duplicate_canceled": "Abonnement PayPal en double annulé"
+    },
+    "site": {
+      "updated": "Page vitrine modifiée"
     }
   },
   "auditKeys": {
@@ -496,7 +504,10 @@
     "startDate": "Début",
     "endDate": "Fin",
     "daysAdded": "Jours ajoutés",
-    "days": "Jours"
+    "days": "Jours",
+    "enabled": "Publié",
+    "slug": "Adresse",
+    "oldSlug": "Ancienne adresse"
   },
   "settings": {
     "subtitle": "Informations de la salle et préférences régionales.",
@@ -509,7 +520,15 @@
     "currency": "Devise",
     "publicId": "Identifiant de la salle",
     "appearance": "Couleurs de la salle",
-    "appearanceDesc": "Choisissez les couleurs de votre marque : toute l’application, les cartes membres et les reçus s’y adaptent pour toute l’équipe."
+    "appearanceDesc": "Choisissez les couleurs de votre marque : toute l’application, les cartes membres et les reçus s’y adaptent pour toute l’équipe.",
+    "logo": "Logo de la salle",
+    "logoDesc": "Affiché sur votre page vitrine et sur les cartes membres.",
+    "logoAdd": "Ajouter un logo",
+    "logoChange": "Changer le logo",
+    "logoHint": "PNG avec fond transparent idéalement (ou JPG, WebP, SVG). Il est réduit automatiquement.",
+    "memberCard": "Carte de membre",
+    "cardQr": "QR code d’accès sur la carte",
+    "cardQrHint": "À activer si vous scannez les cartes à l’entrée (lecteur ou portique). Désactivé, votre logo prend sa place."
   },
   "billing": {
     "subtitle": "Votre abonnement à la plateforme.",
@@ -798,7 +817,8 @@
     "already_subscribed": "Cette salle a déjà un abonnement actif.",
     "paypal_unavailable": "PayPal ne répond pas pour le moment. Réessayez dans un instant.",
     "activity_in_use": "Impossible de retirer « {activity, select, bodybuilding {Musculation} fitness {Fitness & cardio} crossfit {CrossFit / Cross-training} boxing {Boxe} kickboxing_mma {Kickboxing & MMA} martial_arts {Arts martiaux} yoga {Yoga} pilates {Pilates} dance {Danse & Zumba} cycling {Spinning / RPM} swimming {Natation & aquagym} kids {Enfants} other {{activity}}} » : une formule active l'utilise encore. Désactivez-la d'abord.",
-    "activity_not_offered": "Cette activité n'est pas proposée par votre salle. Ajoutez-la dans les paramètres."
+    "activity_not_offered": "Cette activité n'est pas proposée par votre salle. Ajoutez-la dans les paramètres.",
+    "slug_taken": "Cette adresse est déjà prise par une autre salle."
   },
   "validation": {
     "required": "Champ obligatoire.",
@@ -813,7 +833,9 @@
     "time_window": "Indiquez les deux heures, ou aucune.",
     "name": "Nom invalide.",
     "password_min": "8 caractères minimum.",
-    "activities_required": "Choisissez au moins une activité."
+    "activities_required": "Choisissez au moins une activité.",
+    "slug": "Adresse invalide : 3 à 40 lettres, chiffres ou tirets.",
+    "instagram": "Compte Instagram invalide."
   },
   "themes": {
     "emerald": "Émeraude",
@@ -842,5 +864,74 @@
     "onboardingHint": "Choisissez une ou plusieurs disciplines. Nous créerons des formules adaptées à chacune.",
     "settingsHint": "Les disciplines de votre salle. Chaque formule peut être liée à l'une d'elles.",
     "planHint": "Laissez « Général » pour une formule valable pour toute la salle."
+  },
+  "site": {
+    "subtitle": "Une page simple aux couleurs de votre salle : votre message, vos formules et vos contacts.",
+    "content": "Contenu de la page",
+    "contentDesc": "Ces informations sont publiques dès que la page est publiée.",
+    "publish": "Publier la page",
+    "publishHint": "Visible par tout le monde via son adresse. Désactivez pour la masquer.",
+    "address": "Adresse de la page",
+    "addressHint": "Lettres, chiffres et tirets (3 à 40). Changer l’adresse casse les anciens liens et QR codes imprimés.",
+    "tagline": "Accroche",
+    "taglinePh": "Ex. : La salle de quartier où l’on progresse ensemble",
+    "about": "Votre message",
+    "aboutPh": "Qui vous êtes, ce que vous offrez à vos membres, vos coachs, l’ambiance…",
+    "hours": "Horaires",
+    "hoursPh": "Lun – Ven : 6h – 23h\nSamedi : 8h – 20h\nDimanche : fermé",
+    "hoursHint": "Une ligne par plage horaire.",
+    "whatsapp": "Numéro WhatsApp",
+    "whatsappHint": "Vide = téléphone de la salle.",
+    "showPrices": "Afficher les prix",
+    "showPricesHint": "Les formules viennent de votre page Formules. Sinon elles s’affichent avec « Prix sur demande ».",
+    "yourSite": "Votre page",
+    "statusLive": "En ligne",
+    "statusDraft": "Brouillon",
+    "offlineBilling": "Page hors ligne : votre abonnement MBNFit n’est plus actif.",
+    "copy": "Copier le lien",
+    "copied": "Copié",
+    "open": "Ouvrir",
+    "preview": "Aperçu",
+    "qrHint": "Partagez le lien sur Instagram et WhatsApp, ou affichez ce QR code à l’accueil : vos clients voient vos formules et vous contactent.",
+    "identity": "Logo et couleurs",
+    "identityDesc": "La page utilise le logo et les couleurs de votre salle, comme les cartes membres.",
+    "identityAdd": "Ajouter un logo",
+    "identityEdit": "Modifier",
+    "public": {
+      "metaDefault": "{gym} : notre message, nos formules et nos contacts.",
+      "draftBanner": "Aperçu du brouillon — seule votre équipe peut voir cette page.",
+      "draftEdit": "Modifier la page",
+      "navMessage": "Notre message",
+      "navPlans": "Formules",
+      "navContact": "Contact",
+      "ctaPlans": "Voir les formules",
+      "ctaContact": "Nous contacter",
+      "messageKicker": "Le club",
+      "messageTitle": "Bienvenue chez {gym}",
+      "plansKicker": "Tarifs",
+      "plansTitle": "Nos formules",
+      "priceOnRequest": "Prix sur demande",
+      "planCta": "Je suis intéressé(e)",
+      "aboutFallback": "Passez nous voir : notre équipe vous fait visiter la salle et vous aide à choisir la formule qui vous correspond.",
+      "contactKicker": "Contact",
+      "contactTitle": "Venez nous voir",
+      "hours": "Horaires",
+      "contact": "Nous joindre",
+      "directions": "Itinéraire →",
+      "poweredBy": "Propulsé par",
+      "waText": "Bonjour {gym}, j’ai vu votre page et je souhaite avoir des informations.",
+      "waPlan": "Bonjour {gym}, je suis intéressé(e) par la formule « {plan} »."
+    }
+  },
+  "card": {
+    "renewed": "Renouvelé",
+    "expires": "Expire",
+    "aria": "Carte de membre {gym} de {name}, valable jusqu’au {until}",
+    "state": {
+      "frozen": "Gelé",
+      "upcoming": "À venir",
+      "expired": "Expiré",
+      "none": "Inactif"
+    }
   }
 }

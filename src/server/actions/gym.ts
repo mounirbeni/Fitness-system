@@ -98,6 +98,10 @@ const settingsSchema = z.object({
   locale: z.enum(["fr", "en"]),
   theme: z.enum(GYM_THEME_IDS),
   activities: activitiesField,
+  cardQr: z
+    .string()
+    .optional()
+    .transform((v) => v === "on"),
 });
 
 export async function updateGymSettingsAction(_: ActionResult | null, formData: FormData): Promise<ActionResult> {
@@ -122,6 +126,7 @@ export async function updateGymSettingsAction(_: ActionResult | null, formData: 
           locale: d.locale,
           theme: d.theme,
           activities: d.activities,
+          cardQr: d.cardQr,
         })
         .where(eq(gym.id, ctx.gym.id));
       await audit(tx, { gymId: ctx.gym.id, actorId: ctx.user.id, action: "gym.settings_updated", entityType: "gym", entityId: ctx.gym.id });

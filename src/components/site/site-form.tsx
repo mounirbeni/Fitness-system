@@ -1,0 +1,101 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { Field, SubmitButton, useFormAction } from "@/components/forms/form";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import { saveSiteAction } from "@/server/actions/site";
+
+export type SiteValues = {
+  enabled: boolean;
+  slug: string;
+  tagline: string | null;
+  about: string | null;
+  hours: string | null;
+  whatsapp: string | null;
+  instagram: string | null;
+  showPrices: boolean;
+};
+
+function Area({ label, name, defaultValue, error, hint, rows = 4, placeholder, maxLength }: { label: string; name: string; defaultValue: string; error?: string; hint?: string; rows?: number; placeholder?: string; maxLength: number }) {
+  const t = useTranslations();
+  return (
+    <div className="grid gap-1.5">
+      <Label htmlFor={`f-${name}`}>{label}</Label>
+      <Textarea id={`f-${name}`} name={name} rows={rows} defaultValue={defaultValue} placeholder={placeholder} maxLength={maxLength} aria-invalid={!!error || undefined} />
+      {error ? (
+        <p className="text-xs font-medium text-destructive">{t.has(`validation.${error}`) ? t(`validation.${error}`) : t("validation.invalid")}</p>
+      ) : hint ? (
+        <p className="text-xs text-muted-foreground">{hint}</p>
+      ) : null}
+    </div>
+  );
+}
+
+export function SiteForm({ site, baseUrl, gymPhone }: { site: SiteValues; baseUrl: string; gymPhone: string | null }) {
+  const t = useTranslations();
+  const router = useRouter();
+  const { formProps, pending, fieldErrors } = useFormAction(saveSiteAction, {
+    successMessage: t("common.saved"),
+    onSuccess: () => router.refresh(),
+  });
+  return (
+    <form {...formProps} className="grid gap-5">
+      <label className="flex items-start gap-3 rounded-xl border bg-muted/40 p-4">
+        <Switch name="enabled" defaultChecked={site.enabled} value="on" />
+        <span className="grid gap-0.5">
+          <span className="cursor-pointer text-sm font-medium">{t("site.publish")}</span>
+          <span className="text-xs text-muted-foreground">{t("site.publishHint")}</span>
+        </span>
+      </label>
+
+      <div className="grid gap-1.5">
+        <Label htmlFor="f-slug">{t("site.address")}</Label>
+        <div className="flex items-stretch overflow-hidden rounded-lg border bg-background focus-within:ring-3 focus-within:ring-ring/50">
+          <span className="flex items-center border-r bg-muted px-3 text-xs text-muted-foreground select-none" dir="ltr">
+            {baseUrl.replace(/^https?:\/\//, "")}/g/
+          </span>
+          <input
+            id="f-slug"
+            name="slug"
+            required
+            defaultValue={site.slug}
+            maxLength={40}
+            pattern="[A-Za-z0-9\-]{3,40}"
+            className="h-9 min-w-0 flex-1 bg-transparent px-3 text-sm outline-none"
+            aria-invalid={!!fieldErrors.slug || undefined}
+            dir="ltr"
+          />
+        </div>
+        {fieldErrors.slug ? (
+          <p className="text-xs font-medium text-destructive">{t(`validation.${fieldErrors.slug}`)}</p>
+        ) : (
+          <p className="text-xs text-muted-foreground">{t("site.addressHint")}</p>
+        )}
+      </div>
+
+      <Field label={t("site.tagline")} name="tagline" defaultValue={site.tagline ?? ""} maxLength={120} placeholder={t("site.taglinePh")} error={fieldErrors.tagline} />
+      <Area label={t("site.about")} name="about" defaultValue={site.about ?? ""} maxLength={1200} rows={5} placeholder={t("site.aboutPh")} error={fieldErrors.about} />
+      <Area label={t("site.hours")} name="hours" defaultValue={site.hours ?? ""} maxLength={600} rows={4} placeholder={t("site.hoursPh")} hint={t("site.hoursHint")} error={fieldErrors.hours} />
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label={t("site.whatsapp")} name="whatsapp" type="tel" defaultValue={site.whatsapp ?? ""} placeholder={gymPhone ?? "06 12 34 56 78"} hint={t("site.whatsappHint")} error={fieldErrors.whatsapp} />
+        <Field label="Instagram" name="instagram" defaultValue={site.instagram ? `@${site.instagram}` : ""} placeholder="@monclub" error={fieldErrors.instagram} />
+      </div>
+
+      <label className="flex items-start gap-3 rounded-xl border p-4">
+        <Switch name="showPrices" defaultChecked={site.showPrices} value="on" />
+        <span className="grid gap-0.5">
+          <span className="cursor-pointer text-sm font-medium">{t("site.showPrices")}</span>
+          <span className="text-xs text-muted-foreground">{t("site.showPricesHint")}</span>
+        </span>
+      </label>
+
+      <div>
+        <SubmitButton pending={pending}>{t("common.save")}</SubmitButton>
+      </div>
+    </form>
+  );
+}

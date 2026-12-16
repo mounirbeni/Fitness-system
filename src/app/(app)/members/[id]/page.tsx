@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
-import QRCode from "qrcode";
-import { ArrowLeftIcon, MessageCircleIcon, PhoneIcon, CheckCircle2Icon, XCircleIcon, AlertTriangleIcon } from "lucide-react";
+import { ArrowLeftIcon, PrinterIcon, MessageCircleIcon, PhoneIcon, CheckCircle2Icon, XCircleIcon, AlertTriangleIcon } from "lucide-react";
 import { MemberAvatar } from "@/components/app/member-avatar";
 import { StatusBadge } from "@/components/app/status-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,6 +22,8 @@ import { formatDh } from "@/lib/money";
 import { whatsappLink } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 import { getClientDetail, listPlans, type ClientStatus } from "@/server/queries";
+import { memberCardProps } from "@/server/queries/member-card";
+import { MemberCard } from "@/components/members/member-card";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -55,7 +56,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
 
   const lastActiveEnd = subscriptions.filter((s) => s.status !== "canceled").map((s) => s.endDate).sort().at(-1);
   const renewStart = lastActiveEnd && lastActiveEnd >= today ? addDays(lastActiveEnd, 1) : today;
-  const qrSvg = await QRCode.toString(c.qrToken, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#0b3d30", light: "#ffffff" } });
+  const card = await memberCardProps(ctx, c, subscriptions, today);
 
   const totalDays = current ? diffDays(current.startDate, current.endDate) + 1 : 0;
   const elapsed = current ? Math.min(totalDays, Math.max(0, diffDays(current.startDate, today) + 1)) : 0;
@@ -202,12 +203,13 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
 
         <Card>
           <CardHeader>
-            <CardTitle>{t("members.qrTitle")}</CardTitle>
-            <CardDescription>{t("members.qrDesc")}</CardDescription>
+            <CardTitle>{t("members.cardTitle")}</CardTitle>
+            <CardDescription>{t(ctx.gym.cardQr ? "members.cardDesc" : "members.cardDescNoQr")}</CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-col items-center gap-3">
-            <div className="w-44 rounded-xl border bg-white p-2" dangerouslySetInnerHTML={{ __html: qrSvg }} />
+          <CardContent className="grid justify-items-center gap-4">
+            <MemberCard {...card} className="max-w-sm" />
             <Link href={`/print/card/${c.id}`} target="_blank" className={buttonVariants({ variant: "outline", size: "sm" })}>
+              <PrinterIcon />
               {t("members.printCard")}
             </Link>
           </CardContent>

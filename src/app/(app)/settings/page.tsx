@@ -2,6 +2,8 @@ import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/app/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { SettingsForm } from "@/components/settings/settings-form";
+import { LogoPicker } from "@/components/settings/logo-picker";
+import { getGymLogoInfo } from "@/server/queries/site";
 import { requirePagePermission } from "@/lib/context";
 
 export async function generateMetadata() {
@@ -12,9 +14,19 @@ export async function generateMetadata() {
 export default async function SettingsPage() {
   const ctx = await requirePagePermission("settings.manage");
   const t = await getTranslations();
+  const logo = await getGymLogoInfo(ctx.gym.id);
   return (
     <div className="space-y-6">
       <PageHeader title={t("nav.settings")} description={t("settings.subtitle")} />
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("settings.logo")}</CardTitle>
+          <CardDescription>{t("settings.logoDesc")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <LogoPicker name={ctx.gym.name} initialUrl={logo.hasLogo ? `/api/gym/logo?v=${logo.logoVersion}` : null} />
+        </CardContent>
+      </Card>
       <Card>
         <CardHeader>
           <CardTitle>{t("settings.gymInfo")}</CardTitle>

@@ -6,9 +6,10 @@ import { updateGymSettingsAction } from "@/server/actions/gym";
 import type { GymThemeId } from "@/lib/themes";
 import type { ActivityId } from "@/lib/activities";
 import { ActivityPicker } from "@/components/activities/activity-picker";
+import { Switch } from "@/components/ui/switch";
 import { ThemePicker } from "./theme-picker";
 
-export function SettingsForm({ gym }: { gym: { name: string; city: string | null; phone: string | null; email: string | null; address: string | null; locale: string; theme: GymThemeId; activities: readonly ActivityId[] } }) {
+export function SettingsForm({ gym }: { gym: { name: string; city: string | null; phone: string | null; email: string | null; address: string | null; locale: string; theme: GymThemeId; activities: readonly ActivityId[]; cardQr: boolean } }) {
   const t = useTranslations();
   const { formProps, pending, fieldErrors } = useFormAction(updateGymSettingsAction, { successMessage: t("common.saved") });
   return (
@@ -37,6 +38,16 @@ export function SettingsForm({ gym }: { gym: { name: string; city: string | null
           <p className="text-xs text-muted-foreground">{t("settings.appearanceDesc")}</p>
         </div>
         <ThemePicker defaultValue={gym.theme} livePreview />
+      </div>
+      <div className="grid gap-2 border-t pt-5 sm:col-span-2">
+        <p className="text-sm font-medium">{t("settings.memberCard")}</p>
+        <label className="flex items-start gap-3 rounded-xl border p-4">
+          <Switch name="cardQr" defaultChecked={gym.cardQr} value="on" />
+          <span className="grid gap-0.5">
+            <span className="cursor-pointer text-sm font-medium">{t("settings.cardQr")}</span>
+            <span className="text-xs text-muted-foreground">{t("settings.cardQrHint")}</span>
+          </span>
+        </label>
       </div>
       <div className="sm:col-span-2">
         <SubmitButton pending={pending}>{t("common.save")}</SubmitButton>

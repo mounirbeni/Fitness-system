@@ -25,6 +25,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     { key: "plans", href: "/plans", section: "manage" as const },
     ...(ctx.can("staff.read") ? [{ key: "staff" as const, href: "/staff", section: "manage" as const }] : []),
     ...(ctx.can("audit.read") ? [{ key: "activity" as const, href: "/activity", section: "manage" as const }] : []),
+    ...(ctx.can("settings.manage") ? [{ key: "site" as const, href: "/site", section: "manage" as const }] : []),
     ...(ctx.can("settings.manage") ? [{ key: "settings" as const, href: "/settings", section: "manage" as const }] : []),
     ...(ctx.can("billing.manage") ? [{ key: "billing" as const, href: "/billing", section: "manage" as const }] : []),
   ];

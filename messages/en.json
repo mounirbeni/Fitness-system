@@ -68,7 +68,8 @@
     "myGym": "My gym",
     "myGyms": "My gyms",
     "addGym": "Add a gym",
-    "platformAdmin": "Platform admin"
+    "platformAdmin": "Platform admin",
+    "site": "Landing page"
   },
   "dashboard": {
     "hello": "Hello, {name}",
@@ -148,9 +149,7 @@
     "restore": "Restore",
     "restored": "Member restored",
     "printCard": "Print card",
-    "cardHint": "Credit-card size (CR80). Use “Print” and choose “actual size”.",
-    "qrTitle": "Access QR code",
-    "qrDesc": "Scanned at the entrance. Personal and unique to this member.",
+    "cardHint": "Bank-card size (CR80). Use “Print” and choose “actual size”. Reprint after a renewal.",
     "regenerateQr": "Regenerate QR code",
     "regenerateQrDesc": "The old card will stop working. Use this if a card is lost or shared.",
     "qrRegenerated": "New QR code generated — remember to reprint the card",
@@ -164,7 +163,11 @@
       "archived": "Archived"
     },
     "byActivity": "Activity:",
-    "allActivities": "All"
+    "allActivities": "All",
+    "cardTitle": "Member card",
+    "cardDesc": "Always up to date: the dates follow every renewal. The QR code is for entry.",
+    "cardDescNoQr": "Always up to date: the dates follow every renewal.",
+    "cardHintNoQr": "Bank-card size (CR80). Use “Print” and choose “actual size”. Reprint after a renewal."
   },
   "sale": {
     "title": "Sell a subscription",
@@ -424,7 +427,9 @@
   "audit": {
     "gym": {
       "created": "Gym created",
-      "settings_updated": "Settings updated"
+      "settings_updated": "Settings updated",
+      "logo_updated": "Logo changed",
+      "logo_removed": "Logo removed"
     },
     "client": {
       "created": "Member registered",
@@ -473,6 +478,9 @@
       "status_changed": "Subscription status changed",
       "cancel_requested": "Subscription cancelled by the owner",
       "duplicate_canceled": "Duplicate PayPal subscription cancelled"
+    },
+    "site": {
+      "updated": "Landing page updated"
     }
   },
   "auditKeys": {
@@ -496,7 +504,10 @@
     "startDate": "Start",
     "endDate": "End",
     "daysAdded": "Days added",
-    "days": "Days"
+    "days": "Days",
+    "enabled": "Published",
+    "slug": "Address",
+    "oldSlug": "Previous address"
   },
   "settings": {
     "subtitle": "Gym details and regional preferences.",
@@ -509,7 +520,15 @@
     "currency": "Currency",
     "publicId": "Gym ID",
     "appearance": "Gym colours",
-    "appearanceDesc": "Pick your brand colours: the whole app, member cards and receipts follow them for your entire team."
+    "appearanceDesc": "Pick your brand colours: the whole app, member cards and receipts follow them for your entire team.",
+    "logo": "Gym logo",
+    "logoDesc": "Shown on your landing page and on member cards.",
+    "logoAdd": "Add a logo",
+    "logoChange": "Change logo",
+    "logoHint": "Ideally a PNG with a transparent background (or JPG, WebP, SVG). It is resized automatically.",
+    "memberCard": "Member card",
+    "cardQr": "Access QR code on the card",
+    "cardQrHint": "Turn on if you scan cards at the entrance (scanner or gate). When off, your logo takes its place."
   },
   "billing": {
     "subtitle": "Your platform subscription.",
@@ -798,7 +817,8 @@
     "already_subscribed": "This gym already has an active subscription.",
     "paypal_unavailable": "PayPal isn’t responding right now. Try again in a moment.",
     "activity_in_use": "Can't remove “{activity, select, bodybuilding {Weight training} fitness {Fitness & cardio} crossfit {CrossFit / Cross-training} boxing {Boxing} kickboxing_mma {Kickboxing & MMA} martial_arts {Martial arts} yoga {Yoga} pilates {Pilates} dance {Dance & Zumba} cycling {Indoor cycling} swimming {Swimming & aqua} kids {Kids} other {{activity}}}”: an active plan still uses it. Deactivate that plan first.",
-    "activity_not_offered": "Your gym doesn't offer this activity. Add it in settings first."
+    "activity_not_offered": "Your gym doesn't offer this activity. Add it in settings first.",
+    "slug_taken": "This address is already used by another gym."
   },
   "validation": {
     "required": "Required.",
@@ -813,7 +833,9 @@
     "time_window": "Enter both times, or neither.",
     "name": "Invalid name.",
     "password_min": "At least 8 characters.",
-    "activities_required": "Pick at least one activity."
+    "activities_required": "Pick at least one activity.",
+    "slug": "Invalid address: 3 to 40 letters, digits or dashes.",
+    "instagram": "Invalid Instagram account."
   },
   "themes": {
     "emerald": "Emerald",
@@ -842,5 +864,74 @@
     "onboardingHint": "Pick one or more disciplines. We'll create starter plans suited to each.",
     "settingsHint": "Your gym's disciplines. Each plan can be linked to one of them.",
     "planHint": "Keep “General” for a plan valid across the whole gym."
+  },
+  "site": {
+    "subtitle": "A simple page in your gym’s colours: your message, your plans and how to reach you.",
+    "content": "Page content",
+    "contentDesc": "This information is public as soon as the page is published.",
+    "publish": "Publish the page",
+    "publishHint": "Visible to anyone with its address. Turn off to hide it.",
+    "address": "Page address",
+    "addressHint": "Letters, digits and hyphens (3 to 40). Changing it breaks old links and printed QR codes.",
+    "tagline": "Tagline",
+    "taglinePh": "E.g. The neighbourhood gym where we get stronger together",
+    "about": "Your message",
+    "aboutPh": "Who you are, what you offer your members, your coaches, the atmosphere…",
+    "hours": "Opening hours",
+    "hoursPh": "Mon – Fri: 6am – 11pm\nSaturday: 8am – 8pm\nSunday: closed",
+    "hoursHint": "One line per time slot.",
+    "whatsapp": "WhatsApp number",
+    "whatsappHint": "Empty = the gym’s phone.",
+    "showPrices": "Show prices",
+    "showPricesHint": "Plans come from your Plans page. Otherwise they show “Price on request”.",
+    "yourSite": "Your page",
+    "statusLive": "Live",
+    "statusDraft": "Draft",
+    "offlineBilling": "Page offline: your MBNFit subscription is no longer active.",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "open": "Open",
+    "preview": "Preview",
+    "qrHint": "Share the link on Instagram and WhatsApp, or display this QR code at the front desk: customers see your plans and contact you.",
+    "identity": "Logo & colours",
+    "identityDesc": "The page uses your gym’s logo and colours, like the member cards.",
+    "identityAdd": "Add a logo",
+    "identityEdit": "Edit",
+    "public": {
+      "metaDefault": "{gym}: our message, our plans and how to reach us.",
+      "draftBanner": "Draft preview — only your team can see this page.",
+      "draftEdit": "Edit the page",
+      "navMessage": "Our message",
+      "navPlans": "Plans",
+      "navContact": "Contact",
+      "ctaPlans": "See the plans",
+      "ctaContact": "Contact us",
+      "messageKicker": "The club",
+      "messageTitle": "Welcome to {gym}",
+      "plansKicker": "Pricing",
+      "plansTitle": "Our plans",
+      "priceOnRequest": "Price on request",
+      "planCta": "I’m interested",
+      "aboutFallback": "Drop by: our team will show you around and help you choose the plan that suits you.",
+      "contactKicker": "Contact",
+      "contactTitle": "Come and see us",
+      "hours": "Opening hours",
+      "contact": "Get in touch",
+      "directions": "Directions →",
+      "poweredBy": "Powered by",
+      "waText": "Hello {gym}, I saw your page and would like some information.",
+      "waPlan": "Hello {gym}, I’m interested in the “{plan}” plan."
+    }
+  },
+  "card": {
+    "renewed": "Renewed",
+    "expires": "Expires",
+    "aria": "{gym} member card of {name}, valid until {until}",
+    "state": {
+      "frozen": "Frozen",
+      "upcoming": "Upcoming",
+      "expired": "Expired",
+      "none": "Inactive"
+    }
   }
 }

@@ -14,6 +14,7 @@ import {
   ShieldCheckIcon,
   SettingsIcon,
   CreditCardIcon,
+  GlobeIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -28,6 +29,7 @@ const ICONS = {
   activity: ShieldCheckIcon,
   settings: SettingsIcon,
   billing: CreditCardIcon,
+  site: GlobeIcon,
 } as const;
 
 export type NavItem = { key: keyof typeof ICONS; href: string; section: "main" | "manage" };

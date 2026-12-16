@@ -99,9 +99,9 @@ export function Field({
   );
 }
 
-export function SubmitButton({ pending, children, className, ...props }: { pending: boolean } & ComponentProps<typeof Button>) {
+export function SubmitButton({ pending, children, className, disabled, ...props }: { pending: boolean } & ComponentProps<typeof Button>) {
   return (
-    <Button type="submit" disabled={pending || props.disabled} className={cn("h-9", className)} {...props}>
+    <Button type="submit" {...props} disabled={pending || disabled} className={cn("h-9", className)}>
       {pending ? <Loader2Icon className="animate-spin" /> : null}
       {children}
     </Button>

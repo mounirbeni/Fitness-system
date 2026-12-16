@@ -50,6 +50,27 @@
       "when": 1797435933972,
       "tag": "0006_activities",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797437368451,
+      "tag": "0007_public_site",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797438639435,
+      "tag": "0008_drop_leads_and_cover",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797438645959,
+      "tag": "0009_gym_logo_card_qr",
+      "breakpoints": true
     }
   ]
 }
