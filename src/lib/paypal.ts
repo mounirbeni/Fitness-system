@@ -143,7 +143,7 @@ export async function createSubscription(opts: {
       ...(opts.startTime ? { start_time: opts.startTime.toISOString().replace(/\.\d{3}Z$/, "Z") } : {}),
       ...(opts.email ? { subscriber: { email_address: opts.email } } : {}),
       application_context: {
-        brand_name: "MBNFIT",
+        brand_name: "MBNFit",
         locale: opts.locale === "en" ? "en-US" : "fr-FR",
         shipping_preference: "NO_SHIPPING",
         user_action: "SUBSCRIBE_NOW",

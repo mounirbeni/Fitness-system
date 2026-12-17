@@ -1,4 +1,4 @@
-# MBNFIT — gym management SaaS (Morocco first)
+# MBNFit — gym management SaaS (Morocco first)
 
 Multi-tenant platform where any gym owner signs up, creates their gym and runs it:
 members, subscriptions, manual payments in **Moroccan dirhams**, cash registers with
