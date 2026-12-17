@@ -11,11 +11,23 @@ export function LogoMark({ className }: { className?: string }) {
   );
 }
 
+/** The wordmark: "MBN" in the text colour, "FIT" in brand red. */
+export function BrandName({ className, light }: { className?: string; light?: boolean }) {
+  return (
+    <span className={className} aria-label={BRAND.name}>
+      <span aria-hidden>MBN</span>
+      <span aria-hidden className={light ? "text-[#ff4a3d]" : "text-primary"}>
+        FIT
+      </span>
+    </span>
+  );
+}
+
 export function Logo({ className, light }: { className?: string; light?: boolean }) {
   return (
     <span className={cn("inline-flex items-center gap-2 font-semibold tracking-tight", light && "text-white", className)}>
       <LogoMark />
-      <span className="text-lg">{BRAND.name}</span>
+      <BrandName className="text-lg" light={light} />
     </span>
   );
 }

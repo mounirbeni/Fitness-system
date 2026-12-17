@@ -7,11 +7,10 @@ import { ActivityIcon } from "@/components/activities/activity-icon";
 import { GymThemeStyle } from "@/components/app/gym-theme-style";
 import { LocaleSwitcher } from "@/components/app/locale-switcher";
 import { ThemeToggle } from "@/components/app/theme-toggle";
-import { LogoMark } from "@/components/brand/logo";
+import { BrandName, LogoMark } from "@/components/brand/logo";
 import { buttonVariants } from "@/components/ui/button";
 import { groupPlansByActivity } from "@/lib/activities";
 import { appUrl } from "@/lib/auth";
-import { BRAND } from "@/lib/brand";
 import { getMyGyms } from "@/lib/context";
 import { formatDh } from "@/lib/money";
 import { getSession } from "@/lib/session";
@@ -329,7 +328,7 @@ export default async function GymSitePage({ params, searchParams }: Props) {
           <Link href="/" className="inline-flex items-center gap-1.5 hover:text-foreground">
             {t("site.public.poweredBy")}
             <LogoMark className="size-4" />
-            <span className="font-semibold">{BRAND.name}</span>
+            <BrandName className="font-semibold" />
           </Link>
         </div>
       </footer>
