@@ -1,7 +1,7 @@
 import { BRAND } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
-/** The MBNFit "M" monogram. The body takes the current text colour; the bar stays brand red. */
+/** The MBNFIT "M" monogram. The body takes the current text colour; the bar stays brand red. */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="-8 -8 583 586" aria-hidden className={cn("size-7 shrink-0", className)}>

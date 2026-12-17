@@ -168,7 +168,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
           <div aria-hidden className="glow-red pointer-events-none absolute -top-24 -right-24 size-72 opacity-60" />
           <div className="relative">
             <p className="text-xs font-semibold tracking-[0.2em] text-red-400 uppercase">{t("billing.planKicker")}</p>
-            <h2 className="font-display mt-2 text-3xl leading-none font-extrabold uppercase">MBNFit Pro</h2>
+            <h2 className="font-display mt-2 text-3xl leading-none font-extrabold uppercase">MBNFIT Pro</h2>
 
             {mad || eur ? (
               <div className="mt-5">

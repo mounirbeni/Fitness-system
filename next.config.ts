@@ -49,7 +49,7 @@ const nextConfig: NextConfig = {
   experimental: {
     serverActions: { bodySizeLimit: "2mb" },
   },
-  // Old address (before the rename to MBNFit) → new one.
+  // Old address (before the rename to MBNFIT) → new one.
   async redirects() {
     return [
       {
