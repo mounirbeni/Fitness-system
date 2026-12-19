@@ -63,15 +63,23 @@ export function normalizeMessage(msg: string) {
     .slice(0, 300);
 }
 
-/** First stack frame in our own code (not node_modules / node internals). */
+/**
+ * First stack frame in our own source (not node_modules, node internals or
+ * compiled build chunks, whose file names change with every deployment).
+ * Returns "" when there is none, so grouping falls back to name + message + route.
+ */
 export function topAppFrame(stack: string | null) {
   if (!stack) return "";
   for (const line of stack.split("\n").slice(1, 40)) {
     const l = line.trim();
     if (!l.startsWith("at ") && !l.includes("@")) continue;
-    if (/node_modules|node:internal|<anonymous>|\[native code\]/.test(l)) continue;
-    // Drop line/column numbers so a rebuild does not split a group.
-    return l.replace(/:\d+:\d+\)?$/, "").replace(/\?[^)\s]*/, "").slice(0, 200);
+    if (/node_modules|node:internal|<anonymous>|\[native code\]|\/\.next\/|\/_next\//.test(l)) continue;
+    // Keep the path from src/ on (no host or machine-specific prefix), drop line/column numbers.
+    return l
+      .replace(/\(?(?:[a-z]+:\/\/\/?|\/)[^()\s]*?(?=src\/)/i, (m) => (m.startsWith("(") ? "(" : ""))
+      .replace(/:\d+:\d+\)?$/, "")
+      .replace(/\?[^)\s]*/, "")
+      .slice(0, 200);
   }
   return "";
 }

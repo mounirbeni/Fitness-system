@@ -43,7 +43,19 @@ describe("grouping", () => {
     expect(fingerprintOf({ source: "server", name: "Error", message: "A", stack: stack(1), route: "/(app)/x" })).not.toBe(a);
   });
   it("finds the first frame in our code", () => {
-    expect(topAppFrame(stack(5))).toBe("at load (webpack:///src/server/queries/site.ts");
+    expect(topAppFrame(stack(5))).toBe("at load (src/server/queries/site.ts");
+    expect(topAppFrame("Error: x\n    at load (/home/me/app/src/lib/a.ts:3:4)")).toBe("at load (src/lib/a.ts");
+  });
+  it("is the same across deployments and hosts (build chunks are skipped)", () => {
+    const prod = "Error: Boom 12\n    at /var/task/.next/server/chunks/_0nlew4p8b5kso._.js:1:6727\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)";
+    const local = "Error: Boom 99\n    at /home/user/app/.next/server/chunks/_9zzz._.js:1:1\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)";
+    expect(topAppFrame(prod)).toBe("");
+    expect(fingerprintOf({ source: "api", name: "Error", message: "Boom 12", stack: prod, route: "/api/x" })).toBe(
+      fingerprintOf({ source: "api", name: "Error", message: "Boom 99", stack: local, route: "/api/x" }),
+    );
+    const c1 = "Error: x\n    at https://mbnfit.vercel.app/_next/static/immutable/chunks/2mpc1dhxfwde1.js:1:9922";
+    const c2 = "Error: x\n    at http://localhost:3005/_next/static/chunks/0qui2r5qfkwmh.js:1:9922";
+    expect(fingerprintOf({ source: "client", name: "Error", message: "x", stack: c1 })).toBe(fingerprintOf({ source: "client", name: "Error", message: "x", stack: c2 }));
     expect(normalizeMessage('PayPal 404 RESOURCE_NOT_FOUND (debug_id abc)')).toBe("PayPal # RESOURCE_NOT_FOUND");
   });
 });
