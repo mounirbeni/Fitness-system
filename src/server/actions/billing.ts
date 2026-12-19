@@ -7,11 +7,11 @@ import { db } from "@/db";
 import { runAction, type ActionResult } from "@/lib/action";
 import { audit } from "@/lib/audit";
 import { appUrl } from "@/lib/auth";
-import { syncGymBilling } from "@/lib/billing";
+import { fetchLinkedSubscription, syncGymBilling } from "@/lib/billing";
 import { subscriptionStartTime } from "@/lib/billing-state";
 import { requireGym } from "@/lib/context";
 import { AppError } from "@/lib/errors";
-import { cancelSubscription, createSubscription, getSubscription, PayPalError, paypalEnabled } from "@/lib/paypal";
+import { cancelSubscription, createSubscription, PayPalError, paypalEnabled } from "@/lib/paypal";
 
 /** PayPal outages surface as a friendly, retryable error. */
 async function paypal<T>(fn: () => Promise<T>): Promise<T> {
@@ -38,8 +38,8 @@ export async function startCheckoutAction(): Promise<ActionResult<{ url: string 
     if (g.billingStatus === "suspended") throw new AppError("billing_suspended");
 
     if (g.paypalSubscriptionId) {
-      const current = await paypal(() => getSubscription(g.paypalSubscriptionId!));
-      if (current.status === "ACTIVE" || current.status === "APPROVED") throw new AppError("already_subscribed");
+      const current = await paypal(() => fetchLinkedSubscription(g.id, g.paypalSubscriptionId!, "owner", ctx.user.id));
+      if (current && (current.status === "ACTIVE" || current.status === "APPROVED")) throw new AppError("already_subscribed");
     }
 
     const startTime = subscriptionStartTime(g);

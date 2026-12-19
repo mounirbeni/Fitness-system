@@ -30,6 +30,11 @@ export class PayPalError extends Error {
   }
 }
 
+/** PayPal does not know this subscription id (deleted, expired unapproved, or from another environment). */
+export function isMissingSubscription(e: unknown) {
+  return e instanceof PayPalError && e.status === 404;
+}
+
 function env() {
   const live = process.env.PAYPAL_ENV === "live";
   const planIds = (process.env.PAYPAL_PLAN_ID ?? "")
