@@ -5,6 +5,9 @@ import { getTranslations } from "next-intl/server";
 import { ArrowRightIcon, AtSignIcon, ClockIcon, EyeIcon, MailIcon, MapPinIcon, MessageCircleIcon, PhoneIcon, RepeatIcon } from "lucide-react";
 import { ActivityIcon } from "@/components/activities/activity-icon";
 import { GymThemeStyle } from "@/components/app/gym-theme-style";
+import { parseBrand } from "@/lib/gym-colors";
+import { parseDesign, type SiteDesign } from "@/lib/site-design";
+import { siteFont } from "@/lib/site-fonts";
 import { LocaleSwitcher } from "@/components/app/locale-switcher";
 import { ThemeToggle } from "@/components/app/theme-toggle";
 import { BrandName, LogoMark } from "@/components/brand/logo";
@@ -21,18 +24,37 @@ import { getPublicSite, type PublicSite } from "@/server/queries/site";
 
 type Props = PageProps<"/g/[slug]">;
 
+type Loaded = { site: PublicSite; draft: boolean; staff: boolean };
+
 /** Published site, or — with ?preview=1 — the draft, for the gym's own staff only. */
-async function load(slug: string, preview: boolean): Promise<{ site: PublicSite; draft: boolean } | null> {
+async function load(slug: string, preview: boolean): Promise<Loaded | null> {
   if (slug.length > 60 || !SLUG_RE.test(slug)) return null;
+  const isStaff = async () => {
+    const session = await getSession();
+    if (!session) return false;
+    const mine = await getMyGyms(session.user.id);
+    return mine.some((m) => m.gym.slug === slug);
+  };
   const site = await getPublicSite(slug);
-  if (site) return { site, draft: false };
-  if (!preview) return null;
-  const session = await getSession();
-  if (!session) return null;
-  const mine = await getMyGyms(session.user.id);
-  if (!mine.some((m) => m.gym.slug === slug)) return null;
+  if (site) return { site, draft: false, staff: preview && (await isStaff()) };
+  if (!preview || !(await isStaff())) return null;
   const draft = await getPublicSite(slug, true);
-  return draft ? { site: draft, draft: true } : null;
+  return draft ? { site: draft, draft: true, staff: true } : null;
+}
+
+/**
+ * Unsaved colours/layout sent by the page editor's live preview (`?d=`, base64url JSON).
+ * Honoured for the gym's own staff only, and validated like a save.
+ */
+function previewOverride(raw: unknown, staff: boolean): { brand: unknown; design: SiteDesign } | null {
+  if (!staff || typeof raw !== "string" || raw.length > 8000) return null;
+  try {
+    const v = JSON.parse(Buffer.from(raw, "base64url").toString("utf8")) as { brand?: unknown; design?: unknown };
+    const brand = parseBrand(v.brand);
+    return { brand: brand ?? undefined, design: parseDesign(v.design) };
+  } catch {
+    return null;
+  }
 }
 
 const logoPath = (s: PublicSite, draft: boolean) =>
@@ -69,24 +91,17 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   };
 }
 
-function SectionTitle({ kicker, title }: { kicker: string; title: string }) {
-  return (
-    <div className="reveal mb-8 space-y-2">
-      <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-primary uppercase">
-        <span className="h-px w-6 bg-current" />
-        {kicker}
-      </p>
-      <h2 className="font-display text-4xl font-extrabold tracking-tight uppercase sm:text-5xl">{title}</h2>
-    </div>
-  );
-}
-
 export default async function GymSitePage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const r = await load(slug, (await searchParams).preview === "1");
+  const sp = await searchParams;
+  const r = await load(slug, sp.preview === "1");
   if (!r) notFound();
   const { site, draft } = r;
   const t = await getTranslations();
+  const override = previewOverride(sp.d, r.staff);
+  const design = override?.design ?? parseDesign(site.design);
+  const brand = override?.brand ?? site.brand;
+  const embedded = sp.embed === "1" && r.staff;
 
   const logo = logoPath(site, draft);
   const waNumber = site.whatsapp ?? site.phone;
@@ -96,17 +111,268 @@ export default async function GymSitePage({ params, searchParams }: Props) {
   const groups = groupPlansByActivity(site.plans);
   const showGroupTitles = groups.length > 1;
   const planWa = (plan: string) => whatsappLink(waNumber, t("site.public.waPlan", { gym: site.name, plan }));
-  const nav = [
-    { href: "#message", label: t("site.public.navMessage") },
-    site.plans.length ? { href: "#formules", label: t("site.public.navPlans") } : null,
-    { href: "#contact", label: t("site.public.navContact") },
-  ].filter((x): x is { href: string; label: string } => !!x);
+
+  // Sections in the owner's order; empty ones are skipped.
+  const sections = design.sections.filter((s) => (s === "plans" ? site.plans.length > 0 : s === "highlights" ? design.highlights.length > 0 : true));
+  const NAV_LABEL: Record<string, string> = {
+    about: t("site.public.navMessage"),
+    highlights: t("site.public.navHighlights"),
+    plans: t("site.public.navPlans"),
+    contact: t("site.public.navContact"),
+  };
+  const anchor = (s: string) => (s === "about" ? "message" : s === "plans" ? "formules" : s);
+  const nav = sections.map((s) => ({ href: `#${anchor(s)}`, label: NAV_LABEL[s] }));
+  const primaryHref = sections.includes("plans") ? "#formules" : sections.includes("contact") ? "#contact" : wa ?? "#top";
+  const ctaLabel = design.cta || t(sections.includes("plans") ? "site.public.ctaPlans" : "site.public.ctaContact");
+
+  // Typography & shapes
+  const font = siteFont(design.font);
+  const upper = design.font === "elegant" ? "normal-case" : "uppercase";
+  const heroSize = design.font === "athletic" ? "text-6xl sm:text-8xl" : "text-5xl sm:text-7xl";
+  const titleSize = design.font === "athletic" ? "text-4xl sm:text-5xl" : "text-3xl sm:text-4xl";
+  const card = { sharp: "rounded-md", soft: "rounded-2xl", round: "rounded-[1.75rem]" }[design.corners];
+  const btn = { sharp: "rounded-sm!", soft: "", round: "rounded-full!" }[design.corners];
+  const chip = design.corners === "sharp" ? "rounded-sm" : "rounded-full";
+  const light = design.hero === "light";
+
+  const sectionTitle = (kicker: string, title: string) => (
+    <div className="reveal mb-8 space-y-2">
+      <p className="text-brand-2 inline-flex items-center gap-2 text-xs font-semibold tracking-[0.18em] uppercase">
+        <span className="h-px w-6 bg-current" />
+        {kicker}
+      </p>
+      <h2 className={cn("font-display font-extrabold tracking-tight", titleSize, upper)}>{title}</h2>
+    </div>
+  );
+
+  const heroButtons = (onDark: boolean) => (
+    <div className="flex flex-wrap gap-3">
+      <a
+        href={primaryHref}
+        {...(primaryHref.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        className={buttonVariants({ size: "lg", className: cn("h-12 px-6 text-base", btn) })}
+      >
+        {ctaLabel}
+        <ArrowRightIcon />
+      </a>
+      {wa ? (
+        <a
+          href={wa}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={buttonVariants({
+            size: "lg",
+            variant: "outline",
+            className: cn("h-12 px-6 text-base", btn, onDark && "border-white/25 bg-white/10 text-white backdrop-blur hover:bg-white/20 hover:text-white"),
+          })}
+        >
+          <MessageCircleIcon />
+          WhatsApp
+        </a>
+      ) : null}
+    </div>
+  );
+
+  const activityChips = (onDark: boolean) =>
+    site.activities.length ? (
+      <div className="flex flex-wrap gap-2">
+        {site.activities.map((a) => (
+          <span
+            key={a}
+            className={cn(
+              "inline-flex items-center gap-1.5 border px-3 py-1 text-xs font-medium",
+              chip,
+              onDark ? "border-white/15 bg-black/20 text-white/85 backdrop-blur" : "bg-card text-foreground/80",
+            )}
+          >
+            <ActivityIcon id={a} className="size-3.5" />
+            {t(`activities.${a}`)}
+          </span>
+        ))}
+      </div>
+    ) : null;
+
+  const backdrop = (
+    <>
+      {design.backdrop === "glow" ? <div aria-hidden className="backdrop-glow absolute inset-0 -z-10 opacity-70" /> : null}
+      {design.backdrop === "mesh" ? <div aria-hidden className="backdrop-mesh absolute inset-0 -z-10 opacity-80" /> : null}
+      {design.backdrop === "glow" || design.backdrop === "stripes" ? <div aria-hidden className="stripes absolute inset-0 -z-10 opacity-60" /> : null}
+      {design.backdrop === "glow" ? <div aria-hidden className="horizon pointer-events-none absolute inset-x-[-20%] bottom-0 -z-10 h-[50%] opacity-70" /> : null}
+      {design.backdrop === "stripes" ? (
+        <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-1.5 bg-gradient-to-r from-primary to-[var(--brand-2,var(--primary))]" />
+      ) : null}
+    </>
+  );
+
+  const cityPill = (onDark: boolean) =>
+    site.city ? (
+      <p className={cn("inline-flex w-fit items-center gap-1.5 px-3 py-1 text-xs font-medium backdrop-blur", chip, onDark ? "bg-white/10" : "border bg-card")}>
+        <MapPinIcon className="size-3.5" />
+        {site.city}
+      </p>
+    ) : null;
+
+  const renderSection = (s: string, i: number) => {
+    const band = i % 2 === 1 ? "bg-muted/40" : "";
+    if (s === "about")
+      return (
+        <section key={s} id="message" className={cn("scroll-mt-20 border-b", band)}>
+          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+            {sectionTitle(t("site.public.messageKicker"), t("site.public.messageTitle", { gym: site.name }))}
+            <p className="max-w-3xl text-lg leading-relaxed whitespace-pre-line text-muted-foreground sm:text-xl">
+              {site.about ?? t("site.public.aboutFallback", { gym: site.name })}
+            </p>
+          </div>
+        </section>
+      );
+    if (s === "highlights")
+      return (
+        <section key={s} id="highlights" className={cn("scroll-mt-20 border-b", band)}>
+          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+            {sectionTitle(t("site.public.highlightsKicker"), t("site.public.highlightsTitle", { gym: site.name }))}
+            <div className={cn("grid gap-4 sm:grid-cols-2", design.highlights.length === 3 && "lg:grid-cols-3", design.highlights.length === 4 && "lg:grid-cols-4")}>
+              {design.highlights.map((h, k) => (
+                <article key={k} className={cn("reveal relative overflow-hidden border bg-card p-6", card)}>
+                  <span
+                    aria-hidden
+                    className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary to-[var(--brand-2,var(--primary))]"
+                  />
+                  <p className="text-brand-2 font-display text-3xl font-extrabold tabular">{String(k + 1).padStart(2, "0")}</p>
+                  <h3 className="mt-3 text-lg font-semibold">{h.title}</h3>
+                  {h.text ? <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{h.text}</p> : null}
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    if (s === "plans")
+      return (
+        <section key={s} id="formules" className={cn("scroll-mt-20 border-b", band)}>
+          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+            {sectionTitle(t("site.public.plansKicker"), t("site.public.plansTitle"))}
+            <div className="space-y-10">
+              {groups.map((g) => (
+                <div key={g.key ?? "general"}>
+                  {showGroupTitles ? (
+                    <h3 className="mb-4 flex items-center gap-2 text-lg font-semibold">
+                      <ActivityIcon id={g.key} className="size-5 text-primary" />
+                      {t(g.key ? `activities.${g.key}` : "activities.general")}
+                    </h3>
+                  ) : null}
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {g.plans.map((p) => (
+                      <article key={p.id} className={cn("reveal flex flex-col border bg-card p-6 shadow-xs", card)}>
+                        <h4 className="text-lg font-semibold">{p.name}</h4>
+                        <p className="text-sm text-muted-foreground">{t(`plans.durationLabel.${p.durationUnit}`, { n: p.durationValue })}</p>
+                        <p className="mt-5 font-display text-5xl font-extrabold tracking-tight tabular">
+                          {p.price === null ? <span className="text-2xl text-muted-foreground">{t("site.public.priceOnRequest")}</span> : formatDh(p.price)}
+                        </p>
+                        <div className="mt-4 flex flex-wrap gap-2 text-xs">
+                          <span className={cn("inline-flex items-center gap-1 bg-muted px-2 py-1", chip)}>
+                            <RepeatIcon className="size-3" />
+                            {p.sessionsLimit ? t("plans.sessionsN", { n: p.sessionsLimit }) : t("subs.unlimited")}
+                          </span>
+                          {p.accessFrom && p.accessTo ? (
+                            <span className={cn("inline-flex items-center gap-1 bg-muted px-2 py-1", chip)}>
+                              <ClockIcon className="size-3" />
+                              {p.accessFrom} – {p.accessTo}
+                            </span>
+                          ) : null}
+                        </div>
+                        {p.description ? <p className="mt-4 text-sm text-muted-foreground">{p.description}</p> : null}
+                        <div className="mt-auto pt-6">
+                          <a
+                            href={planWa(p.name) ?? "#contact"}
+                            {...(planWa(p.name) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                            className={buttonVariants({ variant: "outline", className: cn("w-full", btn) })}
+                          >
+                            {t("site.public.planCta")}
+                          </a>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    return (
+      <section key={s} id="contact" className={cn("scroll-mt-20", band)}>
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+          {sectionTitle(t("site.public.contactKicker"), t("site.public.contactTitle"))}
+          <div className={cn("grid gap-4", hours.length && "md:grid-cols-2")}>
+            {hours.length ? (
+              <div className={cn("reveal border bg-card p-6", card)}>
+                <h3 className="mb-4 flex items-center gap-2 font-semibold">
+                  <ClockIcon className="size-4 text-primary" />
+                  {t("site.public.hours")}
+                </h3>
+                <dl className="divide-y text-sm">
+                  {hours.map((h, k) => (
+                    <div key={k} className="flex justify-between gap-4 py-2">
+                      <dt className={cn(h.value ? "text-muted-foreground" : "font-medium")}>{h.label}</dt>
+                      {h.value ? <dd className="text-right font-medium tabular">{h.value}</dd> : null}
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            ) : null}
+            <div className={cn("reveal grid gap-3 border bg-card p-6 text-sm", card)}>
+              <h3 className="font-semibold">{t("site.public.contact")}</h3>
+              {site.address || site.city ? (
+                <p className="flex items-start gap-3">
+                  <MapPinIcon className="mt-0.5 size-4 shrink-0 text-primary" />
+                  <span>
+                    {[site.address, site.city].filter(Boolean).join(", ")}
+                    {map ? (
+                      <a href={map} target="_blank" rel="noopener noreferrer" className="mt-1 block text-xs font-medium text-primary hover:underline">
+                        {t("site.public.directions")}
+                      </a>
+                    ) : null}
+                  </span>
+                </p>
+              ) : null}
+              {site.phone ? (
+                <a href={`tel:${site.phone.replace(/\s+/g, "")}`} className="flex items-center gap-3 hover:text-primary" dir="ltr">
+                  <PhoneIcon className="size-4 shrink-0 text-primary" />
+                  {site.phone}
+                </a>
+              ) : null}
+              {wa ? (
+                <a href={wa} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 hover:text-primary">
+                  <MessageCircleIcon className="size-4 shrink-0 text-primary" />
+                  WhatsApp
+                </a>
+              ) : null}
+              {site.instagram ? (
+                <a href={`https://instagram.com/${site.instagram}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 hover:text-primary">
+                  <AtSignIcon className="size-4 shrink-0 text-primary" />
+                  {site.instagram}
+                </a>
+              ) : null}
+              {site.email ? (
+                <a href={`mailto:${site.email}`} className="flex items-center gap-3 hover:text-primary">
+                  <MailIcon className="size-4 shrink-0 text-primary" />
+                  {site.email}
+                </a>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  };
+
+  const name = <span className="break-words">{site.name}</span>;
 
   return (
-    <div className="min-h-svh bg-background">
-      <GymThemeStyle theme={site.theme} />
+    <div className={cn("min-h-svh bg-background", font.className)} style={font.style}>
+      <GymThemeStyle theme={site.theme} brand={brand} />
 
-      {draft ? (
+      {draft && !embedded ? (
         <div className="flex items-center justify-center gap-2 bg-amber-400 px-4 py-2 text-center text-sm font-medium text-amber-950">
           <EyeIcon className="size-4" />
           {t("site.public.draftBanner")}
@@ -117,207 +383,87 @@ export default async function GymSitePage({ params, searchParams }: Props) {
       ) : null}
 
       {/* Top bar */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-sidebar/90 text-sidebar-foreground backdrop-blur supports-backdrop-filter:bg-sidebar/75">
+      <header
+        className={cn(
+          "sticky top-0 z-40 border-b backdrop-blur",
+          light
+            ? "bg-background/85 text-foreground supports-backdrop-filter:bg-background/70"
+            : "border-white/10 bg-sidebar/95 text-sidebar-foreground supports-backdrop-filter:bg-sidebar/85",
+        )}
+      >
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
           <a href="#top" className="flex min-w-0 items-center gap-2.5">
             <GymMark site={site} logo={logo} className="size-9 text-lg" />
-            <span className="truncate font-display text-xl font-bold tracking-wide uppercase">{site.name}</span>
+            <span className={cn("truncate font-display text-xl font-bold tracking-wide", upper)}>{site.name}</span>
           </a>
-          <nav className="ml-6 hidden items-center gap-5 text-sm text-sidebar-foreground/70 md:flex">
+          <nav className={cn("ml-6 hidden items-center gap-5 text-sm md:flex", light ? "text-muted-foreground" : "text-sidebar-foreground/70")}>
             {nav.map((n) => (
-              <a key={n.href} href={n.href} className="transition-colors hover:text-white">
+              <a key={n.href} href={n.href} className={cn("transition-colors", light ? "hover:text-foreground" : "hover:text-white")}>
                 {n.label}
               </a>
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2">
-            <LocaleSwitcher dark />
-            <ThemeToggle dark className="max-sm:hidden" />
-            <a href="#contact" className={buttonVariants({ size: "sm", className: "max-sm:hidden" })}>
-              {t("site.public.ctaContact")}
-            </a>
+            <LocaleSwitcher dark={!light} />
+            <ThemeToggle dark={!light} className="max-sm:hidden" />
+            {sections.includes("contact") ? (
+              <a href="#contact" className={buttonVariants({ size: "sm", className: cn("max-sm:hidden", btn) })}>
+                {t("site.public.ctaContact")}
+              </a>
+            ) : null}
           </div>
         </div>
       </header>
 
       <main id="top">
-        {/* Hero */}
-        <section className="relative isolate overflow-hidden bg-sidebar text-white">
-          <div
-            aria-hidden
-            className="absolute inset-0 -z-10 opacity-70 [background:radial-gradient(60rem_30rem_at_80%_-10%,var(--primary),transparent_60%),radial-gradient(40rem_20rem_at_0%_110%,color-mix(in_oklch,var(--primary)_55%,transparent),transparent_60%)]"
-          />
-          <div aria-hidden className="stripes absolute inset-0 -z-10 opacity-60" />
-          <div aria-hidden className="horizon pointer-events-none absolute inset-x-[-20%] bottom-0 -z-10 h-[50%] opacity-70" />
-          <div className="mx-auto flex min-h-[64svh] max-w-6xl flex-col justify-end px-4 pt-20 pb-14 sm:px-6 sm:pb-20">
-            {logo ? <GymMark site={site} logo={logo} className="pop-in mb-8 size-24 rounded-3xl p-3 shadow-2xl shadow-black/40 sm:size-28" /> : null}
-            {site.city ? (
-              <p className="rise mb-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-white/10 [--d:0.2s] px-3 py-1 text-xs font-medium backdrop-blur">
-                <MapPinIcon className="size-3.5" />
-                {site.city}
-              </p>
-            ) : null}
-            <h1 className="rise max-w-4xl font-display [--d:0.3s] text-6xl leading-[0.9] font-extrabold tracking-tight uppercase sm:text-8xl">{site.name}</h1>
-            {site.tagline ? <p className="rise mt-5 max-w-2xl [--d:0.45s] text-lg text-white/80 sm:text-xl">{site.tagline}</p> : null}
-            <div className="rise mt-8 flex flex-wrap gap-3 [--d:0.6s]">
-              <a href={site.plans.length ? "#formules" : "#contact"} className={buttonVariants({ size: "lg", className: "h-12 px-6 text-base" })}>
-                {t(site.plans.length ? "site.public.ctaPlans" : "site.public.ctaContact")}
-                <ArrowRightIcon />
-              </a>
-              {wa ? (
-                <a
-                  href={wa}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={buttonVariants({ size: "lg", variant: "outline", className: "h-12 border-white/25 bg-white/10 px-6 text-base text-white backdrop-blur hover:bg-white/20 hover:text-white" })}
-                >
-                  <MessageCircleIcon />
-                  WhatsApp
-                </a>
-              ) : null}
+        {design.hero === "impact" ? (
+          <section className="relative isolate overflow-hidden bg-sidebar text-white">
+            {backdrop}
+            <div className="mx-auto flex min-h-[64svh] max-w-6xl flex-col justify-end px-4 pt-20 pb-14 sm:px-6 sm:pb-20">
+              {logo ? <GymMark site={site} logo={logo} className="pop-in mb-8 size-24 rounded-3xl p-3 shadow-2xl shadow-black/40 sm:size-28" /> : null}
+              <div className="rise mb-4 [--d:0.2s]">{cityPill(true)}</div>
+              <h1 className={cn("rise max-w-4xl font-display [--d:0.3s] leading-[0.92] font-extrabold tracking-tight", heroSize, upper)}>{name}</h1>
+              {site.tagline ? <p className="rise mt-5 max-w-2xl [--d:0.45s] text-lg text-white/80 sm:text-xl">{site.tagline}</p> : null}
+              <div className="rise mt-8 [--d:0.6s]">{heroButtons(true)}</div>
+              <div className="rise mt-10 [--d:0.75s]">{activityChips(true)}</div>
             </div>
-            {site.activities.length ? (
-              <div className="rise mt-10 flex flex-wrap gap-2 [--d:0.75s]">
-                {site.activities.map((a) => (
-                  <span key={a} className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/20 px-3 py-1 text-xs font-medium text-white/85 backdrop-blur">
-                    <ActivityIcon id={a} className="size-3.5" />
-                    {t(`activities.${a}`)}
-                  </span>
-                ))}
+          </section>
+        ) : design.hero === "split" ? (
+          <section className="relative isolate overflow-hidden bg-sidebar text-white">
+            {backdrop}
+            <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-14 pb-14 sm:px-6 md:min-h-[64svh] md:grid-cols-[1.15fr_0.85fr] md:py-20">
+              <div className="space-y-6">
+                <div className="rise [--d:0.1s]">{cityPill(true)}</div>
+                <h1 className={cn("rise font-display [--d:0.2s] leading-[0.92] font-extrabold tracking-tight", heroSize, upper)}>{name}</h1>
+                {site.tagline ? <p className="rise max-w-xl [--d:0.35s] text-lg text-white/80 sm:text-xl">{site.tagline}</p> : null}
+                <div className="rise [--d:0.5s]">{heroButtons(true)}</div>
               </div>
-            ) : null}
-          </div>
-        </section>
-
-        {/* Message */}
-        <section id="message" className="scroll-mt-20 border-b">
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-            <SectionTitle kicker={t("site.public.messageKicker")} title={t("site.public.messageTitle", { gym: site.name })} />
-            <p className="max-w-3xl text-lg leading-relaxed whitespace-pre-line text-muted-foreground sm:text-xl">
-              {site.about ?? t("site.public.aboutFallback", { gym: site.name })}
-            </p>
-          </div>
-        </section>
-
-        {/* Plans */}
-        {site.plans.length ? (
-          <section id="formules" className="scroll-mt-20 border-b bg-muted/40">
-            <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-              <SectionTitle kicker={t("site.public.plansKicker")} title={t("site.public.plansTitle")} />
-              <div className="space-y-10">
-                {groups.map((g) => (
-                  <div key={g.key ?? "general"}>
-                    {showGroupTitles ? (
-                      <h3 className="mb-4 flex items-center gap-2 text-lg font-semibold">
-                        <ActivityIcon id={g.key} className="size-5 text-primary" />
-                        {t(g.key ? `activities.${g.key}` : "activities.general")}
-                      </h3>
-                    ) : null}
-                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                      {g.plans.map((p) => (
-                        <article key={p.id} className="reveal flex flex-col rounded-2xl border bg-card p-6 shadow-xs">
-                          <h4 className="text-lg font-semibold">{p.name}</h4>
-                          <p className="text-sm text-muted-foreground">{t(`plans.durationLabel.${p.durationUnit}`, { n: p.durationValue })}</p>
-                          <p className="mt-5 font-display text-5xl font-extrabold tracking-tight tabular">
-                            {p.price === null ? <span className="text-2xl text-muted-foreground">{t("site.public.priceOnRequest")}</span> : formatDh(p.price)}
-                          </p>
-                          <div className="mt-4 flex flex-wrap gap-2 text-xs">
-                            <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-1">
-                              <RepeatIcon className="size-3" />
-                              {p.sessionsLimit ? t("plans.sessionsN", { n: p.sessionsLimit }) : t("subs.unlimited")}
-                            </span>
-                            {p.accessFrom && p.accessTo ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-1">
-                                <ClockIcon className="size-3" />
-                                {p.accessFrom} – {p.accessTo}
-                              </span>
-                            ) : null}
-                          </div>
-                          {p.description ? <p className="mt-4 text-sm text-muted-foreground">{p.description}</p> : null}
-                          <div className="mt-auto pt-6">
-                            <a
-                              href={planWa(p.name) ?? "#contact"}
-                              {...(planWa(p.name) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                              className={buttonVariants({ variant: "outline", className: "w-full" })}
-                            >
-                              {t("site.public.planCta")}
-                            </a>
-                          </div>
-                        </article>
-                      ))}
-                    </div>
-                  </div>
-                ))}
+              <div className={cn("tilt-in relative isolate overflow-hidden p-8 shadow-2xl shadow-black/40 [--d:0.3s] sm:p-10", card === "rounded-md" ? "rounded-lg" : "rounded-[2rem]")}>
+                <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-br from-primary via-[color-mix(in_oklch,var(--primary)_55%,var(--brand-2,var(--primary)))] to-[var(--brand-2,var(--primary))]" />
+                <div aria-hidden className="stripes absolute inset-0 -z-10 opacity-70" />
+                <div className="flex min-h-56 flex-col items-center justify-center gap-6 text-center">
+                  <GymMark site={site} logo={logo} className="size-28 rounded-3xl p-3 text-5xl shadow-xl shadow-black/30 sm:size-32" />
+                  <div className="[&_span]:border-white/25 [&_span]:bg-black/15">{activityChips(true)}</div>
+                </div>
               </div>
             </div>
           </section>
-        ) : null}
-
-        {/* Contact */}
-        <section id="contact" className="scroll-mt-20">
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-            <SectionTitle kicker={t("site.public.contactKicker")} title={t("site.public.contactTitle")} />
-            <div className={cn("grid gap-4", hours.length && "md:grid-cols-2")}>
-              {hours.length ? (
-                <div className="reveal rounded-2xl border bg-card p-6">
-                  <h3 className="mb-4 flex items-center gap-2 font-semibold">
-                    <ClockIcon className="size-4 text-primary" />
-                    {t("site.public.hours")}
-                  </h3>
-                  <dl className="divide-y text-sm">
-                    {hours.map((h, i) => (
-                      <div key={i} className="flex justify-between gap-4 py-2">
-                        <dt className={cn(h.value ? "text-muted-foreground" : "font-medium")}>{h.label}</dt>
-                        {h.value ? <dd className="text-right font-medium tabular">{h.value}</dd> : null}
-                      </div>
-                    ))}
-                  </dl>
-                </div>
-              ) : null}
-              <div className="reveal grid gap-3 rounded-2xl border bg-card p-6 text-sm">
-                <h3 className="font-semibold">{t("site.public.contact")}</h3>
-                {site.address || site.city ? (
-                  <p className="flex items-start gap-3">
-                    <MapPinIcon className="mt-0.5 size-4 shrink-0 text-primary" />
-                    <span>
-                      {[site.address, site.city].filter(Boolean).join(", ")}
-                      {map ? (
-                        <a href={map} target="_blank" rel="noopener noreferrer" className="mt-1 block text-xs font-medium text-primary hover:underline">
-                          {t("site.public.directions")}
-                        </a>
-                      ) : null}
-                    </span>
-                  </p>
-                ) : null}
-                {site.phone ? (
-                  <a href={`tel:${site.phone.replace(/\s+/g, "")}`} className="flex items-center gap-3 hover:text-primary" dir="ltr">
-                    <PhoneIcon className="size-4 shrink-0 text-primary" />
-                    {site.phone}
-                  </a>
-                ) : null}
-                {wa ? (
-                  <a href={wa} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 hover:text-primary">
-                    <MessageCircleIcon className="size-4 shrink-0 text-primary" />
-                    WhatsApp
-                  </a>
-                ) : null}
-                {site.instagram ? (
-                  <a href={`https://instagram.com/${site.instagram}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 hover:text-primary">
-                    <AtSignIcon className="size-4 shrink-0 text-primary" />
-                    {site.instagram}
-                  </a>
-                ) : null}
-                {site.email ? (
-                  <a href={`mailto:${site.email}`} className="flex items-center gap-3 hover:text-primary">
-                    <MailIcon className="size-4 shrink-0 text-primary" />
-                    {site.email}
-                  </a>
-                ) : null}
-              </div>
+        ) : (
+          <section className="relative isolate overflow-hidden border-b bg-background">
+            <div aria-hidden className="backdrop-soft absolute inset-0 -z-10" />
+            <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-4 pt-16 pb-14 sm:px-6 sm:pt-24 sm:pb-20">
+              {logo ? <GymMark site={site} logo={logo} className="pop-in size-20 rounded-2xl border p-2 shadow-lg sm:size-24" /> : null}
+              <div className="rise [--d:0.15s]">{cityPill(false)}</div>
+              <h1 className={cn("rise max-w-4xl font-display [--d:0.25s] leading-[0.92] font-extrabold tracking-tight", heroSize, upper)}>{name}</h1>
+              <span aria-hidden className="rise h-1.5 w-28 [--d:0.35s] rounded-full bg-gradient-to-r from-primary to-[var(--brand-2,var(--primary))]" />
+              {site.tagline ? <p className="rise max-w-2xl [--d:0.45s] text-lg text-muted-foreground sm:text-xl">{site.tagline}</p> : null}
+              <div className="rise [--d:0.55s]">{heroButtons(false)}</div>
+              <div className="rise [--d:0.7s]">{activityChips(false)}</div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
+        {sections.map(renderSection)}
       </main>
 
       <footer className="border-t">

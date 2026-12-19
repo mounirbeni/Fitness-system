@@ -85,6 +85,13 @@
       "when": 1797710861739,
       "tag": "0011_support_and_announcements",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797712415361,
+      "tag": "0012_gym_brand_and_site_design",
+      "breakpoints": true
     }
   ]
 }

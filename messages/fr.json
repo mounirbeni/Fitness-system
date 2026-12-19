@@ -481,7 +481,8 @@
       "duplicate_canceled": "Abonnement PayPal en double annulé"
     },
     "site": {
-      "updated": "Page vitrine modifiée"
+      "updated": "Page vitrine modifiée",
+      "design_updated": "Design et couleurs modifiés"
     }
   },
   "auditKeys": {
@@ -508,7 +509,9 @@
     "days": "Jours",
     "enabled": "Publié",
     "slug": "Adresse",
-    "oldSlug": "Ancienne adresse"
+    "oldSlug": "Ancienne adresse",
+    "colors": "Couleurs",
+    "hero": "Bandeau"
   },
   "settings": {
     "subtitle": "Informations de la salle et préférences régionales.",
@@ -529,7 +532,9 @@
     "logoHint": "PNG avec fond transparent idéalement (ou JPG, WebP, SVG). Il est réduit automatiquement.",
     "memberCard": "Carte de membre",
     "cardQr": "QR code d’accès sur la carte",
-    "cardQrHint": "À activer si vous scannez les cartes à l’entrée (lecteur ou portique). Désactivé, votre logo prend sa place."
+    "cardQrHint": "À activer si vous scannez les cartes à l’entrée (lecteur ou portique). Désactivé, votre logo prend sa place.",
+    "appearanceMoved": "Les couleurs (une, deux ou trois) se règlent avec le design de votre page vitrine et s’appliquent partout.",
+    "editColors": "Modifier les couleurs"
   },
   "billing": {
     "subtitle": "Votre abonnement à la plateforme.",
@@ -926,7 +931,10 @@
       "directions": "Itinéraire →",
       "poweredBy": "Propulsé par",
       "waText": "Bonjour {gym}, j’ai vu votre page et je souhaite avoir des informations.",
-      "waPlan": "Bonjour {gym}, je suis intéressé(e) par la formule « {plan} »."
+      "waPlan": "Bonjour {gym}, je suis intéressé(e) par la formule « {plan} ».",
+      "navHighlights": "Points forts",
+      "highlightsKicker": "Pourquoi nous",
+      "highlightsTitle": "Ce qui fait {gym}"
     }
   },
   "card": {
@@ -1108,5 +1116,88 @@
     "empty": "Aucune annonce envoyée.",
     "to": "À",
     "kindHint": "« Important » s’affiche en bandeau en haut de l’application jusqu’à lecture."
+  },
+  "design": {
+    "title": "Design & couleurs",
+    "subtitle": "Composez votre page : couleurs, mise en page, typographie et sections. Les couleurs s’appliquent aussi à l’application et aux cartes membres.",
+    "colors": "Couleurs",
+    "colorsDesc": "Une seule couleur, ou une combinaison de deux ou trois. La lisibilité est garantie automatiquement.",
+    "modeN": "{n, plural, one {# couleur} other {# couleurs}}",
+    "primary": "Couleur principale",
+    "primaryHint": "Boutons, éléments actifs, graphiques.",
+    "secondary": "Deuxième couleur",
+    "secondaryHint": "Titres, dégradés et accents de la page.",
+    "base": "Couleur de fond",
+    "baseHint": "En-tête, bandeau et menu. Reste foncée pour la lisibilité.",
+    "palettes": "Palettes prêtes",
+    "palette": {
+      "crimson": "Rouge",
+      "cobalt": "Bleu",
+      "emerald": "Émeraude",
+      "royal": "Violet",
+      "ember": "Orange",
+      "gold": "Or",
+      "graphite": "Graphite",
+      "fire": "Feu",
+      "ocean": "Océan",
+      "neon": "Néon",
+      "jungle": "Jungle",
+      "navyGold": "Marine & or",
+      "sand": "Sable",
+      "pink": "Rose & noir"
+    },
+    "hero": "Bandeau d’accueil",
+    "heroDesc": "La première chose que voient vos visiteurs.",
+    "heroes": {
+      "impact": "Impact",
+      "split": "Deux colonnes",
+      "light": "Clair"
+    },
+    "backdrop": "Fond du bandeau",
+    "backdrops": {
+      "glow": "Lumière",
+      "mesh": "Dégradé",
+      "stripes": "Rayures",
+      "plain": "Uni"
+    },
+    "font": "Typographie",
+    "fonts": {
+      "athletic": "Sport",
+      "modern": "Moderne",
+      "elegant": "Élégante"
+    },
+    "corners": "Formes",
+    "cornerStyles": {
+      "sharp": "Droites",
+      "soft": "Douces",
+      "round": "Arrondies"
+    },
+    "cta": "Texte du bouton principal",
+    "ctaHint": "Laissez vide pour le texte par défaut.",
+    "sections": "Sections",
+    "sectionsDesc": "Choisissez l’ordre et masquez celles dont vous n’avez pas besoin.",
+    "sectionNames": {
+      "about": "Le mot du club",
+      "highlights": "Points forts",
+      "plans": "Formules & prix",
+      "contact": "Horaires & contact"
+    },
+    "emptyHidden": "masquée tant qu’elle est vide",
+    "up": "Monter",
+    "down": "Descendre",
+    "hide": "Masquer",
+    "show": "Afficher",
+    "highlights": "Points forts",
+    "highlightsDesc": "Jusqu’à 4 atouts de votre salle (ex. « Coachs diplômés », « Ouvert 7j/7 »).",
+    "highlightTitlePh": "Titre (ex. Coachs diplômés)",
+    "highlightTextPh": "Une phrase pour le détailler (facultatif)",
+    "addHighlight": "Ajouter un point fort",
+    "save": "Enregistrer le design",
+    "saved": "Design enregistré.",
+    "saveHint": "L’aperçu montre vos changements avant l’enregistrement.",
+    "preview": "Aperçu en direct",
+    "previewHint": "Aperçu de votre page avec les réglages ci-contre.",
+    "desktop": "Ordinateur",
+    "mobile": "Mobile"
   }
 }

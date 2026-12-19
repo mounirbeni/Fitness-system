@@ -12,6 +12,8 @@ import { AppError } from "@/lib/errors";
 import { decodeImage, MAX_LOGO_BYTES } from "@/lib/photo";
 import { instagramHandle, isValidSlug, normalizeSlug } from "@/lib/site";
 import { optionalPhone, optionalText } from "@/lib/validation";
+import { brandSchema } from "@/lib/gym-colors";
+import { designSchema } from "@/lib/site-design";
 
 const siteSchema = z.object({
   enabled: z
@@ -112,5 +114,30 @@ export async function updateGymLogoAction(input: { logo: string | null }): Promi
     });
     revalidatePath("/", "layout");
     revalidatePath(`/g/${ctx.gym.slug}`);
+  });
+}
+
+const designInput = z.object({ brand: brandSchema, design: designSchema });
+
+/** Colours (whole app + landing page) and landing-page layout. */
+export async function saveDesignAction(input: { brand: unknown; design: unknown }): Promise<ActionResult> {
+  return runAction(designInput, input, async (d) => {
+    const ctx = await requireGym("settings.manage", { write: true });
+    await db.transaction(async (tx) => {
+      await tx.update(gym).set({ brand: d.brand }).where(eq(gym.id, ctx.gym.id));
+      await tx
+        .insert(gymSite)
+        .values({ gymId: ctx.gym.id, design: d.design })
+        .onConflictDoUpdate({ target: gymSite.gymId, set: { design: d.design } });
+      await audit(tx, {
+        gymId: ctx.gym.id,
+        actorId: ctx.user.id,
+        action: "site.design_updated",
+        entityType: "gym",
+        entityId: ctx.gym.id,
+        metadata: { colors: [d.brand.primary, d.brand.secondary, d.brand.base].filter(Boolean).join(" "), hero: d.design.hero },
+      });
+    });
+    revalidatePath("/", "layout");
   });
 }

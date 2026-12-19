@@ -7,7 +7,9 @@ import type { GymThemeId } from "@/lib/themes";
 import type { ActivityId } from "@/lib/activities";
 import { ActivityPicker } from "@/components/activities/activity-picker";
 import { Switch } from "@/components/ui/switch";
-import { ThemePicker } from "./theme-picker";
+import Link from "next/link";
+import { PaletteIcon } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 
 export function SettingsForm({ gym }: { gym: { name: string; city: string | null; phone: string | null; email: string | null; address: string | null; locale: string; theme: GymThemeId; activities: readonly ActivityId[]; cardQr: boolean } }) {
   const t = useTranslations();
@@ -35,9 +37,12 @@ export function SettingsForm({ gym }: { gym: { name: string; city: string | null
       <div className="grid gap-2 border-t pt-5 sm:col-span-2">
         <div>
           <p className="text-sm font-medium">{t("settings.appearance")}</p>
-          <p className="text-xs text-muted-foreground">{t("settings.appearanceDesc")}</p>
+          <p className="text-xs text-muted-foreground">{t("settings.appearanceMoved")}</p>
         </div>
-        <ThemePicker defaultValue={gym.theme} livePreview />
+        <Link href="/site#design" className={buttonVariants({ variant: "outline", size: "sm", className: "w-fit" })}>
+          <PaletteIcon />
+          {t("settings.editColors")}
+        </Link>
       </div>
       <div className="grid gap-2 border-t pt-5 sm:col-span-2">
         <p className="text-sm font-medium">{t("settings.memberCard")}</p>

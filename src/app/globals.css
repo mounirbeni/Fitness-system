@@ -221,7 +221,12 @@
 .light-ring { animation: spin-slow 28s linear infinite; }
 .light-ring circle { --len: 1300; stroke-dasharray: var(--len); animation: ring-draw 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s both; }
 .horizon {
-  background: radial-gradient(55% 100% at 50% 100%, oklch(0.6 0.23 27 / 0.75), oklch(0.45 0.18 25 / 0.35) 45%, transparent 75%);
+  background: radial-gradient(
+    55% 100% at 50% 100%,
+    color-mix(in oklch, var(--primary) 78%, transparent),
+    color-mix(in oklch, var(--brand-2, var(--primary)) 38%, transparent) 45%,
+    transparent 75%
+  );
   transform-origin: 50% 100%;
   animation: horizon-rise 1.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s both, horizon-wave 10s ease-in-out 2s infinite;
 }
@@ -240,13 +245,39 @@ details > summary { list-style: none; }
 details > summary::-webkit-details-marker { display: none; }
 
 /*
- * Dark mode: brand fills are deep (bg-primary), but deep red text on a dark
- * surface is hard to read, so text/icon uses get the lighter --primary-ink.
+ * Brand fills (bg-primary) use the exact colour, but coloured text needs contrast:
+ * --primary-ink is the readable step (darker on light pages for custom colours,
+ * lighter on dark surfaces). Falls back to --primary when a theme does not set it.
  * Unlayered on purpose so it wins over the utilities layer.
  */
-.dark .text-primary,
-.dark .hover\:text-primary:hover {
+.text-primary,
+.hover\:text-primary:hover {
   color: var(--primary-ink, var(--primary));
+}
+/* Second brand colour (falls back to the main one for single-colour themes). */
+.text-brand-2 {
+  color: var(--brand-2-ink, var(--primary-ink, var(--primary)));
+}
+.bg-brand-2 {
+  background-color: var(--brand-2, var(--primary));
+  color: var(--brand-2-foreground, var(--primary-foreground));
+}
+/* Landing hero backgrounds (colours come from the gym's theme variables). */
+.backdrop-glow {
+  background:
+    radial-gradient(60rem 30rem at 80% -10%, color-mix(in oklch, var(--primary) 85%, transparent), transparent 60%),
+    radial-gradient(40rem 22rem at 0% 110%, color-mix(in oklch, var(--brand-2, var(--primary)) 60%, transparent), transparent 60%);
+}
+.backdrop-mesh {
+  background:
+    radial-gradient(42rem 28rem at 12% 8%, color-mix(in oklch, var(--primary) 75%, transparent), transparent 62%),
+    radial-gradient(38rem 26rem at 92% 22%, color-mix(in oklch, var(--brand-2, var(--primary)) 70%, transparent), transparent 60%),
+    radial-gradient(50rem 26rem at 55% 115%, color-mix(in oklch, var(--primary) 45%, var(--brand-2, var(--primary))), transparent 65%);
+}
+.backdrop-soft {
+  background:
+    radial-gradient(36rem 22rem at 85% 0%, color-mix(in oklch, var(--primary) 16%, transparent), transparent 70%),
+    radial-gradient(30rem 20rem at 0% 100%, color-mix(in oklch, var(--brand-2, var(--primary)) 14%, transparent), transparent 70%);
 }
 .dark .text-destructive {
   color: var(--destructive-ink, var(--destructive));

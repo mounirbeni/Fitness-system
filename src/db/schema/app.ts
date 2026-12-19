@@ -10,6 +10,8 @@
 import { sql } from "drizzle-orm";
 import { GYM_THEME_IDS } from "../../lib/themes";
 import { ACTIVITY_IDS } from "../../lib/activities";
+import type { Brand } from "../../lib/gym-colors";
+import type { SiteDesign } from "../../lib/site-design";
 import {
   pgTable,
   text,
@@ -72,6 +74,8 @@ export const gym = pgTable("gym", {
   currency: text().notNull().default("MAD"),
   /** Colour theme chosen by the owner (allow-list in src/lib/themes.ts). */
   theme: text({ enum: GYM_THEME_IDS }).notNull().default("crimson"),
+  /** Custom colours (1 to 3, src/lib/gym-colors.ts). When set, they replace `theme`. */
+  brand: jsonb().$type<Brand>(),
   /** Activities this gym offers (allow-list in src/lib/activities.ts). */
   activities: text({ enum: ACTIVITY_IDS }).array().notNull().default(sql`'{}'::text[]`),
   /** Print the check-in QR code on member cards (off for gyms without a scanner/gate). */
@@ -422,6 +426,8 @@ export const gymSite = pgTable("gym_site", {
   /** Instagram handle without "@". */
   instagram: text(),
   showPrices: boolean().notNull().default(true),
+  /** Layout, typography and sections of the landing page (src/lib/site-design.ts). */
+  design: jsonb().$type<SiteDesign>(),
   /** Gym logo (PNG/WebP/JPEG, max ~300 KB), shown on the landing page and member cards. */
   logo: bytea(),
   logoMime: text(),

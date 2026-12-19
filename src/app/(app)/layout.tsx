@@ -49,7 +49,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
 
   return (
     <div className="min-h-svh bg-muted/30 lg:grid lg:grid-cols-[260px_1fr]">
-      <GymThemeStyle theme={ctx.gym.theme} />
+      <GymThemeStyle theme={ctx.gym.theme} brand={ctx.gym.brand} />
       <aside className="sticky top-0 hidden h-svh flex-col gap-6 overflow-y-auto bg-sidebar p-4 text-sidebar-foreground lg:flex">
         <Link href="/dashboard" className="px-2 pt-1">
           <Logo light />

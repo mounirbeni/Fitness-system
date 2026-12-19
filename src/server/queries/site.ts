@@ -20,13 +20,14 @@ export async function getSiteSettings(ctx: GymContext) {
       whatsapp: gymSite.whatsapp,
       instagram: gymSite.instagram,
       showPrices: gymSite.showPrices,
+      design: gymSite.design,
       hasLogo,
       logoVersion,
     })
     .from(gymSite)
     .where(eq(gymSite.gymId, ctx.gym.id));
   return (
-    row ?? { enabled: false, tagline: null, about: null, hours: null, whatsapp: null, instagram: null, showPrices: true, hasLogo: false, logoVersion: 0 }
+    row ?? { enabled: false, tagline: null, about: null, hours: null, whatsapp: null, instagram: null, showPrices: true, design: null, hasLogo: false, logoVersion: 0 }
   );
 }
 
@@ -58,6 +59,7 @@ export const getPublicSite = cache(async (slug: string, draft = false) => {
       phone: gym.phone,
       email: gym.email,
       theme: gym.theme,
+      brand: gym.brand,
       activities: gym.activities,
       billingStatus: gym.billingStatus,
       trialEndsAt: gym.trialEndsAt,
@@ -69,15 +71,18 @@ export const getPublicSite = cache(async (slug: string, draft = false) => {
       whatsapp: gymSite.whatsapp,
       instagram: gymSite.instagram,
       showPrices: gymSite.showPrices,
+      design: gymSite.design,
       hasLogo,
       logoVersion,
     })
     .from(gym)
-    .innerJoin(gymSite, eq(gymSite.gymId, gym.id))
+    // Left join: a gym that never saved its page can still preview it (published needs a row).
+    .leftJoin(gymSite, eq(gymSite.gymId, gym.id))
     .where(eq(gym.slug, slug));
   if (!row || row.billingStatus === "suspended" || !isGymWritable(row)) return null;
   // Drafts are only shown to the gym's own staff (checked by the caller).
   if (!row.enabled && !draft) return null;
+  const showPrices = row.showPrices ?? true;
 
   const plans = await db
     .select({
@@ -98,7 +103,7 @@ export const getPublicSite = cache(async (slug: string, draft = false) => {
 
   // Billing fields are only used for the check above; never hand them to the page.
   const site = { ...row, billingStatus: undefined, trialEndsAt: undefined, currentPeriodEnd: undefined };
-  return { ...site, plans: plans.map((p) => (row.showPrices ? p : { ...p, price: null })) };
+  return { ...site, enabled: !!row.enabled, showPrices, hasLogo: !!row.hasLogo, plans: plans.map((p) => (showPrices ? p : { ...p, price: null })) };
 });
 
 export type PublicSite = NonNullable<Awaited<ReturnType<typeof getPublicSite>>>;

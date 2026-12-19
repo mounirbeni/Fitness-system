@@ -15,7 +15,7 @@ const csp = [
   "img-src 'self' data: blob: https://www.paypalobjects.com",
   "font-src 'self' data:",
   "connect-src 'self' https://www.paypal.com https://www.sandbox.paypal.com",
-  "frame-src https://www.paypal.com https://www.sandbox.paypal.com",
+  "frame-src 'self' https://www.paypal.com https://www.sandbox.paypal.com",
   "media-src 'self' blob:",
   "worker-src 'self' blob:",
   "object-src 'none'",
@@ -26,6 +26,9 @@ const csp = [
 ]
   .filter(Boolean)
   .join("; ");
+
+/** Gym landing pages may be framed by this app only (live preview in the page editor). */
+const siteCsp = csp.replace("frame-ancestors 'none'", "frame-ancestors 'self'");
 
 const securityHeaders = [
   { key: "Content-Security-Policy", value: csp },
@@ -61,7 +64,17 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Later entries override earlier ones for the same key.
+      {
+        source: "/g/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: siteCsp },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        ],
+      },
+    ];
   },
 };
 

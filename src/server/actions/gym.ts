@@ -96,7 +96,6 @@ const settingsSchema = z.object({
   email: optionalEmail,
   address: optionalText(200),
   locale: z.enum(["fr", "en"]),
-  theme: z.enum(GYM_THEME_IDS),
   activities: activitiesField,
   cardQr: z
     .string()
@@ -124,7 +123,6 @@ export async function updateGymSettingsAction(_: ActionResult | null, formData: 
           email: d.email ?? null,
           address: d.address ?? null,
           locale: d.locale,
-          theme: d.theme,
           activities: d.activities,
           cardQr: d.cardQr,
         })

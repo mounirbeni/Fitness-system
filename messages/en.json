@@ -481,7 +481,8 @@
       "duplicate_canceled": "Duplicate PayPal subscription cancelled"
     },
     "site": {
-      "updated": "Landing page updated"
+      "updated": "Landing page updated",
+      "design_updated": "Design and colours updated"
     }
   },
   "auditKeys": {
@@ -508,7 +509,9 @@
     "days": "Days",
     "enabled": "Published",
     "slug": "Address",
-    "oldSlug": "Previous address"
+    "oldSlug": "Previous address",
+    "colors": "Colours",
+    "hero": "Banner"
   },
   "settings": {
     "subtitle": "Gym details and regional preferences.",
@@ -529,7 +532,9 @@
     "logoHint": "Ideally a PNG with a transparent background (or JPG, WebP, SVG). It is resized automatically.",
     "memberCard": "Member card",
     "cardQr": "Access QR code on the card",
-    "cardQrHint": "Turn on if you scan cards at the entrance (scanner or gate). When off, your logo takes its place."
+    "cardQrHint": "Turn on if you scan cards at the entrance (scanner or gate). When off, your logo takes its place.",
+    "appearanceMoved": "Colours (one, two or three) are set with your landing page design and apply everywhere.",
+    "editColors": "Edit colours"
   },
   "billing": {
     "subtitle": "Your platform subscription.",
@@ -926,7 +931,10 @@
       "directions": "Directions →",
       "poweredBy": "Powered by",
       "waText": "Hello {gym}, I saw your page and would like some information.",
-      "waPlan": "Hello {gym}, I’m interested in the “{plan}” plan."
+      "waPlan": "Hello {gym}, I’m interested in the “{plan}” plan.",
+      "navHighlights": "Highlights",
+      "highlightsKicker": "Why us",
+      "highlightsTitle": "What makes {gym}"
     }
   },
   "card": {
@@ -1108,5 +1116,88 @@
     "empty": "No announcements sent.",
     "to": "To",
     "kindHint": "“Important” shows as a banner at the top of the app until read."
+  },
+  "design": {
+    "title": "Design & colours",
+    "subtitle": "Compose your page: colours, layout, typography and sections. Colours also apply to the app and member cards.",
+    "colors": "Colours",
+    "colorsDesc": "One colour, or a combination of two or three. Readability is guaranteed automatically.",
+    "modeN": "{n, plural, one {# colour} other {# colours}}",
+    "primary": "Main colour",
+    "primaryHint": "Buttons, active items, charts.",
+    "secondary": "Second colour",
+    "secondaryHint": "Titles, gradients and accents on the page.",
+    "base": "Background colour",
+    "baseHint": "Header, banner and menu. Kept dark for readability.",
+    "palettes": "Ready-made palettes",
+    "palette": {
+      "crimson": "Red",
+      "cobalt": "Blue",
+      "emerald": "Emerald",
+      "royal": "Purple",
+      "ember": "Orange",
+      "gold": "Gold",
+      "graphite": "Graphite",
+      "fire": "Fire",
+      "ocean": "Ocean",
+      "neon": "Neon",
+      "jungle": "Jungle",
+      "navyGold": "Navy & gold",
+      "sand": "Sand",
+      "pink": "Pink & black"
+    },
+    "hero": "Welcome banner",
+    "heroDesc": "The first thing your visitors see.",
+    "heroes": {
+      "impact": "Impact",
+      "split": "Two columns",
+      "light": "Light"
+    },
+    "backdrop": "Banner background",
+    "backdrops": {
+      "glow": "Glow",
+      "mesh": "Gradient",
+      "stripes": "Stripes",
+      "plain": "Plain"
+    },
+    "font": "Typography",
+    "fonts": {
+      "athletic": "Sport",
+      "modern": "Modern",
+      "elegant": "Elegant"
+    },
+    "corners": "Shapes",
+    "cornerStyles": {
+      "sharp": "Sharp",
+      "soft": "Soft",
+      "round": "Rounded"
+    },
+    "cta": "Main button text",
+    "ctaHint": "Leave empty for the default text.",
+    "sections": "Sections",
+    "sectionsDesc": "Choose the order and hide the ones you don’t need.",
+    "sectionNames": {
+      "about": "About the club",
+      "highlights": "Highlights",
+      "plans": "Plans & prices",
+      "contact": "Hours & contact"
+    },
+    "emptyHidden": "hidden while empty",
+    "up": "Move up",
+    "down": "Move down",
+    "hide": "Hide",
+    "show": "Show",
+    "highlights": "Highlights",
+    "highlightsDesc": "Up to 4 strengths of your gym (e.g. “Certified coaches”, “Open 7 days”).",
+    "highlightTitlePh": "Title (e.g. Certified coaches)",
+    "highlightTextPh": "One sentence about it (optional)",
+    "addHighlight": "Add a highlight",
+    "save": "Save design",
+    "saved": "Design saved.",
+    "saveHint": "The preview shows your changes before saving.",
+    "preview": "Live preview",
+    "previewHint": "Preview of your page with the settings shown.",
+    "desktop": "Desktop",
+    "mobile": "Mobile"
   }
 }

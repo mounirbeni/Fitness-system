@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import QRCode from "qrcode";
-import { EyeIcon, ExternalLinkIcon, GlobeIcon, PaletteIcon } from "lucide-react";
+import { EyeIcon, ExternalLinkIcon, GlobeIcon, PaletteIcon, SparklesIcon } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
 import { CopyLinkButton } from "@/components/site/copy-link";
 import { SiteForm } from "@/components/site/site-form";
+import { DesignEditor } from "@/components/site/design-editor";
+import { BRAND_PALETTES, parseBrand } from "@/lib/gym-colors";
+import { parseDesign } from "@/lib/site-design";
 import { appUrl } from "@/lib/auth";
 import { requirePagePermission } from "@/lib/context";
 import { cn } from "@/lib/utils";
@@ -24,6 +27,7 @@ export default async function SitePage() {
   const url = `${appUrl}/g/${ctx.gym.slug}`;
   const qr = await QRCode.toString(url, { type: "svg", margin: 0, errorCorrectionLevel: "M" });
   const live = site.enabled && ctx.writable;
+  const initialBrand = parseBrand(ctx.gym.brand) ?? (BRAND_PALETTES.find((p) => p.id === ctx.gym.theme) ?? BRAND_PALETTES[0]).brand;
 
   return (
     <div>
@@ -111,6 +115,19 @@ export default async function SitePage() {
           </Card>
         </div>
       </div>
+
+      <Card id="design" className="mt-6 scroll-mt-20">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <SparklesIcon className="size-4" />
+            {t("design.title")}
+          </CardTitle>
+          <CardDescription>{t("design.subtitle")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <DesignEditor slug={ctx.gym.slug} initialBrand={initialBrand} initialDesign={parseDesign(site.design)} />
+        </CardContent>
+      </Card>
     </div>
   );
 }
