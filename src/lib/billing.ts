@@ -5,6 +5,7 @@ import { gym } from "@/db/schema/app";
 import { audit } from "./audit";
 import { isLiveSubscription, stateFromSubscription, type PayPalSubscription } from "./billing-state";
 import { cancelSubscription, getSubscription, isAcceptedPlan, isMissingSubscription } from "./paypal";
+import { reportError } from "./error-report";
 
 export type SyncSource = "return" | "webhook" | "cron" | "owner";
 
@@ -27,7 +28,7 @@ export async function applySubscription(
   opts: { source: SyncSource; actorId?: string | null; expectGymId?: string },
 ): Promise<SyncResult> {
   if (!isAcceptedPlan(sub.plan_id)) {
-    console.warn("[billing] subscription on unknown plan ignored", sub.id, sub.plan_id);
+    await reportError(new Error("Subscription on an unknown PayPal plan ignored"), { source: "billing", level: "warning", context: { subscriptionId: sub.id, planId: sub.plan_id, via: opts.source } });
     return { ok: false, reason: "plan" };
   }
   const gymId = sub.custom_id;
@@ -105,7 +106,7 @@ export async function applySubscription(
   });
 
   if (result.ok && replaces) {
-    await cancelSubscription(replaces, "Replaced by a new subscription").catch((e) => console.error("[billing] could not cancel replaced subscription", replaces, e));
+    await cancelSubscription(replaces, "Replaced by a new subscription").catch((e) => reportError(e, { source: "billing", gymId, context: { step: "cancel_replaced_subscription", subscriptionId: replaces } }));
   }
   return result;
 }
@@ -121,7 +122,7 @@ export async function unlinkMissingSubscription(gymId: string, subscriptionId: s
     .where(and(eq(gym.id, gymId), eq(gym.paypalSubscriptionId, subscriptionId)))
     .returning({ id: gym.id });
   if (!cleared.length) return;
-  console.warn("[billing] unlinked subscription unknown to PayPal", gymId, subscriptionId);
+  await reportError(new Error("Linked PayPal subscription not found at PayPal; link cleared"), { source: "billing", level: "warning", gymId, context: { subscriptionId, via: source } });
   await audit(db, {
     gymId,
     actorId: actorId ?? null,

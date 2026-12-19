@@ -12,6 +12,7 @@ import { subscriptionStartTime } from "@/lib/billing-state";
 import { requireGym } from "@/lib/context";
 import { AppError } from "@/lib/errors";
 import { cancelSubscription, createSubscription, PayPalError, paypalEnabled } from "@/lib/paypal";
+import { reportRequestError } from "@/lib/error-report";
 
 /** PayPal outages surface as a friendly, retryable error. */
 async function paypal<T>(fn: () => Promise<T>): Promise<T> {
@@ -19,7 +20,7 @@ async function paypal<T>(fn: () => Promise<T>): Promise<T> {
     return await fn();
   } catch (e) {
     if (e instanceof PayPalError) {
-      console.error("[billing]", e.message);
+      await reportRequestError(e, { source: "billing", level: "warning", context: { paypalStatus: e.status, issue: e.issue } });
       throw new AppError("paypal_unavailable");
     }
     throw e;

@@ -3,6 +3,7 @@ import { Barlow_Condensed, Geist, Geist_Mono } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Toaster } from "@/components/ui/sonner";
+import { ErrorReporter } from "@/components/monitoring/error-reporter";
 import { BRAND } from "@/lib/brand";
 import { COLOR_SCHEME_SCRIPT } from "@/lib/color-scheme";
 import "./globals.css";
@@ -54,6 +55,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <NextIntlClientProvider>
           {children}
           <Toaster richColors position="top-center" />
+          <ErrorReporter />
         </NextIntlClientProvider>
       </body>
     </html>

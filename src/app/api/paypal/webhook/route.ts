@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { applySubscription } from "@/lib/billing";
 import { subscriptionIdFromEvent } from "@/lib/billing-state";
 import { getSubscription, PayPalError, paypalEnabled, verifyWebhook } from "@/lib/paypal";
+import { reportError } from "@/lib/error-report";
 
 export const dynamic = "force-dynamic";
 
@@ -30,8 +31,14 @@ export async function POST(req: NextRequest) {
 
   try {
     const verified = await verifyWebhook(req.headers, raw);
-    if (verified === null) return NextResponse.json({ error: "webhook_not_configured" }, { status: 503 });
-    if (!verified) return NextResponse.json({ error: "bad_signature" }, { status: 400 });
+    if (verified === null) {
+      await reportError(new Error("PayPal webhook received but PAYPAL_WEBHOOK_ID is not configured"), { source: "webhook", level: "warning", url: "/api/paypal/webhook", method: "POST", statusCode: 503 });
+      return NextResponse.json({ error: "webhook_not_configured" }, { status: 503 });
+    }
+    if (!verified) {
+      await reportError(new Error("PayPal webhook rejected: signature verification failed"), { source: "webhook", level: "warning", url: "/api/paypal/webhook", method: "POST", statusCode: 400, context: { eventType: String(event.event_type ?? "") } });
+      return NextResponse.json({ error: "bad_signature" }, { status: 400 });
+    }
 
     const subId = subscriptionIdFromEvent(event);
     if (!subId) return NextResponse.json({ ok: true, ignored: true });
@@ -41,7 +48,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, result: r.ok ? (r.changed ? "updated" : "unchanged") : r.reason });
   } catch (e) {
     if (e instanceof PayPalError && e.status === 404) return NextResponse.json({ ok: true, ignored: true });
-    console.error("[paypal] webhook failed", event.event_type, e);
+    await reportError(e, { source: "webhook", url: "/api/paypal/webhook", method: "POST", statusCode: 500, context: { eventType: String(event.event_type ?? ""), eventId: String(event.id ?? "") } });
     return NextResponse.json({ error: "retry" }, { status: 500 });
   }
 }

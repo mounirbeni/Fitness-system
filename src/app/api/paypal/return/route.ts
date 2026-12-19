@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 import { applySubscription } from "@/lib/billing";
 import { getGymContext } from "@/lib/context";
 import { getSubscription, isSubscriptionId, paypalEnabled } from "@/lib/paypal";
+import { reportError } from "@/lib/error-report";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +25,7 @@ export async function GET(req: NextRequest) {
     if (r.ok) outcome = sub.status === "ACTIVE" ? "success" : "pending";
     else if (r.reason === "duplicate") outcome = "success"; // the existing subscription stays
   } catch (e) {
-    console.error("[paypal] return handling failed", e);
+    await reportError(e, { source: "billing", url: "/api/paypal/return", method: "GET", userId: ctx.user.id, gymId: ctx.gym.id, context: { step: "paypal_return" } });
   }
   redirect(`/billing?paypal=${outcome}`);
 }

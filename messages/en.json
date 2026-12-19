@@ -937,5 +937,85 @@
       "expired": "Expired",
       "none": "Inactive"
     }
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "text": "This page could not be displayed. The error has been recorded and will be fixed.",
+    "retry": "Try again",
+    "home": "Back to home",
+    "reference": "Reference"
+  },
+  "errorReports": {
+    "title": "Error reports",
+    "subtitle": "Every error on the site, with the exact place where it happens.",
+    "nav": "Error reports",
+    "gymsNav": "Gyms",
+    "events": "Errors",
+    "openGroups": "Open issues",
+    "usersAffected": "Users affected",
+    "last24h": "Last 24 h",
+    "period": "Period",
+    "source": "Source",
+    "status": "Status",
+    "all": "All",
+    "periods": {
+      "24h": "24 hours",
+      "7d": "7 days",
+      "30d": "30 days",
+      "90d": "90 days"
+    },
+    "statuses": {
+      "open": "Open",
+      "resolved": "Resolved"
+    },
+    "sources": {
+      "server": "Page (server)",
+      "action": "Action",
+      "api": "API",
+      "proxy": "Proxy",
+      "client": "Browser",
+      "cron": "Scheduled job",
+      "webhook": "PayPal webhook",
+      "billing": "Billing",
+      "test": "Test"
+    },
+    "levels": {
+      "error": "Error",
+      "warning": "Warning"
+    },
+    "error": "Error",
+    "where": "Where",
+    "count": "Times",
+    "firstSeen": "First seen",
+    "lastSeen": "Last seen",
+    "empty": "No errors in this period. 🎉",
+    "resolve": "Mark resolved",
+    "reopen": "Reopen",
+    "resolvedToast": "Marked as resolved. It reopens by itself if the error comes back.",
+    "export": "Download report",
+    "exportCsv": "CSV (Excel)",
+    "exportJson": "JSON",
+    "test": "Test the system",
+    "testServer": "Test server error",
+    "testClient": "Test browser error",
+    "testSent": "Test error sent. Refresh in a few seconds.",
+    "back": "All reports",
+    "details": "Details",
+    "stack": "Stack trace (where in the code)",
+    "componentStack": "React components",
+    "context": "Context",
+    "occurrences": "Occurrences",
+    "pages": "Pages affected",
+    "when": "When",
+    "page": "Page",
+    "user": "User",
+    "gym": "Gym",
+    "browser": "Browser",
+    "reference": "Reference",
+    "route": "Route file",
+    "relatedServer": "Related server error",
+    "noStack": "No stack trace available.",
+    "howTitle": "How it works",
+    "how": "Errors are recorded automatically: server pages and actions, APIs, PayPal webhooks, the daily job and errors in users’ browsers. Identical errors are grouped. Kept for 90 days."
   }
 }

@@ -937,5 +937,85 @@
       "expired": "Expiré",
       "none": "Inactif"
     }
+  },
+  "errorPage": {
+    "title": "Un problème est survenu",
+    "text": "Cette page n’a pas pu s’afficher. L’erreur a été enregistrée et sera corrigée.",
+    "retry": "Réessayer",
+    "home": "Retour à l’accueil",
+    "reference": "Référence"
+  },
+  "errorReports": {
+    "title": "Rapports d’erreurs",
+    "subtitle": "Chaque erreur du site, avec l’endroit exact où elle se produit.",
+    "nav": "Rapports d’erreurs",
+    "gymsNav": "Salles",
+    "events": "Erreurs",
+    "openGroups": "Problèmes ouverts",
+    "usersAffected": "Utilisateurs touchés",
+    "last24h": "Dernières 24 h",
+    "period": "Période",
+    "source": "Origine",
+    "status": "Statut",
+    "all": "Tout",
+    "periods": {
+      "24h": "24 heures",
+      "7d": "7 jours",
+      "30d": "30 jours",
+      "90d": "90 jours"
+    },
+    "statuses": {
+      "open": "Ouvert",
+      "resolved": "Résolu"
+    },
+    "sources": {
+      "server": "Page (serveur)",
+      "action": "Action",
+      "api": "API",
+      "proxy": "Proxy",
+      "client": "Navigateur",
+      "cron": "Tâche planifiée",
+      "webhook": "Webhook PayPal",
+      "billing": "Facturation",
+      "test": "Test"
+    },
+    "levels": {
+      "error": "Erreur",
+      "warning": "Avertissement"
+    },
+    "error": "Erreur",
+    "where": "Où",
+    "count": "Fois",
+    "firstSeen": "Première fois",
+    "lastSeen": "Dernière fois",
+    "empty": "Aucune erreur sur cette période. 🎉",
+    "resolve": "Marquer résolu",
+    "reopen": "Rouvrir",
+    "resolvedToast": "Marqué comme résolu. Il se rouvrira tout seul si l’erreur revient.",
+    "export": "Télécharger le rapport",
+    "exportCsv": "CSV (Excel)",
+    "exportJson": "JSON",
+    "test": "Tester le système",
+    "testServer": "Erreur serveur de test",
+    "testClient": "Erreur navigateur de test",
+    "testSent": "Erreur de test envoyée. Actualisez dans quelques secondes.",
+    "back": "Tous les rapports",
+    "details": "Détails",
+    "stack": "Trace (où dans le code)",
+    "componentStack": "Composants React",
+    "context": "Contexte",
+    "occurrences": "Occurrences",
+    "pages": "Pages touchées",
+    "when": "Quand",
+    "page": "Page",
+    "user": "Utilisateur",
+    "gym": "Salle",
+    "browser": "Navigateur",
+    "reference": "Référence",
+    "route": "Fichier de route",
+    "relatedServer": "Erreur serveur liée",
+    "noStack": "Pas de trace disponible.",
+    "howTitle": "Comment ça marche",
+    "how": "Les erreurs sont enregistrées automatiquement : pages et actions côté serveur, API, webhooks PayPal, tâche quotidienne et erreurs dans le navigateur des utilisateurs. Les erreurs identiques sont regroupées. Conservation : 90 jours."
   }
 }

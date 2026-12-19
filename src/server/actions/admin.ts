@@ -5,6 +5,7 @@ import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { gym } from "@/db/schema/app";
+import { errorResolution } from "@/db/schema/monitoring";
 import { runAction, type ActionResult } from "@/lib/action";
 import { audit } from "@/lib/audit";
 import { AppError } from "@/lib/errors";
@@ -58,5 +59,20 @@ export async function extendTrialAction(input: { id: string; days: number }): Pr
       await audit(tx, { gymId: d.id, actorId: user.id, action: "platform.trial_extended", entityType: "gym", entityId: d.id, metadata: { days: d.days } });
     });
     revalidatePath("/admin");
+  });
+}
+
+export async function resolveErrorGroupAction(input: { fingerprint: string; resolved: boolean }): Promise<ActionResult> {
+  return runAction(z.object({ fingerprint: z.string().regex(/^[0-9a-f]{16}$/), resolved: z.boolean() }), input, async (d) => {
+    const user = await admin();
+    if (d.resolved) {
+      await db
+        .insert(errorResolution)
+        .values({ fingerprint: d.fingerprint, resolvedBy: user.id })
+        .onConflictDoUpdate({ target: errorResolution.fingerprint, set: { resolvedAt: sql`now()`, resolvedBy: user.id } });
+    } else {
+      await db.delete(errorResolution).where(eq(errorResolution.fingerprint, d.fingerprint));
+    }
+    revalidatePath("/admin/errors", "layout");
   });
 }

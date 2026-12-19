@@ -2,6 +2,7 @@ import "server-only";
 import { unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 import { isAppError } from "./errors";
+import { reportRequestError } from "./error-report";
 
 export type ActionResult<T = unknown> =
   | { ok: true; data?: T }
@@ -55,7 +56,7 @@ export async function runAction<S extends z.ZodType, T>(
   } catch (e) {
     unstable_rethrow(e);
     if (isAppError(e)) return { ok: false, error: e.code, params: e.params };
-    console.error("[action] internal error", e);
+    await reportRequestError(e, { source: "action" });
     return { ok: false, error: "internal" };
   }
 }

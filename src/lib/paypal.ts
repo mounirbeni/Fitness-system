@@ -1,5 +1,6 @@
 import "server-only";
 import type { PayPalSubscription } from "./billing-state";
+import { reportError } from "./error-report";
 
 /**
  * Minimal PayPal REST client for the platform subscription (Subscriptions API v1).
@@ -202,7 +203,7 @@ export async function currentPlanPrice() {
     planCache = { id: planId, at: Date.now(), price };
     return price;
   } catch (e) {
-    console.error("[paypal] plan lookup failed", e);
+    await reportError(e, { source: "billing", level: "warning", context: { step: "plan_lookup", planId } });
     return planCache?.price ?? null;
   }
 }

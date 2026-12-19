@@ -1,9 +1,8 @@
-import Link from "next/link";
 import { desc, sql } from "drizzle-orm";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { db } from "@/db";
 import { gym } from "@/db/schema/app";
-import { Logo } from "@/components/brand/logo";
+import { AdminHeader } from "@/components/admin/admin-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { GymAdminActions } from "@/components/admin/gym-admin-actions";
 import { requirePlatformAdmin } from "@/lib/platform";
@@ -42,15 +41,7 @@ export default async function AdminPage() {
 
   return (
     <div className="min-h-svh bg-muted/30">
-      <header className="border-b bg-background">
-        <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-6">
-          <Logo />
-          <span className="rounded-md bg-sidebar px-2 py-0.5 text-xs font-medium text-white">{t("nav.platformAdmin")}</span>
-          <Link href="/dashboard" className="ml-auto text-sm text-muted-foreground hover:text-foreground">
-            {t("admin.backToApp")}
-          </Link>
-        </div>
-      </header>
+      <AdminHeader active="gyms" />
       <main className="mx-auto max-w-7xl space-y-6 p-6">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {kpis.map(([k, v]) => (
