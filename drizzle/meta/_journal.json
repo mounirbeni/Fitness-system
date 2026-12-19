@@ -78,6 +78,13 @@
       "when": 1797709782615,
       "tag": "0010_error_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797710861739,
+      "tag": "0011_support_and_announcements",
+      "breakpoints": true
     }
   ]
 }

@@ -69,7 +69,8 @@
     "myGyms": "Mes salles",
     "addGym": "Ajouter une salle",
     "platformAdmin": "Admin plateforme",
-    "site": "Page vitrine"
+    "site": "Page vitrine",
+    "support": "Assistance"
   },
   "dashboard": {
     "hello": "Bonjour, {name}",
@@ -752,7 +753,8 @@
     "suspendTitle": "Suspendre « {gym} » ?",
     "suspendText": "La salle passe en lecture seule et sa page vitrine est masquée jusqu’à réactivation. Les données sont conservées.",
     "reason": "Motif (facultatif)",
-    "suspendConfirm": "Suspendre la salle"
+    "suspendConfirm": "Suspendre la salle",
+    "message": "Message"
   },
   "common": {
     "save": "Enregistrer",
@@ -1017,5 +1019,94 @@
     "noStack": "Pas de trace disponible.",
     "howTitle": "Comment ça marche",
     "how": "Les erreurs sont enregistrées automatiquement : pages et actions côté serveur, API, webhooks PayPal, tâche quotidienne et erreurs dans le navigateur des utilisateurs. Les erreurs identiques sont regroupées. Conservation : 90 jours."
+  },
+  "support": {
+    "subtitle": "Une question, un problème, une réclamation ? Écrivez à l’équipe MBNFit, nous vous répondons ici.",
+    "new": "Nouvelle demande",
+    "newTitle": "Contacter l’équipe MBNFit",
+    "newText": "Décrivez votre demande. Vous recevrez la réponse ici et dans les notifications.",
+    "category": "Type de demande",
+    "subject": "Sujet",
+    "message": "Message",
+    "send": "Envoyer",
+    "sent": "Demande envoyée. Nous revenons vers vous rapidement.",
+    "categories": {
+      "complaint": "Réclamation",
+      "problem": "Problème technique",
+      "billing": "Abonnement & paiement",
+      "question": "Question",
+      "suggestion": "Suggestion"
+    },
+    "statuses": {
+      "open": "En attente",
+      "answered": "Répondu",
+      "closed": "Fermée"
+    },
+    "empty": "Aucune demande pour l’instant.",
+    "newReply": "Nouvelle réponse",
+    "team": "Équipe MBNFit",
+    "you": "Vous",
+    "reply": "Répondre",
+    "replyPlaceholder": "Votre message…",
+    "replied": "Message envoyé.",
+    "closedNote": "Cette demande est fermée. Écrivez un message pour la rouvrir.",
+    "back": "Toutes les demandes",
+    "messagesN": "{n, plural, one {# message} other {# messages}}"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "empty": "Aucune notification.",
+    "supportReplies": "{n, plural, one {# nouvelle réponse} other {# nouvelles réponses}} du support",
+    "dismiss": "J’ai compris",
+    "direct": "Pour votre salle",
+    "from": "Message de l’équipe MBNFit",
+    "kinds": {
+      "info": "Info",
+      "update": "Mise à jour",
+      "important": "Important"
+    }
+  },
+  "adminSupport": {
+    "nav": "Support",
+    "title": "Support",
+    "subtitle": "Réclamations, problèmes et questions envoyés par les salles.",
+    "gym": "Salle",
+    "from": "De",
+    "lastActivity": "Dernière activité",
+    "empty": "Aucune demande.",
+    "reply": "Répondre à la salle",
+    "send": "Envoyer la réponse",
+    "sent": "Réponse envoyée. La salle est notifiée.",
+    "close": "Fermer",
+    "reopen": "Rouvrir",
+    "gymInfo": "La salle",
+    "owner": "Propriétaire",
+    "phone": "Téléphone",
+    "billing": "Abonnement",
+    "sendAnnouncement": "Envoyer une annonce à cette salle",
+    "unread": "Non lu",
+    "back": "Toutes les demandes",
+    "all": "Toutes"
+  },
+  "announcements": {
+    "nav": "Annonces",
+    "title": "Annonces & messages",
+    "subtitle": "Notifications, mises à jour et messages envoyés aux salles.",
+    "compose": "Nouvelle annonce",
+    "titleLabel": "Titre",
+    "body": "Message",
+    "kind": "Type",
+    "audience": "Destinataires",
+    "allGyms": "Toutes les salles ({n})",
+    "send": "Envoyer",
+    "sent": "Annonce envoyée.",
+    "list": "Annonces envoyées",
+    "readBy": "Lue par {gyms, plural, one {# salle} other {# salles}} · {users, plural, one {# utilisateur} other {# utilisateurs}}",
+    "archive": "Retirer",
+    "unarchive": "Remettre",
+    "archived": "Retirée",
+    "empty": "Aucune annonce envoyée.",
+    "to": "À",
+    "kindHint": "« Important » s’affiche en bandeau en haut de l’application jusqu’à lecture."
   }
 }

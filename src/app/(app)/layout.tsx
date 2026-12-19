@@ -10,11 +10,17 @@ import { LocaleSwitcher } from "@/components/app/locale-switcher";
 import { ThemeToggle } from "@/components/app/theme-toggle";
 import { getGymContext, getMyGyms } from "@/lib/context";
 import { GymThemeStyle } from "@/components/app/gym-theme-style";
+import { ImportantBanner, NotificationBell, type BellItem } from "@/components/support/notifications";
+import { getNotifications } from "@/server/queries/support";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const ctx = await getGymContext();
   const t = await getTranslations();
-  const gyms = await getMyGyms(ctx.user.id);
+  const [gyms, notif] = await Promise.all([
+    getMyGyms(ctx.user.id),
+    getNotifications(ctx.gym.id, ctx.user.id, ctx.gym.createdAt).catch(() => ({ items: [], unread: 0, replies: 0 })),
+  ]);
+  const bellItems: BellItem[] = notif.items.map((i) => ({ ...i, createdAt: i.createdAt.toISOString() }));
 
   const items: NavItem[] = [
     { key: "dashboard", href: "/dashboard", section: "main" as const },
@@ -28,6 +34,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     ...(ctx.can("settings.manage") ? [{ key: "site" as const, href: "/site", section: "manage" as const }] : []),
     ...(ctx.can("settings.manage") ? [{ key: "settings" as const, href: "/settings", section: "manage" as const }] : []),
     ...(ctx.can("billing.manage") ? [{ key: "billing" as const, href: "/billing", section: "manage" as const }] : []),
+    ...(ctx.can("support.use") ? [{ key: "support" as const, href: "/support", section: "manage" as const }] : []),
   ];
 
   const switcher = (
@@ -78,6 +85,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           </div>
         ) : null}
 
+        <ImportantBanner items={bellItems} />
         <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-background/85 px-4 backdrop-blur supports-backdrop-filter:bg-background/70 sm:px-6">
           <MobileNav items={items} header={switcher} />
           <div className="lg:hidden">
@@ -88,6 +96,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
               <ThemeToggle className="max-sm:hidden" />
               <LocaleSwitcher />
             </div>
+            <NotificationBell items={bellItems} replies={notif.replies} canSupport={ctx.can("support.use")} />
             <UserMenu
               name={ctx.user.name}
               email={ctx.user.email}

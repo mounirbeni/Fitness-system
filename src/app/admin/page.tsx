@@ -1,7 +1,10 @@
+import Link from "next/link";
 import { desc, sql } from "drizzle-orm";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { db } from "@/db";
 import { gym } from "@/db/schema/app";
+import { buttonVariants } from "@/components/ui/button";
+import { MailIcon } from "lucide-react";
 import { AdminHeader } from "@/components/admin/admin-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { GymAdminActions } from "@/components/admin/gym-admin-actions";
@@ -96,7 +99,13 @@ export default async function AdminPage() {
                     </td>
                     <td className="px-4 py-2.5 text-muted-foreground">{g.lastActivity ? f.relativeTime(new Date(g.lastActivity)) : "—"}</td>
                     <td className="px-4 py-2.5">
-                      <GymAdminActions id={g.id} name={g.name} suspended={g.billingStatus === "suspended"} />
+                      <div className="flex items-center justify-end gap-2">
+                        <Link href={`/admin/announcements?gym=${g.id}`} className={buttonVariants({ size: "xs", variant: "ghost" })}>
+                          <MailIcon className="size-3.5" />
+                          {t("admin.message")}
+                        </Link>
+                        <GymAdminActions id={g.id} name={g.name} suspended={g.billingStatus === "suspended"} />
+                      </div>
                     </td>
                   </tr>
                 ))}

@@ -30,6 +30,7 @@ export const PERMISSIONS = {
   "settings.manage": ["owner"],
   "billing.manage": ["owner"],
   "expenses.manage": MGMT,
+  "support.use": MGMT,
 } as const satisfies Record<string, readonly StaffRole[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

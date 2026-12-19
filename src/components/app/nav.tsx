@@ -15,6 +15,7 @@ import {
   SettingsIcon,
   CreditCardIcon,
   GlobeIcon,
+  LifeBuoyIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -30,6 +31,7 @@ const ICONS = {
   settings: SettingsIcon,
   billing: CreditCardIcon,
   site: GlobeIcon,
+  support: LifeBuoyIcon,
 } as const;
 
 export type NavItem = { key: keyof typeof ICONS; href: string; section: "main" | "manage" };

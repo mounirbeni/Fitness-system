@@ -69,7 +69,8 @@
     "myGyms": "My gyms",
     "addGym": "Add a gym",
     "platformAdmin": "Platform admin",
-    "site": "Landing page"
+    "site": "Landing page",
+    "support": "Support"
   },
   "dashboard": {
     "hello": "Hello, {name}",
@@ -752,7 +753,8 @@
     "suspendTitle": "Suspend “{gym}”?",
     "suspendText": "The gym becomes read-only and its landing page is hidden until it is reactivated. Its data is kept.",
     "reason": "Reason (optional)",
-    "suspendConfirm": "Suspend gym"
+    "suspendConfirm": "Suspend gym",
+    "message": "Message"
   },
   "common": {
     "save": "Save",
@@ -1017,5 +1019,94 @@
     "noStack": "No stack trace available.",
     "howTitle": "How it works",
     "how": "Errors are recorded automatically: server pages and actions, APIs, PayPal webhooks, the daily job and errors in users’ browsers. Identical errors are grouped. Kept for 90 days."
+  },
+  "support": {
+    "subtitle": "A question, a problem, a complaint? Write to the MBNFit team, we reply right here.",
+    "new": "New request",
+    "newTitle": "Contact the MBNFit team",
+    "newText": "Describe your request. You will get the answer here and in your notifications.",
+    "category": "Request type",
+    "subject": "Subject",
+    "message": "Message",
+    "send": "Send",
+    "sent": "Request sent. We will get back to you shortly.",
+    "categories": {
+      "complaint": "Complaint",
+      "problem": "Technical problem",
+      "billing": "Subscription & payment",
+      "question": "Question",
+      "suggestion": "Suggestion"
+    },
+    "statuses": {
+      "open": "Waiting",
+      "answered": "Answered",
+      "closed": "Closed"
+    },
+    "empty": "No requests yet.",
+    "newReply": "New reply",
+    "team": "MBNFit team",
+    "you": "You",
+    "reply": "Reply",
+    "replyPlaceholder": "Your message…",
+    "replied": "Message sent.",
+    "closedNote": "This request is closed. Write a message to reopen it.",
+    "back": "All requests",
+    "messagesN": "{n, plural, one {# message} other {# messages}}"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "empty": "No notifications.",
+    "supportReplies": "{n, plural, one {# new reply} other {# new replies}} from support",
+    "dismiss": "Got it",
+    "direct": "For your gym",
+    "from": "Message from the MBNFit team",
+    "kinds": {
+      "info": "Info",
+      "update": "Update",
+      "important": "Important"
+    }
+  },
+  "adminSupport": {
+    "nav": "Support",
+    "title": "Support",
+    "subtitle": "Complaints, problems and questions sent by gyms.",
+    "gym": "Gym",
+    "from": "From",
+    "lastActivity": "Last activity",
+    "empty": "No requests.",
+    "reply": "Reply to the gym",
+    "send": "Send reply",
+    "sent": "Reply sent. The gym is notified.",
+    "close": "Close",
+    "reopen": "Reopen",
+    "gymInfo": "The gym",
+    "owner": "Owner",
+    "phone": "Phone",
+    "billing": "Subscription",
+    "sendAnnouncement": "Send an announcement to this gym",
+    "unread": "Unread",
+    "back": "All requests",
+    "all": "All"
+  },
+  "announcements": {
+    "nav": "Announcements",
+    "title": "Announcements & messages",
+    "subtitle": "Notifications, updates and messages sent to gyms.",
+    "compose": "New announcement",
+    "titleLabel": "Title",
+    "body": "Message",
+    "kind": "Type",
+    "audience": "Recipients",
+    "allGyms": "All gyms ({n})",
+    "send": "Send",
+    "sent": "Announcement sent.",
+    "list": "Sent announcements",
+    "readBy": "Read by {gyms, plural, one {# gym} other {# gyms}} · {users, plural, one {# user} other {# users}}",
+    "archive": "Withdraw",
+    "unarchive": "Restore",
+    "archived": "Withdrawn",
+    "empty": "No announcements sent.",
+    "to": "To",
+    "kindHint": "“Important” shows as a banner at the top of the app until read."
   }
 }
