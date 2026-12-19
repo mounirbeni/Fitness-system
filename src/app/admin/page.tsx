@@ -89,9 +89,9 @@ export default async function AdminPage() {
                       <span
                         className={cn(
                           "rounded-full px-2 py-0.5 text-xs font-medium",
-                          g.billingStatus === "active" && "bg-emerald-50 text-emerald-700",
-                          g.billingStatus === "trialing" && "bg-sky-50 text-sky-700",
-                          ["past_due", "canceled", "suspended"].includes(g.billingStatus) && "bg-red-50 text-red-700",
+                          g.billingStatus === "active" && "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
+                          g.billingStatus === "trialing" && "bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300",
+                          ["past_due", "canceled", "suspended"].includes(g.billingStatus) && "bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300",
                         )}
                       >
                         {t(`billing.statuses.${g.billingStatus}`)}
@@ -105,7 +105,7 @@ export default async function AdminPage() {
                     </td>
                     <td className="px-4 py-2.5 text-muted-foreground">{g.lastActivity ? f.relativeTime(new Date(g.lastActivity)) : "—"}</td>
                     <td className="px-4 py-2.5">
-                      <GymAdminActions id={g.id} suspended={g.billingStatus === "suspended"} />
+                      <GymAdminActions id={g.id} name={g.name} suspended={g.billingStatus === "suspended"} />
                     </td>
                   </tr>
                 ))}

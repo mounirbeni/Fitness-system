@@ -748,7 +748,11 @@
     "extend7": "+7 trial days",
     "suspend": "Suspend",
     "reactivate": "Reactivate",
-    "backToApp": "Back to the app"
+    "backToApp": "Back to the app",
+    "suspendTitle": "Suspend “{gym}”?",
+    "suspendText": "The gym becomes read-only and its landing page is hidden until it is reactivated. Its data is kept.",
+    "reason": "Reason (optional)",
+    "suspendConfirm": "Suspend gym"
   },
   "common": {
     "save": "Save",

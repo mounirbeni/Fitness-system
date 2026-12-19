@@ -748,7 +748,11 @@
     "extend7": "+7 jours d’essai",
     "suspend": "Suspendre",
     "reactivate": "Réactiver",
-    "backToApp": "Retour à l’application"
+    "backToApp": "Retour à l’application",
+    "suspendTitle": "Suspendre « {gym} » ?",
+    "suspendText": "La salle passe en lecture seule et sa page vitrine est masquée jusqu’à réactivation. Les données sont conservées.",
+    "reason": "Motif (facultatif)",
+    "suspendConfirm": "Suspendre la salle"
   },
   "common": {
     "save": "Enregistrer",
