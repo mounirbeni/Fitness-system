@@ -1,5 +1,7 @@
 import "server-only";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
+import { staffMember } from "@/db/schema/app";
 import { errorReport, type ErrorLevel, type ErrorSource } from "@/db/schema/monitoring";
 import { LIMITS, clip, describeError, fingerprintOf, isControlFlow, sanitizeUrl } from "./error-format";
 
@@ -28,6 +30,17 @@ export async function reportError(err: unknown, ctx: ReportContext): Promise<voi
   const level = ctx.level ?? "error";
   const log = level === "warning" ? console.warn : console.error;
   log(`[${ctx.source}] ${d.name}: ${d.message}`, ctx.route ?? ctx.url ?? "", err instanceof Error ? err : "");
+  let gymId = ctx.gymId ?? null;
+  if (!gymId && ctx.userId) {
+    // No gym picked in the switcher: the user's gym is the one they work in.
+    gymId = await db
+      .select({ id: staffMember.gymId })
+      .from(staffMember)
+      .where(and(eq(staffMember.userId, ctx.userId), eq(staffMember.active, true)))
+      .limit(1)
+      .then((r) => r[0]?.id ?? null)
+      .catch(() => null);
+  }
   try {
     await db.insert(errorReport).values({
       source: ctx.source,
@@ -42,7 +55,7 @@ export async function reportError(err: unknown, ctx: ReportContext): Promise<voi
       method: ctx.method ?? null,
       statusCode: ctx.statusCode ?? null,
       userId: ctx.userId ?? null,
-      gymId: ctx.gymId ?? null,
+      gymId,
       userAgent: clip(ctx.userAgent ?? null, LIMITS.userAgent),
       context: ctx.context ?? null,
     });
