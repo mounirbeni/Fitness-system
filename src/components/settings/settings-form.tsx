@@ -11,7 +11,7 @@ import Link from "next/link";
 import { PaletteIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 
-export function SettingsForm({ gym }: { gym: { name: string; city: string | null; phone: string | null; email: string | null; address: string | null; locale: string; theme: GymThemeId; activities: readonly ActivityId[]; cardQr: boolean } }) {
+export function SettingsForm({ gym }: { gym: { name: string; city: string | null; phone: string | null; email: string | null; address: string | null; locale: string; theme: GymThemeId; activities: readonly ActivityId[]; cardQr: boolean; memberBooking: boolean; autoReminders: boolean; legalName: string | null; ice: string | null; taxId: string | null; tradeRegister: string | null; vatRate: number | null } }) {
   const t = useTranslations();
   const { formProps, pending, fieldErrors } = useFormAction(updateGymSettingsAction, { successMessage: t("common.saved") });
   return (
@@ -54,6 +54,35 @@ export function SettingsForm({ gym }: { gym: { name: string; city: string | null
             <span className="text-xs text-muted-foreground">{t("settings.cardQrHint")}</span>
           </span>
         </label>
+        {(["memberBooking", "autoReminders"] as const).map((k) => (
+          <label key={k} className="flex items-start gap-3 rounded-xl border p-4">
+            <Switch name={k} defaultChecked={gym[k]} value="on" />
+            <span className="grid gap-0.5">
+              <span className="cursor-pointer text-sm font-medium">{t(`settings.${k}`)}</span>
+              <span className="text-xs text-muted-foreground">{t(`settings.${k}Hint`)}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+      <div className="grid gap-4 border-t pt-5 sm:col-span-2 sm:grid-cols-2">
+        <div className="sm:col-span-2">
+          <p className="text-sm font-medium">{t("settings.invoices")}</p>
+          <p className="text-xs text-muted-foreground">{t("settings.invoicesHint")}</p>
+        </div>
+        <Field label={t("settings.legalName")} name="legalName" defaultValue={gym.legalName ?? ""} placeholder={gym.name} maxLength={120} error={fieldErrors.legalName} />
+        <Field label="ICE" name="ice" dir="ltr" inputMode="numeric" defaultValue={gym.ice ?? ""} maxLength={20} error={fieldErrors.ice} />
+        <Field label={t("settings.taxId")} name="taxId" dir="ltr" defaultValue={gym.taxId ?? ""} maxLength={30} error={fieldErrors.taxId} />
+        <Field label={t("settings.tradeRegister")} name="tradeRegister" dir="ltr" defaultValue={gym.tradeRegister ?? ""} maxLength={30} error={fieldErrors.tradeRegister} />
+        <Field label={t("settings.vatRate")} name="vatRate" hint={t("settings.vatRateHint")} error={fieldErrors.vatRate}>
+          <NativeSelect id="f-vatRate" name="vatRate" defaultValue={gym.vatRate ?? ""}>
+            <option value="">{t("settings.noVat")}</option>
+            {[20, 14, 10, 7].map((r) => (
+              <option key={r} value={r}>
+                {r} %
+              </option>
+            ))}
+          </NativeSelect>
+        </Field>
       </div>
       <div className="sm:col-span-2">
         <SubmitButton pending={pending}>{t("common.save")}</SubmitButton>

@@ -13,6 +13,7 @@ import { getGymContext, getMyGyms } from "@/lib/context";
 import { VerifyEmailNotice } from "@/components/account/verify-email-notice";
 import { GymThemeStyle } from "@/components/app/gym-theme-style";
 import { ImportantBanner, NotificationBell, type BellItem } from "@/components/support/notifications";
+import { countNewLeads } from "@/server/queries/leads";
 import { getNotifications } from "@/server/queries/support";
 
 /** Texts of the shell and of the forms found on most pages. */
@@ -21,9 +22,10 @@ const CLIENT_NAMESPACES = ["auth", "errors", "nav", "notifications", "roles", "s
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const ctx = await getGymContext();
   const t = await getTranslations();
-  const [gyms, notif] = await Promise.all([
+  const [gyms, notif, newLeads] = await Promise.all([
     getMyGyms(ctx.user.id),
     getNotifications(ctx.gym.id, ctx.user.id, ctx.gym.createdAt).catch(() => ({ items: [], unread: 0, replies: 0 })),
+    ctx.can("leads.manage") ? countNewLeads(ctx.gym.id).catch(() => 0) : 0,
   ]);
   const bellItems: BellItem[] = notif.items.map((i) => ({ ...i, createdAt: i.createdAt.toISOString() }));
 
@@ -31,6 +33,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     { key: "dashboard", href: "/dashboard", section: "main" as const },
     { key: "checkin", href: "/check-in", section: "main" as const },
     { key: "members", href: "/members", section: "main" as const },
+    ...(ctx.can("leads.manage") ? [{ key: "prospects" as const, href: "/prospects", section: "main" as const, count: newLeads }] : []),
     { key: "classes", href: "/classes", section: "main" as const },
     ...(ctx.can("payments.create") ? [{ key: "payments" as const, href: "/payments", section: "main" as const }] : []),
     ...(ctx.can("shop.sell") ? [{ key: "shop" as const, href: "/shop", section: "main" as const }] : []),

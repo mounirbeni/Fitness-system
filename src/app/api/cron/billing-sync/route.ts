@@ -1,9 +1,9 @@
-import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { isNotNull, lt, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { gym } from "@/db/schema/app";
 import { errorReport } from "@/db/schema/monitoring";
+import { isCron } from "@/lib/cron-auth";
 import { syncGymBilling } from "@/lib/billing";
 import { paypalEnabled } from "@/lib/paypal";
 import { reportError } from "@/lib/error-report";
@@ -11,20 +11,12 @@ import { reportError } from "@/lib/error-report";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-function authorized(req: NextRequest) {
-  const secret = process.env.CRON_SECRET ?? "";
-  if (secret.length < 16) return false;
-  const got = Buffer.from(req.headers.get("authorization") ?? "");
-  const want = Buffer.from(`Bearer ${secret}`);
-  return got.length === want.length && timingSafeEqual(got, want);
-}
-
 /**
  * Daily safety net (Vercel Cron): re-reads every linked subscription from
  * PayPal, so a missed or delayed webhook can never leave a gym in the wrong state.
  */
 export async function GET(req: NextRequest) {
-  if (!authorized(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!isCron(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   if (!paypalEnabled()) return NextResponse.json({ ok: true, skipped: "billing_disabled" });
 
   const gyms = await db.select({ id: gym.id }).from(gym).where(isNotNull(gym.paypalSubscriptionId)).limit(1000);

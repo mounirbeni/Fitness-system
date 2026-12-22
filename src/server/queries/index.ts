@@ -4,6 +4,7 @@ import { and, asc, desc, eq, gte, isNull, lt, lte, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { user } from "@/db/schema/auth";
 import {
+  invoice,
   attendance,
   auditLog,
   cashSession,
@@ -252,8 +253,10 @@ export async function getClientDetail(ctx: GymContext, id: string) {
       subscriptionId: payment.subscriptionId,
       cashClosed: cashClosedSql,
       receivedByName: user.name,
+      invoiceId: invoice.id,
     })
     .from(payment)
+    .leftJoin(invoice, eq(invoice.paymentId, payment.id))
     .leftJoin(user, eq(user.id, payment.receivedBy))
     .where(and(eq(payment.clientId, id), eq(payment.gymId, ctx.gym.id)))
     .orderBy(desc(payment.createdAt))
@@ -473,8 +476,11 @@ export async function listPayments(ctx: GymContext, opts: PaymentRange & { page?
       clientName: sql<string>`${client.firstName} || ' ' || ${client.lastName}`,
       receivedByName: user.name,
       cashClosed: cashClosedSql,
+      clientAddress: client.address,
+      invoiceId: invoice.id,
     })
     .from(payment)
+    .leftJoin(invoice, eq(invoice.paymentId, payment.id))
     .innerJoin(client, eq(client.id, payment.clientId))
     .leftJoin(user, eq(user.id, payment.receivedBy))
     .where(paymentsIn(ctx, opts))

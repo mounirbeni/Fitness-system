@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { ArrowLeftIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { RemoveWaitingButton } from "@/components/classes/waiting";
 import { MemberAvatar } from "@/components/app/member-avatar";
 import { PageHeader } from "@/components/app/page-header";
 import { ClassDialog, RemoveClassButton } from "@/components/classes/class-dialog";
@@ -29,7 +30,9 @@ export default async function ClassPage({ params, searchParams }: PageProps<"/cl
   const wanted = typeof sp.date === "string" && isIsoDate(sp.date) ? sp.date : null;
   const heldOn = wanted && isoWeekday(wanted) === c.weekday ? wanted : addDays(weekStart(wanted ?? todayIn(ctx.gym.timezone)), c.weekday - 1);
   const canManage = ctx.can("classes.manage") && ctx.writable;
-  const [t, f, roster, coaches] = await Promise.all([getTranslations(), getFormatter(), listRoster(ctx, id, heldOn), canManage ? listCoaches(ctx) : []]);
+  const [t, f, registered, coaches] = await Promise.all([getTranslations(), getFormatter(), listRoster(ctx, id, heldOn), canManage ? listCoaches(ctx) : []]);
+  const waiting = registered.filter((r) => r.status === "waiting");
+  const roster = registered.flatMap((r) => (r.status === "waiting" ? [] : [{ ...r, status: r.status }]));
   const present = roster.filter((r) => r.status === "present").length;
   const nav = buttonVariants({ variant: "outline", size: "icon", className: "size-9" });
 
@@ -102,12 +105,29 @@ export default async function ClassPage({ params, searchParams }: PageProps<"/cl
                 ))}
               </ul>
             )}
+            {waiting.length ? (
+              <div className="mt-4 border-t pt-4">
+                <p className="text-sm font-medium">{t("classes.waitingList")}</p>
+                <p className="text-xs text-muted-foreground">{t("classes.waitingHint")}</p>
+                <ol className="mt-1 divide-y">
+                  {waiting.map((r, i) => (
+                    <li key={r.id} className="flex items-center gap-3 py-2 text-sm">
+                      <span className="w-5 text-center text-xs text-muted-foreground tabular">{i + 1}</span>
+                      <Link href={`/members/${r.clientId}`} className="min-w-0 flex-1 truncate font-medium hover:underline">
+                        {r.name}
+                      </Link>
+                      {ctx.writable ? <RemoveWaitingButton id={r.id} name={r.name} /> : null}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ) : null}
           </CardContent>
         </Card>
         {ctx.writable ? (
           <Card className="h-fit">
             <CardContent className="space-y-4">
-              <AddToClass classId={id} heldOn={heldOn} booked={roster.map((r) => r.clientId)} />
+              <AddToClass classId={id} heldOn={heldOn} booked={registered.map((r) => r.clientId)} />
               <CopyLastWeekButton classId={id} heldOn={heldOn} />
             </CardContent>
           </Card>

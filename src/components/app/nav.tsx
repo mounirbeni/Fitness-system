@@ -20,6 +20,7 @@ import {
   CalendarDaysIcon,
   ShoppingBagIcon,
   ScanFaceIcon,
+  UserRoundSearchIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -40,9 +41,10 @@ const ICONS = {
   classes: CalendarDaysIcon,
   shop: ShoppingBagIcon,
   devices: ScanFaceIcon,
+  prospects: UserRoundSearchIcon,
 } as const;
 
-export type NavItem = { key: keyof typeof ICONS; href: string; section: "main" | "manage" };
+export type NavItem = { key: keyof typeof ICONS; href: string; section: "main" | "manage"; /** Things waiting there. */ count?: number };
 
 export function Nav({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => void }) {
   const t = useTranslations();
@@ -76,6 +78,9 @@ export function Nav({ items, onNavigate }: { items: NavItem[]; onNavigate?: () =
               >
                 <Icon className={cn("size-4.5", active ? "text-sidebar-primary-foreground" : "text-sidebar-foreground/50 group-hover:text-sidebar-foreground")} />
                 {t(`nav.${item.key}`)}
+                {item.count ? (
+                  <span className="ms-auto rounded-full bg-white/15 px-1.5 text-xs font-semibold tabular text-white">{item.count > 99 ? "99+" : item.count}</span>
+                ) : null}
               </Link>
             );
           })}

@@ -1,3 +1,3 @@
 import { messagesLayout } from "@/i18n/client-messages";
 
-export default messagesLayout("activities", "members", "methods", "payments", "sale", "subs");
+export default messagesLayout("activities", "invoice", "members", "methods", "payments", "sale", "subs");

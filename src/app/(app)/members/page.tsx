@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { DownloadIcon, MessageCircleIcon, UserPlusIcon, SearchIcon } from "lucide-react";
+import { DownloadIcon, FileSpreadsheetIcon, MessageCircleIcon, UserPlusIcon, SearchIcon } from "lucide-react";
 import { Pager } from "@/components/app/pager";
 import { PageHeader } from "@/components/app/page-header";
 import { MemberAvatar } from "@/components/app/member-avatar";
@@ -80,6 +80,12 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
                 <DownloadIcon />
                 {t("common.export")}
               </a>
+            ) : null}
+            {ctx.can("clients.import") && ctx.writable ? (
+              <Link href="/members/import" className={buttonVariants({ variant: "outline", className: "h-9" })}>
+                <FileSpreadsheetIcon />
+                {t("import.nav")}
+              </Link>
             ) : null}
             {ctx.can("clients.write") ? (
               <Link href="/members/new" className={buttonVariants({ className: "h-9" })}>

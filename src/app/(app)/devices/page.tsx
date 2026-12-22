@@ -89,6 +89,7 @@ export default async function DevicesPage() {
             <li>{t("devices.howAnviz")}</li>
             <li>{t("devices.howAkuvox")}</li>
             <li>{t.rich("devices.howOther", { example: () => code('{"member": 12, "method": "face"}') })}</li>
+            <li>{t.rich("devices.howGate", { param: () => code("?gate=1") })}</li>
           </ol>
           <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-amber-900">{t("devices.limit")}</p>
           <p className="text-muted-foreground">{t("devices.privacy")}</p>

@@ -16,6 +16,7 @@ import {
   SubscriptionActions,
   VoidPaymentButton,
 } from "@/components/members/member-actions";
+import { InvoiceButton } from "@/components/invoices/invoice-button";
 import { CopyButton } from "@/components/app/copy-button";
 import { appUrl } from "@/lib/auth";
 import { getGymContext } from "@/lib/context";
@@ -64,9 +65,9 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
   const daysLeft = current ? Math.max(0, diffDays(today, current.endDate)) : 0;
 
   const wa = whatsappLink(c.phone, t("whatsapp.hello", { name: c.firstName, gym: ctx.gym.name }));
-  // The member opens it on their phone; it stops working when the QR code is regenerated.
-  const cardUrl = ctx.gym.cardQr && !c.archivedAt ? `${appUrl}/c/${c.qrToken}` : null;
-  const waCard = cardUrl ? whatsappLink(c.phone, t("whatsapp.card", { name: c.firstName, gym: ctx.gym.name, url: cardUrl })) : null;
+  // The member's own page: card, bookings, renewal. The member opens it on their phone; it stops working when the QR code is regenerated.
+  const cardUrl = (ctx.gym.cardQr || ctx.gym.memberBooking) && !c.archivedAt ? `${appUrl}/c/${c.qrToken}` : null;
+  const waCard = cardUrl ? whatsappLink(c.phone, t(ctx.gym.cardQr ? "whatsapp.card" : "whatsapp.page", { name: c.firstName, gym: ctx.gym.name, url: cardUrl })) : null;
   const waDebt =
     balance > 0 ? whatsappLink(c.phone, t("whatsapp.debt", { name: c.firstName, gym: ctx.gym.name, amount: formatDh(balance) })) : null;
 
@@ -277,6 +278,9 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
                   <Link href={`/print/receipt/${p.id}`} target="_blank" className="text-xs font-medium text-primary hover:underline">
                     {t("payments.receipt")}
                   </Link>
+                  {ctx.gym.ice && ctx.can("payments.create") && (p.invoiceId || !p.voidedAt) ? (
+                    <InvoiceButton paymentId={p.id} invoiceId={p.invoiceId} buyer={{ name, address: c.address }} />
+                  ) : null}
                   {!p.voidedAt && !p.cashClosed && ctx.can("payments.void") ? <VoidPaymentButton id={p.id} receiptNumber={p.receiptNumber} amount={p.amount} /> : null}
                 </li>
               ))}

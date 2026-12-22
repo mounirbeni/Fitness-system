@@ -1,6 +1,6 @@
 import { getRequestConfig } from "next-intl/server";
 import { cookies, headers } from "next/headers";
-import { DEFAULT_LOCALE, LOCALE_COOKIE, formatTag, isLocale, type Locale } from "./config";
+import { DEFAULT_LOCALE, LOCALE_COOKIE, baseLocale, formatTag, isLocale, type Locale } from "./config";
 
 async function resolveLocale(): Promise<Locale> {
   const fromCookie = (await cookies()).get(LOCALE_COOKIE)?.value;
@@ -13,8 +13,9 @@ async function resolveLocale(): Promise<Locale> {
   return DEFAULT_LOCALE;
 }
 
-export default getRequestConfig(async () => {
-  const locale = await resolveLocale();
+export default getRequestConfig(async ({ locale: wanted }) => {
+  // `wanted`: texts for someone else than the visitor, e.g. an email in the gym's language.
+  const locale = wanted ? baseLocale(wanted) : await resolveLocale();
   return {
     locale: formatTag(locale),
     timeZone: "Africa/Casablanca",

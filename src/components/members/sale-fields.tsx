@@ -29,16 +29,19 @@ export function SaleFields({
   defaultStart,
   canDiscount,
   optional = false,
+  defaultPlanId = "",
 }: {
   plans: PlanOption[];
   errors: Record<string, string>;
   defaultStart: string;
   canDiscount: boolean;
   optional?: boolean;
+  /** Plan already wanted, e.g. by a prospect. */
+  defaultPlanId?: string;
 }) {
   const t = useTranslations();
   const f = useFormatter();
-  const [planId, setPlanId] = useState(optional ? "" : (plans[0]?.id ?? ""));
+  const [planId, setPlanId] = useState(plans.some((p) => p.id === defaultPlanId) ? defaultPlanId : optional ? "" : (plans[0]?.id ?? ""));
   const [start, setStart] = useState(defaultStart);
   const [discount, setDiscount] = useState("");
   const [paid, setPaid] = useState<string | null>(null);

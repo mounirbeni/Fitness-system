@@ -106,7 +106,8 @@
     "account": "Mon compte",
     "classes": "Cours",
     "shop": "Boutique",
-    "devices": "Visage & empreinte"
+    "devices": "Visage & empreinte",
+    "prospects": "Prospects"
   },
   "dashboard": {
     "hello": "Bonjour, {name}",
@@ -452,7 +453,8 @@
     "renewal": "Bonjour {name}, ici {gym}. Votre abonnement se termine le {date}. Passez à l’accueil pour le renouveler sans interruption 💪",
     "inactive": "Bonjour {name}, ici {gym}. Ça fait un moment qu’on ne vous a pas vu à la salle ! Votre abonnement est toujours actif, on vous attend 💪",
     "expired": "Bonjour {name}, ici {gym}. Votre abonnement s’est terminé le {date}. Passez à l’accueil pour reprendre l’entraînement 💪",
-    "card": "Bonjour {name}, voici votre carte {gym}. Ouvrez-la à l’entrée et montrez le QR code à l’écran : {url}"
+    "card": "Bonjour {name}, voici votre carte {gym}. Ouvrez-la à l’entrée et montrez le QR code à l’écran : {url}",
+    "page": "Bonjour {name}, voici votre page {gym}, avec votre carte et votre abonnement : {url}"
   },
   "receipt": {
     "title": "Reçu de paiement",
@@ -485,7 +487,8 @@
       "photo_updated": "Photo de membre modifiée",
       "qr_regenerated": "QR code régénéré",
       "archived": "Membre archivé",
-      "restored": "Membre restauré"
+      "restored": "Membre restauré",
+      "imported": "Membres importés"
     },
     "subscription": {
       "sold": "Abonnement vendu",
@@ -557,6 +560,12 @@
       "added": "Lecteur ajouté",
       "removed": "Lecteur supprimé",
       "token_rotated": "Clé de lecteur renouvelée"
+    },
+    "lead": {
+      "deleted": "Prospect supprimé"
+    },
+    "invoice": {
+      "issued": "Facture émise"
     }
   },
   "auditKeys": {
@@ -611,7 +620,19 @@
     "cardQr": "QR code d’accès sur la carte",
     "cardQrHint": "À activer si vous scannez les cartes à l’entrée (lecteur ou portique). Désactivé, votre logo prend sa place.",
     "appearanceMoved": "Les couleurs (une, deux ou trois) se règlent avec le design de votre page vitrine et s’appliquent partout.",
-    "editColors": "Modifier les couleurs"
+    "editColors": "Modifier les couleurs",
+    "memberBooking": "Réservation et renouvellement par les membres",
+    "memberBookingHint": "Depuis leur page personnelle, les membres réservent leurs cours, s’inscrivent en liste d’attente et demandent leur renouvellement. Envoyez-leur le lien depuis leur fiche.",
+    "autoReminders": "E-mails automatiques aux membres",
+    "autoRemindersHint": "Un e-mail jusqu’à 3 jours avant la fin de l’abonnement, un juste après, et un quand une place se libère dans un cours. Uniquement pour les membres ayant une adresse e-mail. L’adresse e-mail du propriétaire doit être confirmée.",
+    "invoices": "Factures",
+    "invoicesHint": "Une fois votre ICE renseigné, vous pouvez émettre une facture pour chaque paiement.",
+    "legalName": "Raison sociale",
+    "taxId": "Identifiant fiscal (IF)",
+    "tradeRegister": "Registre de commerce (RC)",
+    "vatRate": "TVA comprise dans vos prix",
+    "noVat": "Sans TVA",
+    "vatRateHint": "Demandez à votre comptable le taux applicable."
   },
   "billing": {
     "subtitle": "Votre abonnement à la plateforme.",
@@ -933,7 +954,12 @@
     "device_limit": "Nombre maximal de lecteurs atteint.",
     "mail_unavailable": "Les e-mails ne sont pas disponibles pour le moment.",
     "reset_link_invalid": "Ce lien est invalide ou a expiré. Demandez-en un nouveau.",
-    "email_verified": "Votre adresse e-mail est déjà vérifiée."
+    "email_verified": "Votre adresse e-mail est déjà vérifiée.",
+    "lead_reopened": "Ce membre a déjà une autre demande en cours.",
+    "invoice_info_missing": "Renseignez votre ICE dans les paramètres avant d’émettre des factures.",
+    "portal_closed": "Votre salle n’accepte pas de demandes en ligne pour le moment. Adressez-vous à l’accueil.",
+    "class_not_open": "Ce cours ne peut plus être réservé ni annulé.",
+    "booking_needs_subscription": "Pour réserver, il faut un abonnement valide qui couvre ce cours."
   },
   "validation": {
     "required": "Champ obligatoire.",
@@ -951,7 +977,8 @@
     "activities_required": "Choisissez au moins une activité.",
     "slug": "Adresse invalide : 3 à 40 lettres, chiffres ou tirets.",
     "instagram": "Compte Instagram invalide.",
-    "password_match": "Les deux mots de passe ne correspondent pas."
+    "password_match": "Les deux mots de passe ne correspondent pas.",
+    "ice": "L’ICE comporte 15 chiffres."
   },
   "themes": {
     "emerald": "Émeraude",
@@ -1393,7 +1420,9 @@
     "absent": "Absent",
     "unregister": "Retirer du cours",
     "noSub": "Pas d’abonnement valable à cette date",
-    "back": "Planning"
+    "back": "Planning",
+    "waitingList": "Liste d’attente",
+    "waitingHint": "Le premier de la liste obtient une place dès qu’elle se libère."
   },
   "shop": {
     "subtitle": "Vendez eau, compléments et vêtements : les espèces entrent dans votre caisse.",
@@ -1459,7 +1488,7 @@
     "howZk": "ZKTeco : dans les réglages du serveur cloud (ADMS), saisissez <host></host>, port 443, et activez HTTPS. Si un type de connexion est proposé, choisissez la présence (T&A PUSH) et non le contrôle d’accès.",
     "howHik": "Hikvision : dans HTTP Listening, saisissez l’adresse de connexion affichée à l’ajout du lecteur.",
     "howOther": "Autre système : envoyez un POST à l’adresse de connexion, au format <example></example>. La réponse contient granted à true ou false.",
-    "limit": "C’est l’appareil qui ouvre la porte. MBNFit enregistre l’entrée et l’affiche en rouge sur la page « Accueil & entrées » si l’abonnement est expiré, mais ne verrouille pas la porte lui-même.",
+    "limit": "Avec un appareil facial ou à empreinte, c’est l’appareil qui ouvre la porte : MBNFit enregistre l’entrée et l’affiche en rouge sur la page « Accueil & entrées » si l’abonnement est expiré, mais ne peut pas empêcher cet appareil d’ouvrir. Seul un contrôleur qui attend la réponse de MBNFit peut refuser l’entrée.",
     "privacy": "Les visages et empreintes restent dans votre appareil. MBNFit ne les demande pas et ignore toute photo jointe : rien de biométrique n’est stocké.",
     "howKiosk": "Écran d’entrée en libre-service : posez une tablette ou un téléphone à l’entrée, ajoutez-le ici, puis scannez le code affiché avec sa caméra. Le membre montre son QR code à l’écran et son entrée s’enregistre sans personne à l’accueil. L’écran enregistre l’entrée mais n’ouvre pas la porte.",
     "kioskOpenHint": "Scannez ce code avec la caméra de la tablette, ou ouvrez-y l’adresse. Ce code n’est pas une carte de membre.",
@@ -1479,7 +1508,8 @@
       "unknown": "Ce modèle n’est pas dans la liste. Cherchez ADMS, Cloud Server, HTTP Listening ou Webhook dans les réglages de l’appareil : si l’un d’eux existe, la connexion est peut-être possible.",
       "note": "Liste établie d’après la documentation des fabricants et des sources techniques, sans essai sur les appareils eux-mêmes. Testez l’appareil avant de l’acheter ou de compter dessus.",
       "all": "Toutes les marques et modèles"
-    }
+    },
+    "howGate": "Porte qui ne s’ouvre qu’aux membres à jour : si votre contrôleur peut interroger un serveur avant d’ouvrir, ajoutez <param></param> à la fin de l’adresse de connexion. MBNFit répond alors 200 si l’entrée est autorisée et 403 si elle est refusée. Testez-le sur votre porte avant de vous y fier."
   },
   "quote": {
     "title": "Demander un tarif",
@@ -1554,6 +1584,139 @@
       "step3": "Ouvrez votre caisse et enregistrez les entrées",
       "button": "Ouvrir MBNFit",
       "note": "Besoin d’aide ? Écrivez-nous depuis la page Support de l’application."
+    }
+  },
+  "memberMail": {
+    "button": "Ouvrir ma page",
+    "note": "Vous recevez cet e-mail car vous êtes membre de {gym}. Vous pouvez arrêter ces e-mails depuis votre page.",
+    "soon": {
+      "subject": "Votre abonnement se termine le {date} – {gym}",
+      "title": "Votre abonnement se termine bientôt",
+      "text": "Votre abonnement {gym} se termine le {date}. Renouvelez-le à l’accueil, ou envoyez votre demande depuis votre page."
+    },
+    "expired": {
+      "subject": "Votre abonnement est terminé – {gym}",
+      "title": "Votre abonnement est terminé",
+      "text": "Votre abonnement {gym} s’est terminé le {date}. Renouvelez-le à l’accueil, ou envoyez votre demande depuis votre page."
+    },
+    "spot": {
+      "subject": "Vous avez une place : {name}, {date} – {gym}",
+      "title": "Vous avez une place !",
+      "text": "Une place s’est libérée : vous êtes inscrit(e) au cours {name}, {date} à {time}. Si vous ne pouvez pas venir, annulez depuis votre page pour laisser votre place."
+    }
+  },
+  "portal": {
+    "classes": "Prochains cours",
+    "minutes": "{n} min",
+    "free": "{n, plural, one {# place libre} other {# places libres}}",
+    "book": "Réserver",
+    "join": "Liste d’attente",
+    "cancel": "Annuler",
+    "booked": "Vous êtes inscrit(e)",
+    "waiting": "En liste d’attente",
+    "bookedDone": "Place réservée",
+    "waitingDone": "Vous êtes en liste d’attente",
+    "canceled": "Réservation annulée",
+    "renewTitle": "Renouveler mon abonnement",
+    "renewText": "Prévenez la salle que vous souhaitez renouveler. Le paiement se fait à l’accueil.",
+    "renewSent": "Votre demande a été envoyée{has, select, yes { ({plan})} other {}}. La salle vous contactera.",
+    "renewPlan": "Formule",
+    "renewSame": "Même abonnement",
+    "renew": "Demander le renouvellement",
+    "renewDone": "Demande envoyée",
+    "emailsStop": "Ne plus recevoir les e-mails de rappel",
+    "emailsStart": "Recevoir les e-mails de rappel"
+  },
+  "leads": {
+    "subtitle": "Les personnes intéressées et les membres qui demandent à renouveler.",
+    "add": "Nouveau prospect",
+    "addDesc": "Une personne passée ou qui a appelé sans encore s’inscrire.",
+    "name": "Nom",
+    "plan": "Formule souhaitée",
+    "followUp": "À rappeler le",
+    "followUpOn": "À rappeler le {date}",
+    "status": "Statut",
+    "renewal": "Renouvellement",
+    "convert": "Inscrire",
+    "delete": "Supprimer",
+    "deleteTitle": "Supprimer « {name} » ?",
+    "deleteDesc": "Ce prospect sera supprimé définitivement. S’il est déjà membre, sa fiche de membre est conservée.",
+    "deleted": "Prospect supprimé",
+    "empty": "Personne ici pour le moment.",
+    "filters": {
+      "open": "À suivre",
+      "won": "Inscrits",
+      "lost": "Perdus"
+    },
+    "statuses": {
+      "new": "Nouveau",
+      "contacted": "Contacté",
+      "trial": "Séance d’essai",
+      "won": "Inscrit",
+      "lost": "Perdu"
+    }
+  },
+  "invoice": {
+    "title": "Facture",
+    "create": "Facturer",
+    "createDesc": "Une fois émise, la facture reçoit son numéro et ne peut plus être modifiée.",
+    "buyer": "Facturé à",
+    "buyerIce": "ICE du client (entreprise)",
+    "issue": "Émettre la facture",
+    "billedTo": "Facturé à",
+    "item": "Désignation",
+    "service": "Prestations de la salle",
+    "net": "Total HT",
+    "vat": "TVA {rate} %",
+    "gross": "Total TTC",
+    "paidBy": "Payé : {method}."
+  },
+  "import": {
+    "nav": "Importer",
+    "title": "Importer des membres",
+    "subtitle": "Reprenez votre liste depuis Excel ou un autre logiciel.",
+    "choose": "Choisir un fichier",
+    "formats": "Excel (.xlsx) ou CSV, {max} lignes maximum",
+    "change": "Autre fichier",
+    "tip1": "La première ligne doit contenir le nom des colonnes.",
+    "tip2": "Les abonnements sont repris avec leur date de fin, sans paiement ni dette : vos recettes ne changent pas.",
+    "tip3": "Un membre déjà inscrit avec le même nom et le même téléphone n’est pas ajouté deux fois.",
+    "match": "Vérifiez la correspondance des colonnes. Laissez vide ce dont vous n’avez pas besoin.",
+    "none": "Absent du fichier",
+    "column": "Colonne {n}",
+    "start": "{n, plural, =0 {Personne à importer} one {Importer # membre} other {Importer # membres}}",
+    "progress": "{n} / {total}",
+    "resume": "{n, plural, =0 {Personne n’a été ajouté.} one {# membre a déjà été ajouté : recommencez, il sera ignoré.} other {# membres ont déjà été ajoutés : recommencez, ils seront ignorés.}}",
+    "unnamed": "{n, plural, one {# ligne sans nom est ignorée.} other {# lignes sans nom sont ignorées.}}",
+    "dropped": "{field} : {n, plural, one {# valeur illisible restera vide.} other {# valeurs illisibles resteront vides.}}",
+    "done": "{n, plural, =0 {Personne de nouveau à ajouter} one {# membre ajouté} other {# membres ajoutés}}",
+    "doneSubs": "{n, plural, =0 {Aucun abonnement ajouté} one {# abonnement ajouté} other {# abonnements ajoutés}}",
+    "doneDuplicates": "{n, plural, one {# déjà inscrit, ignoré} other {# déjà inscrits, ignorés}}",
+    "doneRenumbered": "{n, plural, one {# numéro de membre déjà pris, remplacé par un nouveau} other {# numéros de membre déjà pris, remplacés par des nouveaux}}",
+    "seeMembers": "Voir les membres",
+    "another": "Importer un autre fichier",
+    "fields": {
+      "fullName": "Nom complet",
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "phone": "Téléphone",
+      "email": "E-mail",
+      "memberNumber": "N° de membre",
+      "gender": "Sexe",
+      "birthDate": "Date de naissance",
+      "nationalId": "CIN",
+      "address": "Adresse",
+      "notes": "Notes",
+      "planName": "Abonnement",
+      "startDate": "Date de début",
+      "endDate": "Date de fin"
+    },
+    "errors": {
+      "empty": "Ce fichier ne contient aucune ligne.",
+      "too_many": "Ce fichier dépasse {max} lignes. Coupez-le en deux.",
+      "unsupported": "Ce format est illisible. Dans Excel, choisissez « Enregistrer sous » puis .xlsx ou CSV.",
+      "too_large": "Ce fichier est trop volumineux.",
+      "unreadable": "Ce fichier est illisible. Dans Excel, choisissez « Enregistrer sous » puis .xlsx ou CSV."
     }
   }
 }

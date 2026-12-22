@@ -336,3 +336,10 @@ html[dir="rtl"] .font-display { font-family: var(--font-display), var(--font-san
 html[dir="rtl"] :is(.lucide-arrow-right, .lucide-arrow-left, .lucide-chevron-right, .lucide-chevron-left) { scale: -1 1; }
 /* Phones, e-mails, links and times are always written left to right. */
 html[dir="rtl"] :is(input[type="tel"], input[type="email"], input[type="url"], input[type="time"]) { direction: ltr; text-align: right; }
+
+/* Notifications never end up on paper or in a PDF. */
+@media print {
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+}

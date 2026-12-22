@@ -1,7 +1,7 @@
 import "server-only";
-import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { Tx } from "@/db";
-import { cashSession, client, payment, plan, productSale, subscription, type PaymentMethod } from "@/db/schema/app";
+import { cashSession, client, lead, payment, plan, productSale, subscription, type PaymentMethod } from "@/db/schema/app";
 import { AppError } from "@/lib/errors";
 import { nextCounter } from "@/lib/counters";
 import { addDays, periodEnd } from "@/lib/dates";
@@ -163,6 +163,12 @@ export async function sellSubscriptionTx(
     severity: s.discount > 0 ? "warning" : "info",
     metadata: { plan: p.name, price, discount: s.discount, clientId: s.clientId, startDate: sub.startDate, endDate: sub.endDate },
   });
+
+  // The renewal the member asked for, or the prospect who joined, is done.
+  await tx
+    .update(lead)
+    .set({ status: "won" })
+    .where(and(eq(lead.gymId, ctx.gym.id), eq(lead.clientId, s.clientId), inArray(lead.status, ["new", "contacted", "trial"])));
 
   if (s.amountPaid > 0) {
     await recordPaymentTx(tx, ctx, {

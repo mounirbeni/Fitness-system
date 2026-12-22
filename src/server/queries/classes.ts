@@ -24,7 +24,7 @@ export async function listWeek(ctx: GymContext, monday: string) {
   const count = (extra: ReturnType<typeof sql>) =>
     sql<number>`(SELECT count(*)::int FROM class_booking b WHERE b.class_id = "gym_class"."id" AND b.held_on = ${day} ${extra})`;
   const rows = await db
-    .select({ ...classFields, booked: count(sql``), present: count(sql`AND b.status = 'present'`) })
+    .select({ ...classFields, booked: count(sql`AND b.status <> 'waiting'`), present: count(sql`AND b.status = 'present'`) })
     .from(gymClass)
     .leftJoin(user, eq(user.id, gymClass.coachId))
     .where(and(eq(gymClass.gymId, ctx.gym.id), isNull(gymClass.archivedAt)))
@@ -57,7 +57,7 @@ export async function listRoster(ctx: GymContext, classId: string, heldOn: strin
     .from(classBooking)
     .innerJoin(client, eq(client.id, classBooking.clientId))
     .where(and(eq(classBooking.gymId, ctx.gym.id), eq(classBooking.classId, classId), eq(classBooking.heldOn, heldOn)))
-    .orderBy(asc(client.firstName), asc(client.lastName));
+    .orderBy(sql`(${classBooking.status} = 'waiting')`, sql`CASE WHEN ${classBooking.status} = 'waiting' THEN ${classBooking.createdAt} END`, asc(client.firstName), asc(client.lastName));
 }
 
 /** People who can be set as coach: any active team member. */

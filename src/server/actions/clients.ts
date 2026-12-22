@@ -1,10 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
-import { client, PAYMENT_METHODS } from "@/db/schema/app";
+import { client, lead, PAYMENT_METHODS } from "@/db/schema/app";
 import { runAction, type ActionResult } from "@/lib/action";
 import { audit } from "@/lib/audit";
 import { requireGym } from "@/lib/context";
@@ -54,6 +54,12 @@ const createSchema = z.object({
   discount: money({ emptyAsZero: true }).optional().default(0),
   amountPaid: money({ emptyAsZero: true }).optional().default(0),
   method: z.enum(PAYMENT_METHODS).default("cash"),
+  /** Prospect this member comes from. */
+  leadId: z
+    .string()
+    .optional()
+    .transform((v) => (v ? v : undefined))
+    .pipe(idSchema.optional()),
 });
 
 export async function createClientAction(_: ActionResult | null, formData: FormData): Promise<ActionResult<{ id: string }>> {
@@ -96,6 +102,13 @@ export async function createClientAction(_: ActionResult | null, formData: FormD
         entityId: row.id,
         metadata: { name: `${d.firstName} ${d.lastName}`, memberNumber },
       });
+      if (d.leadId) {
+        await tx
+          .update(lead)
+          .set({ clientId: row.id, status: "won" })
+          .where(and(eq(lead.id, d.leadId), eq(lead.gymId, ctx.gym.id), isNull(lead.clientId)));
+        revalidatePath("/prospects");
+      }
       if (d.planId) {
         await sellSubscriptionTx(tx, ctx, {
           clientId: row.id,

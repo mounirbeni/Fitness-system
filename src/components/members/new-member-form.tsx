@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { SubmitButton, useFormAction } from "@/components/forms/form";
 import { createClientAction } from "@/server/actions/clients";
-import { MemberFields } from "./member-fields";
+import { MemberFields, type MemberDefaults } from "./member-fields";
 import { PhotoPicker } from "./photo-picker";
 import { SaleFields, type PlanOption } from "./sale-fields";
 
@@ -14,11 +14,14 @@ export function NewMemberForm({
   today,
   canSell,
   canDiscount,
+  lead,
 }: {
   plans: PlanOption[];
   today: string;
   canSell: boolean;
   canDiscount: boolean;
+  /** Prospect being registered: fills the form in. */
+  lead?: { id: string; planId: string | null; defaults: MemberDefaults };
 }) {
   const t = useTranslations();
   const router = useRouter();
@@ -34,7 +37,8 @@ export function NewMemberForm({
         </CardHeader>
         <CardContent className="grid gap-6">
           <PhotoPicker />
-          <MemberFields errors={fieldErrors} />
+          {lead ? <input type="hidden" name="leadId" value={lead.id} /> : null}
+          <MemberFields errors={fieldErrors} defaults={lead?.defaults} />
         </CardContent>
       </Card>
       <div className="space-y-4">
@@ -45,7 +49,7 @@ export function NewMemberForm({
               <CardDescription>{t("sale.optionalHint")}</CardDescription>
             </CardHeader>
             <CardContent>
-              <SaleFields plans={plans} errors={fieldErrors} defaultStart={today} canDiscount={canDiscount} optional />
+              <SaleFields plans={plans} errors={fieldErrors} defaultStart={today} canDiscount={canDiscount} optional defaultPlanId={lead?.planId ?? undefined} />
             </CardContent>
           </Card>
         ) : null}

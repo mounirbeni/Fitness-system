@@ -106,7 +106,8 @@
     "account": "My account",
     "classes": "Classes",
     "shop": "Shop",
-    "devices": "Face & fingerprint"
+    "devices": "Face & fingerprint",
+    "prospects": "Prospects"
   },
   "dashboard": {
     "hello": "Hello, {name}",
@@ -452,7 +453,8 @@
     "renewal": "Hello {name}, this is {gym}. Your subscription ends on {date}. Stop by the front desk to renew without interruption 💪",
     "inactive": "Hello {name}, this is {gym}. We haven’t seen you at the gym for a while! Your subscription is still active, come train with us 💪",
     "expired": "Hello {name}, this is {gym}. Your subscription ended on {date}. Stop by the front desk to get back to training 💪",
-    "card": "Hello {name}, here is your {gym} card. Open it at the entrance and show the QR code to the screen: {url}"
+    "card": "Hello {name}, here is your {gym} card. Open it at the entrance and show the QR code to the screen: {url}",
+    "page": "Hello {name}, here is your {gym} page, with your card and your subscription: {url}"
   },
   "receipt": {
     "title": "Payment receipt",
@@ -485,7 +487,8 @@
       "photo_updated": "Member photo updated",
       "qr_regenerated": "QR code regenerated",
       "archived": "Member archived",
-      "restored": "Member restored"
+      "restored": "Member restored",
+      "imported": "Members imported"
     },
     "subscription": {
       "sold": "Subscription sold",
@@ -557,6 +560,12 @@
       "added": "Access device added",
       "removed": "Access device removed",
       "token_rotated": "Device key renewed"
+    },
+    "lead": {
+      "deleted": "Prospect deleted"
+    },
+    "invoice": {
+      "issued": "Invoice issued"
     }
   },
   "auditKeys": {
@@ -611,7 +620,19 @@
     "cardQr": "Access QR code on the card",
     "cardQrHint": "Turn on if you scan cards at the entrance (scanner or gate). When off, your logo takes its place.",
     "appearanceMoved": "Colours (one, two or three) are set with your landing page design and apply everywhere.",
-    "editColors": "Edit colours"
+    "editColors": "Edit colours",
+    "memberBooking": "Booking and renewal by members",
+    "memberBookingHint": "From their personal page, members book classes, join the waiting list and ask to renew. Send them the link from their member page.",
+    "autoReminders": "Automatic emails to members",
+    "autoRemindersHint": "One email up to 3 days before the subscription ends, one just after, and one when a place frees up in a class. Only for members with an email address. The owner’s email address must be verified.",
+    "invoices": "Invoices",
+    "invoicesHint": "With your ICE filled in, you can issue an invoice for any payment.",
+    "legalName": "Company name",
+    "taxId": "Tax ID (IF)",
+    "tradeRegister": "Trade register (RC)",
+    "vatRate": "VAT included in your prices",
+    "noVat": "No VAT",
+    "vatRateHint": "Ask your accountant which rate applies."
   },
   "billing": {
     "subtitle": "Your platform subscription.",
@@ -933,7 +954,12 @@
     "device_limit": "Maximum number of devices reached.",
     "mail_unavailable": "Emails aren’t available right now.",
     "reset_link_invalid": "This link is invalid or has expired. Request a new one.",
-    "email_verified": "Your email address is already verified."
+    "email_verified": "Your email address is already verified.",
+    "lead_reopened": "This member already has another open request.",
+    "invoice_info_missing": "Add your ICE number in Settings before issuing invoices.",
+    "portal_closed": "Your gym doesn’t accept online requests at the moment. Ask at the front desk.",
+    "class_not_open": "This class can no longer be booked or cancelled.",
+    "booking_needs_subscription": "You need a valid subscription covering this class to book."
   },
   "validation": {
     "required": "Required.",
@@ -951,7 +977,8 @@
     "activities_required": "Pick at least one activity.",
     "slug": "Invalid address: 3 to 40 letters, digits or dashes.",
     "instagram": "Invalid Instagram account.",
-    "password_match": "The two passwords don’t match."
+    "password_match": "The two passwords don’t match.",
+    "ice": "The ICE has 15 digits."
   },
   "themes": {
     "emerald": "Emerald",
@@ -1393,7 +1420,9 @@
     "absent": "Absent",
     "unregister": "Remove from class",
     "noSub": "No valid subscription on this date",
-    "back": "Schedule"
+    "back": "Schedule",
+    "waitingList": "Waiting list",
+    "waitingHint": "The first in line gets a place as soon as one frees up."
   },
   "shop": {
     "subtitle": "Sell water, supplements and clothing: cash goes into your register.",
@@ -1459,7 +1488,7 @@
     "howZk": "ZKTeco: in the cloud server (ADMS) settings, enter <host></host>, port 443, and turn on HTTPS. If there is a connection type, choose attendance (T&A PUSH), not access control.",
     "howHik": "Hikvision: under HTTP Listening, enter the connection address shown when you add the device.",
     "howOther": "Other system: send a POST to the connection address as <example></example>. The response contains granted, true or false.",
-    "limit": "The device opens the door. MBNFit records the entry and shows it in red on the Front desk page if the membership has expired, but doesn’t lock the door itself.",
+    "limit": "With a face or fingerprint device, it’s the device that opens the door: MBNFit records the entry and shows it in red on the Front desk page if the membership has expired, but can’t stop that device from opening. Only a controller that waits for MBNFit’s answer can refuse entry.",
     "privacy": "Faces and fingerprints stay in your device. MBNFit doesn’t ask for them and ignores any attached photo: nothing biometric is stored.",
     "howKiosk": "Self check-in screen: place a tablet or phone at the entrance, add it here, then scan the code shown with its camera. Members show their QR code to the screen and their entry is recorded with nobody at the desk. The screen records the entry but doesn’t open the door.",
     "kioskOpenHint": "Scan this code with the tablet’s camera, or open the address on it. This code is not a member card.",
@@ -1479,7 +1508,8 @@
       "unknown": "This model isn’t in the list. Look for ADMS, Cloud Server, HTTP Listening or Webhook in the device settings: if one is there, it may be possible to connect it.",
       "note": "List based on manufacturers’ documentation and technical sources, not tried on the devices themselves. Test the device before buying it or relying on it.",
       "all": "All brands and models"
-    }
+    },
+    "howGate": "Door that only opens for valid members: if your controller can check with a server before opening, add <param></param> to the end of the connection address. MBNFit then answers 200 when entry is allowed and 403 when it’s refused. Test it on your own door before relying on it."
   },
   "quote": {
     "title": "Request a quote",
@@ -1554,6 +1584,139 @@
       "step3": "Open your register and check members in",
       "button": "Open MBNFit",
       "note": "Need help? Write to us from the Support page of the app."
+    }
+  },
+  "memberMail": {
+    "button": "Open my page",
+    "note": "You received this email because you are a member of {gym}. You can stop these emails from your page.",
+    "soon": {
+      "subject": "Your subscription ends on {date} – {gym}",
+      "title": "Your subscription ends soon",
+      "text": "Your {gym} subscription ends on {date}. Renew it at the front desk, or send your request from your page."
+    },
+    "expired": {
+      "subject": "Your subscription has ended – {gym}",
+      "title": "Your subscription has ended",
+      "text": "Your {gym} subscription ended on {date}. Renew it at the front desk, or send your request from your page."
+    },
+    "spot": {
+      "subject": "You have a place: {name}, {date} – {gym}",
+      "title": "You have a place!",
+      "text": "A place has freed up: you are now registered for {name} on {date} at {time}. If you can’t come, cancel from your page to give your place to someone else."
+    }
+  },
+  "portal": {
+    "classes": "Upcoming classes",
+    "minutes": "{n} min",
+    "free": "{n, plural, one {# place left} other {# places left}}",
+    "book": "Book",
+    "join": "Join waiting list",
+    "cancel": "Cancel",
+    "booked": "You’re registered",
+    "waiting": "On the waiting list",
+    "bookedDone": "Place booked",
+    "waitingDone": "You’re on the waiting list",
+    "canceled": "Booking cancelled",
+    "renewTitle": "Renew my subscription",
+    "renewText": "Tell the gym you want to renew. Payment is made at the front desk.",
+    "renewSent": "Your request has been sent{has, select, yes { ({plan})} other {}}. The gym will contact you.",
+    "renewPlan": "Plan",
+    "renewSame": "Same subscription",
+    "renew": "Ask to renew",
+    "renewDone": "Request sent",
+    "emailsStop": "Stop reminder emails",
+    "emailsStart": "Receive reminder emails"
+  },
+  "leads": {
+    "subtitle": "People interested in joining, and members asking to renew.",
+    "add": "New prospect",
+    "addDesc": "Someone who came by or called without joining yet.",
+    "name": "Name",
+    "plan": "Plan of interest",
+    "followUp": "Call back on",
+    "followUpOn": "Call back on {date}",
+    "status": "Status",
+    "renewal": "Renewal",
+    "convert": "Register",
+    "delete": "Delete",
+    "deleteTitle": "Delete “{name}”?",
+    "deleteDesc": "This prospect will be deleted for good. If they are already a member, their member file is kept.",
+    "deleted": "Prospect deleted",
+    "empty": "Nobody here yet.",
+    "filters": {
+      "open": "To follow up",
+      "won": "Joined",
+      "lost": "Lost"
+    },
+    "statuses": {
+      "new": "New",
+      "contacted": "Contacted",
+      "trial": "Trial session",
+      "won": "Joined",
+      "lost": "Lost"
+    }
+  },
+  "invoice": {
+    "title": "Invoice",
+    "create": "Invoice",
+    "createDesc": "Once issued, an invoice gets its number and can no longer be changed.",
+    "buyer": "Billed to",
+    "buyerIce": "Customer’s ICE (for a company)",
+    "issue": "Issue invoice",
+    "billedTo": "Billed to",
+    "item": "Description",
+    "service": "Gym services",
+    "net": "Excl. VAT",
+    "vat": "VAT {rate}%",
+    "gross": "Total incl. VAT",
+    "paidBy": "Paid: {method}."
+  },
+  "import": {
+    "nav": "Import",
+    "title": "Import members",
+    "subtitle": "Bring in your list from Excel or from another software.",
+    "choose": "Choose a file",
+    "formats": "Excel (.xlsx) or CSV, up to {max} rows",
+    "change": "Another file",
+    "tip1": "The first row must contain the column names.",
+    "tip2": "Subscriptions come in with their end date, with no payment and no debt: your takings don’t change.",
+    "tip3": "A member already registered with the same name and phone is not added twice.",
+    "match": "Check which column goes where. Leave empty what you don’t need.",
+    "none": "Not in the file",
+    "column": "Column {n}",
+    "start": "{n, plural, =0 {Nobody to import} one {Import # member} other {Import # members}}",
+    "progress": "{n} / {total}",
+    "resume": "{n, plural, =0 {Nobody was added.} one {# member was already added: start again, they will be skipped.} other {# members were already added: start again, they will be skipped.}}",
+    "unnamed": "{n, plural, one {# row without a name is left out.} other {# rows without a name are left out.}}",
+    "dropped": "{field}: {n, plural, one {# value can’t be read and will be left empty.} other {# values can’t be read and will be left empty.}}",
+    "done": "{n, plural, =0 {Nobody new to add} one {# member added} other {# members added}}",
+    "doneSubs": "{n, plural, =0 {No subscription added} one {# subscription added} other {# subscriptions added}}",
+    "doneDuplicates": "{n, plural, one {# already registered, skipped} other {# already registered, skipped}}",
+    "doneRenumbered": "{n, plural, one {# member number already taken, replaced by a new one} other {# member numbers already taken, replaced by new ones}}",
+    "seeMembers": "See members",
+    "another": "Import another file",
+    "fields": {
+      "fullName": "Full name",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "phone": "Phone",
+      "email": "Email",
+      "memberNumber": "Member no.",
+      "gender": "Gender",
+      "birthDate": "Date of birth",
+      "nationalId": "National ID",
+      "address": "Address",
+      "notes": "Notes",
+      "planName": "Subscription",
+      "startDate": "Start date",
+      "endDate": "End date"
+    },
+    "errors": {
+      "empty": "This file has no rows.",
+      "too_many": "This file has more than {max} rows. Split it in two.",
+      "unsupported": "This format can’t be read. In Excel, choose “Save as” then .xlsx or CSV.",
+      "too_large": "This file is too large.",
+      "unreadable": "This file can’t be read. In Excel, choose “Save as” then .xlsx or CSV."
     }
   }
 }

@@ -89,6 +89,12 @@ async function main() {
   ]) {
     await expectBlocked(c, label, attempt, [], [sale, ["card"]]);
   }
+  const inv = `INSERT INTO invoice (id, gym_id, payment_id, year, number, issued_on, seller, buyer, label, amount, created_by)
+    SELECT 'guard-check', gym_id, id, 1999, 1, current_date, '{}', '{}', 'x', amount, received_by FROM payment p
+    WHERE NOT EXISTS (SELECT 1 FROM invoice i WHERE i.payment_id = p.id) LIMIT 1`;
+  await expectBlocked(c, "delete an invoice", `DELETE FROM invoice WHERE id = 'guard-check'`, [], [inv, []]);
+  await expectBlocked(c, "edit an invoice", `UPDATE invoice SET amount = 1 WHERE id = 'guard-check'`, [], [inv, []]);
+  await expectBlocked(c, "prospect linked to another gym's client", `INSERT INTO lead (id, gym_id, client_id, name) VALUES (gen_random_uuid(), $1, $2, 'x')`, [otherGym, clients[0].id]);
   c.release();
   await pool.end();
   if (failures) {

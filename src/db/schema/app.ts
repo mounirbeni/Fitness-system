@@ -86,6 +86,17 @@ export const gym = pgTable("gym", {
   activities: text({ enum: ACTIVITY_IDS }).array().notNull().default(sql`'{}'::text[]`),
   /** Print the check-in QR code on member cards (off for gyms without a scanner/gate). */
   cardQr: boolean().notNull().default(true),
+  /** Members may book classes and ask to renew from their own page (/c/<token>). */
+  memberBooking: boolean().notNull().default(true),
+  /** Email members around the end of their subscription (daily cron). */
+  autoReminders: boolean().notNull().default(false),
+  /** Legal details printed on invoices. */
+  legalName: text(),
+  ice: text(),
+  taxId: text(),
+  tradeRegister: text(),
+  /** VAT percentage included in the prices. null = no VAT line on invoices. */
+  vatRate: integer(),
   /** Platform subscription state, kept in sync with PayPal (src/lib/billing.ts). */
   billingStatus: text({ enum: BILLING_STATUSES }).notNull().default("trialing"),
   trialEndsAt: timestamp({ withTimezone: true }).notNull(),
@@ -214,6 +225,8 @@ export const client = pgTable(
     emergencyPhone: text(),
     medicalNotes: text(),
     notes: text(),
+    /** The member asked not to receive automatic emails. */
+    emailOptOut: boolean().notNull().default(false),
     photo: bytea(),
     photoMime: text(),
     photoUpdatedAt: timestamp({ withTimezone: true }),
@@ -487,7 +500,7 @@ export const classBooking = pgTable(
       .notNull()
       .references(() => client.id, { onDelete: "cascade" }),
     heldOn: date().notNull(),
-    status: text({ enum: ["booked", "present", "absent"] })
+    status: text({ enum: ["booked", "present", "absent", "waiting"] })
       .notNull()
       .default("booked"),
     recordedBy: text().references(() => user.id),
@@ -499,6 +512,93 @@ export const classBooking = pgTable(
     index("class_booking_gym_day_idx").on(t.gymId, t.heldOn),
     index("class_booking_client_idx").on(t.clientId, t.heldOn),
   ],
+);
+
+/* ------------------------------------------------------------------ */
+/* Prospects, reminders, invoices                                      */
+/* ------------------------------------------------------------------ */
+
+export const LEAD_STATUSES = ["new", "contacted", "trial", "won", "lost"] as const;
+export type LeadStatus = (typeof LEAD_STATUSES)[number];
+
+/** Someone who may join, or a member who asked to renew from their page. */
+export const lead = pgTable(
+  "lead",
+  {
+    id: id(),
+    gymId: text()
+      .notNull()
+      .references(() => gym.id, { onDelete: "cascade" }),
+    /** Set for renewal requests, and once a prospect has joined. */
+    clientId: text().references(() => client.id, { onDelete: "cascade" }),
+    planId: text().references(() => plan.id, { onDelete: "set null" }),
+    source: text({ enum: ["staff", "renewal"] }).notNull().default("staff"),
+    name: text().notNull(),
+    phone: text(),
+    status: text({ enum: LEAD_STATUSES }).notNull().default("new"),
+    followUpOn: date(),
+    notes: text(),
+    createdBy: text().references(() => user.id),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("lead_gym_idx").on(t.gymId, t.status, t.createdAt),
+    index("lead_client_idx").on(t.clientId),
+    // Tapping "renew" twice never makes two requests.
+    uniqueIndex("lead_open_renewal_uidx")
+      .on(t.clientId)
+      .where(sql`${t.source} = 'renewal' AND ${t.status} IN ('new', 'contacted', 'trial')`),
+  ],
+);
+
+/** Automatic emails already sent: at most one of each kind per subscription. */
+export const memberReminder = pgTable(
+  "member_reminder",
+  {
+    subscriptionId: text()
+      .notNull()
+      .references(() => subscription.id, { onDelete: "cascade" }),
+    kind: text({ enum: ["soon", "expired"] }).notNull(),
+    gymId: text()
+      .notNull()
+      .references(() => gym.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.subscriptionId, t.kind] }), index("member_reminder_gym_idx").on(t.gymId, t.createdAt)],
+);
+
+export type InvoiceParty = { name: string; address?: string | null; ice?: string | null; taxId?: string | null; tradeRegister?: string | null; phone?: string | null };
+
+/** Invoice of one payment. Everything is copied at issue time; never edited or deleted. */
+export const invoice = pgTable(
+  "invoice",
+  {
+    id: id(),
+    gymId: text()
+      .notNull()
+      .references(() => gym.id, { onDelete: "cascade" }),
+    paymentId: text()
+      .notNull()
+      .unique()
+      .references(() => payment.id),
+    year: integer().notNull(),
+    number: integer().notNull(),
+    issuedOn: date().notNull(),
+    seller: jsonb().$type<InvoiceParty>().notNull(),
+    buyer: jsonb().$type<InvoiceParty>().notNull(),
+    label: text().notNull(),
+    periodStart: date(),
+    periodEnd: date(),
+    /** Amount paid, VAT included, centimes. */
+    amount: integer().notNull(),
+    vatRate: integer(),
+    createdBy: text()
+      .notNull()
+      .references(() => user.id),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("invoice_gym_number_uidx").on(t.gymId, t.year, t.number), check("invoice_amount_pos", sql`${t.amount} > 0`)],
 );
 
 /* ------------------------------------------------------------------ */

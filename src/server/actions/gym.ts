@@ -90,6 +90,11 @@ export async function switchGymAction(gymId: string) {
   redirect("/dashboard");
 }
 
+const onOff = z
+  .string()
+  .optional()
+  .transform((v) => v === "on");
+
 const settingsSchema = z.object({
   name: requiredText(80),
   city: optionalText(80),
@@ -98,10 +103,16 @@ const settingsSchema = z.object({
   address: optionalText(200),
   locale: z.enum(LOCALES),
   activities: activitiesField,
-  cardQr: z
-    .string()
-    .optional()
-    .transform((v) => v === "on"),
+  cardQr: onOff,
+  memberBooking: onOff,
+  autoReminders: onOff,
+  legalName: optionalText(120),
+  ice: optionalText(20)
+    .transform((v) => v?.replace(/\s/g, ""))
+    .refine((v) => v === undefined || /^\d{15}$/.test(v), { message: "v:ice" }),
+  taxId: optionalText(30),
+  tradeRegister: optionalText(30),
+  vatRate: z.enum(["", "7", "10", "14", "20"]).default("").transform((v) => (v ? Number(v) : null)),
 });
 
 export async function updateGymSettingsAction(_: ActionResult | null, formData: FormData): Promise<ActionResult> {
@@ -126,6 +137,13 @@ export async function updateGymSettingsAction(_: ActionResult | null, formData: 
           locale: d.locale,
           activities: d.activities,
           cardQr: d.cardQr,
+          memberBooking: d.memberBooking,
+          autoReminders: d.autoReminders,
+          legalName: d.legalName ?? null,
+          ice: d.ice ?? null,
+          taxId: d.taxId ?? null,
+          tradeRegister: d.tradeRegister ?? null,
+          vatRate: d.vatRate,
         })
         .where(eq(gym.id, ctx.gym.id));
       await audit(tx, { gymId: ctx.gym.id, actorId: ctx.user.id, action: "gym.settings_updated", entityType: "gym", entityId: ctx.gym.id });

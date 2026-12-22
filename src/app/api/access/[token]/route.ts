@@ -21,10 +21,15 @@ async function eventJson(req: Request): Promise<unknown> {
   return null;
 }
 
-async function answer(found: ConnectedDevice, entry: DeviceEntry) {
+/**
+ * `?gate=1` in the address: a refusal is answered with 403, so that a door controller which only
+ * looks at the status code opens for valid members and stays shut for everyone else.
+ */
+async function answer(req: Request, found: ConnectedDevice, entry: DeviceEntry) {
+  const refused = new URL(req.url).searchParams.get("gate") === "1" ? 403 : 200;
   const r = await recordDeviceEntry(found, entry);
-  if (!r) return Response.json({ granted: false, reason: "member_not_found" });
-  return Response.json({ granted: r.granted, reason: r.reason ?? null, duplicate: !!r.duplicate, member: { number: r.client.memberNumber, name: r.client.name } });
+  if (!r) return Response.json({ granted: false, reason: "member_not_found" }, { status: refused });
+  return Response.json({ granted: r.granted, reason: r.reason ?? null, duplicate: !!r.duplicate, member: { number: r.client.memberNumber, name: r.client.name } }, { status: r.granted ? 200 : refused });
 }
 
 /** Finds the device behind the address, whatever the method. The address itself is the secret. */
@@ -62,7 +67,7 @@ export async function POST(req: Request, ctx: RouteContext<"/api/access/[token]"
     const member = memberNumberOf(body.member);
     if (!member) return Response.json({ error: "invalid" }, { status: 400 });
     const method = body.method === "face" || body.method === "fingerprint" ? body.method : "device";
-    return answer(found, { member, method, at: new Date() });
+    return answer(req, found, { member, method, at: new Date() });
   });
 }
 
@@ -71,6 +76,6 @@ export async function GET(req: Request, ctx: RouteContext<"/api/access/[token]">
   return guarded(ctx, async (found) => {
     if (found.device.kind !== "akuvox" && found.device.kind !== "other") return Response.json({ error: "method_not_allowed" }, { status: 405 });
     const entry = parseQueryEntry(new URL(req.url).searchParams);
-    return entry ? answer(found, entry) : Response.json({ error: "invalid" }, { status: 400 });
+    return entry ? answer(req, found, entry) : Response.json({ error: "invalid" }, { status: 400 });
   });
 }

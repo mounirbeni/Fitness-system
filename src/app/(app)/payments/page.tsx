@@ -10,6 +10,7 @@ import { VoidPaymentButton } from "@/components/members/member-actions";
 import { requirePagePermission } from "@/lib/context";
 import { addDays, isIsoDate, todayIn } from "@/lib/dates";
 import { formatDh } from "@/lib/money";
+import { InvoiceButton } from "@/components/invoices/invoice-button";
 import { cn } from "@/lib/utils";
 import { pageParam } from "@/lib/validation";
 import { getPaymentTotals, listPayments } from "@/server/queries";
@@ -154,6 +155,9 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/payment
                       <Link href={`/print/receipt/${r.id}`} target="_blank" className="me-1 text-xs text-primary hover:underline">
                         {t("payments.receipt")}
                       </Link>
+                      {ctx.gym.ice && (r.invoiceId || !r.voidedAt) ? (
+                        <InvoiceButton paymentId={r.id} invoiceId={r.invoiceId} buyer={{ name: r.clientName, address: r.clientAddress }} />
+                      ) : null}
                       {!r.voidedAt && !r.cashClosed && ctx.can("payments.void") ? (
                         <VoidPaymentButton id={r.id} receiptNumber={r.receiptNumber} amount={r.amount} />
                       ) : null}

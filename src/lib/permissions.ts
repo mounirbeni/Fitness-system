@@ -13,6 +13,9 @@ export const PERMISSIONS = {
   "clients.read": ALL,
   "clients.write": DESK,
   "clients.archive": MGMT,
+  /** Bulk import: creates members with subscriptions already paid elsewhere. */
+  "clients.import": MGMT,
+  "leads.manage": DESK,
   "plans.read": ALL,
   "plans.write": MGMT,
   "subscriptions.sell": DESK,
