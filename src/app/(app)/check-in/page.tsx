@@ -3,10 +3,12 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { CheckCircle2Icon, XCircleIcon } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { MemberAvatar } from "@/components/app/member-avatar";
+import { LiveRefresh } from "@/components/checkin/live-refresh";
 import { CheckInStation } from "@/components/checkin/check-in-station";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getGymContext } from "@/lib/context";
 import { listTodayAttendance } from "@/server/queries";
+import { hasDevices } from "@/server/devices";
 
 export async function generateMetadata() {
   const t = await getTranslations();
@@ -17,11 +19,12 @@ export default async function CheckInPage() {
   const ctx = await getGymContext();
   const t = await getTranslations();
   const f = await getFormatter();
-  const log = await listTodayAttendance(ctx);
+  const [log, live] = await Promise.all([listTodayAttendance(ctx), hasDevices(ctx.gym.id)]);
   const granted = log.filter((l) => l.granted).length;
   return (
     <div className="space-y-6">
       <PageHeader title={t("nav.checkin")} description={t("checkin.subtitle")} />
+      {live ? <LiveRefresh /> : null}
       <CheckInStation />
       <Card>
         <CardHeader>

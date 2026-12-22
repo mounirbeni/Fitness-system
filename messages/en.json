@@ -72,7 +72,10 @@
     "site": "Landing page",
     "support": "Support",
     "expenses": "Expenses & profit",
-    "account": "My account"
+    "account": "My account",
+    "classes": "Classes",
+    "shop": "Shop",
+    "devices": "Face & fingerprint"
   },
   "dashboard": {
     "hello": "Hello, {name}",
@@ -222,7 +225,8 @@
       "yesterday": "Yesterday",
       "7d": "7 days",
       "month": "This month"
-    }
+    },
+    "shopNote": "Plus {amount} in shop sales"
   },
   "subs": {
     "current": "Current subscription",
@@ -269,7 +273,6 @@
   "cash": {
     "subtitle": "Open, close and blind-count every register.",
     "open": "Open register",
-    "openTitle": "No register is open",
     "openingFloat": "Opening float",
     "openingFloatHint": "Cash in the drawer when you start.",
     "openedOk": "Register opened",
@@ -320,7 +323,10 @@
     "noneToday": "No check-ins today.",
     "method": {
       "qr": "QR",
-      "manual": "Manual"
+      "manual": "Manual",
+      "face": "Face",
+      "fingerprint": "Fingerprint",
+      "device": "Device"
     },
     "reasons": {
       "archived": "Member archived",
@@ -403,7 +409,7 @@
     "owner": "Full access, including the platform subscription and the team.",
     "manager": "Manages members, plans, discounts, payments and everyone’s registers.",
     "receptionist": "Registers members, collects payments, runs their own register and checks people in.",
-    "coach": "Views members and checks people in. No access to money."
+    "coach": "Views members, checks entries and takes class attendance. No access to money."
   },
   "whatsapp": {
     "send": "WhatsApp",
@@ -499,6 +505,24 @@
       "members": "Member list exported",
       "payments": "Payments exported",
       "expenses": "Expenses exported"
+    },
+    "class": {
+      "created": "Class added",
+      "updated": "Class updated",
+      "archived": "Class removed"
+    },
+    "product": {
+      "created": "Product added",
+      "updated": "Product updated"
+    },
+    "shop": {
+      "sold": "Shop sale",
+      "voided": "Shop sale voided"
+    },
+    "device": {
+      "added": "Access device added",
+      "removed": "Access device removed",
+      "token_rotated": "Device key renewed"
     }
   },
   "auditKeys": {
@@ -529,7 +553,8 @@
     "colors": "Colours",
     "hero": "Banner",
     "category": "Category",
-    "rows": "Rows"
+    "rows": "Rows",
+    "stock": "Stock"
   },
   "settings": {
     "subtitle": "Gym details and regional preferences.",
@@ -571,10 +596,12 @@
     "features": {
       "f1": "Unlimited members and staff",
       "f2": "QR code access and printable cards",
-      "f3": "Cash register with blind count",
+      "f3": "Cash register with blind count, plus a shop",
       "f4": "Debt tracking and WhatsApp reminders",
       "f5": "Tamper-proof activity log",
-      "f6": "Real-time dashboard and statistics"
+      "f6": "Real-time dashboard and statistics",
+      "f7": "Class schedule and attendance",
+      "f8": "Face and fingerprint device entries"
     },
     "subscribe": "Subscribe",
     "reactivate": "Reactivate my subscription",
@@ -636,7 +663,7 @@
     "openApp": "Open the app",
     "trust1": "No credit card",
     "trust2": "Ready in 2 minutes",
-    "trust3": "French & English",
+    "trust3": "Arabic, French & English",
     "nav": {
       "features": "Features",
       "how": "How it works",
@@ -755,13 +782,19 @@
       "q6": "What happens when the trial ends?",
       "a6": "You choose to subscribe. Without a subscription the gym becomes read-only: your data is kept and you can reactivate at any time.",
       "q7": "My club offers several disciplines — does it work?",
-      "a7": "Yes. Weight training, boxing, yoga, CrossFit, dance, swimming, kids' classes… Pick your club's activities: each plan can be tied to a discipline and you can filter members by activity."
+      "a7": "Yes. Weight training, boxing, yoga, CrossFit, dance, swimming, kids' classes… Pick your club's activities: each plan can be tied to a discipline and you can filter members by activity.",
+      "q8": "Does it work with face and fingerprint devices?",
+      "a8": "MBNFit receives entries from ZKTeco and Hikvision devices that can send their data over the internet. We check your model with you before going live. Faces and fingerprints stay in your device: we never store them."
     },
     "finalTitle": "Ready to take back control of your gym?",
     "finalText": "14 days free, every feature, no commitment.",
     "devices": "Computer, tablet and phone — nothing to install.",
     "footer": "© {year} MBNFit · Made in Morocco",
-    "footerTag": "The management software built for Moroccan gyms."
+    "footerTag": "The management software built for Moroccan gyms.",
+    "onRequest": "Price on request",
+    "onRequestText": "We’ll quote a price that fits the size of your gym.",
+    "askQuote": "Request a quote",
+    "manyGyms": "Several gyms or a special need?"
   },
   "admin": {
     "totalGyms": "Registered gyms",
@@ -809,7 +842,8 @@
     "export": "Export",
     "show": "Show",
     "fromDate": "From",
-    "toDate": "To"
+    "toDate": "To",
+    "arrow": "→"
   },
   "errors": {
     "internal": "Something went wrong. Please try again in a moment.",
@@ -855,7 +889,13 @@
     "network": "Can’t connect. Check your internet, then try again.",
     "app_updated": "The app has been updated. Refresh the page to continue.",
     "wrong_password": "The current password is incorrect.",
-    "date_in_future": "The date can’t be in the future."
+    "date_in_future": "The date can’t be in the future.",
+    "class_full": "This class is full ({capacity}).",
+    "class_wrong_day": "This class doesn’t run on that day.",
+    "out_of_stock": "Not enough stock: {name} ({stock} left).",
+    "product_unavailable": "This product is no longer available.",
+    "device_serial_taken": "This serial number is already registered.",
+    "device_limit": "Maximum number of devices reached."
   },
   "validation": {
     "required": "Required.",
@@ -1267,6 +1307,137 @@
       "taxes": "Taxes",
       "supplies": "Supplies",
       "other": "Other"
+    }
+  },
+  "classes": {
+    "subtitle": "Weekly schedule, registrations and attendance for every class.",
+    "new": "New class",
+    "edit": "Edit class",
+    "dialogDesc": "The class repeats every week, same day and time.",
+    "empty": "No classes yet. Add the first one to build your schedule.",
+    "name": "Class name",
+    "namePh": "E.g. Evening Zumba",
+    "day": "Day",
+    "time": "Time",
+    "duration": "Duration (minutes)",
+    "minutes": "{n} min",
+    "capacity": "Capacity",
+    "capacityHint": "Leave empty if unlimited.",
+    "coach": "Coach",
+    "noCoach": "Not set",
+    "saved": "Class saved",
+    "remove": "Remove from schedule",
+    "removeTitle": "Remove “{name}” from the schedule?",
+    "removeDesc": "It will no longer appear. Past attendance is kept.",
+    "removed": "Class removed",
+    "prevWeek": "Previous week",
+    "nextWeek": "Next week",
+    "thisWeek": "This week",
+    "noneDay": "No classes",
+    "booked": "{n} registered",
+    "bookedOf": "{n} / {max}",
+    "full": "Full",
+    "attendedN": "{n} present",
+    "roster": "Registered",
+    "rosterEmpty": "Nobody is registered for this class.",
+    "addMember": "Add a member",
+    "searchPh": "Name, phone or member no…",
+    "copyLast": "Copy last week’s list",
+    "copied": "{n, plural, =0 {Nobody to add} one {# member added} other {# members added}}",
+    "present": "Present",
+    "absent": "Absent",
+    "unregister": "Remove from class",
+    "noSub": "No valid subscription on this date",
+    "back": "Schedule"
+  },
+  "shop": {
+    "subtitle": "Sell water, supplements and clothing: cash goes into your register.",
+    "newProduct": "New product",
+    "editProduct": "Edit product",
+    "productDesc": "The price is locked at the time of sale.",
+    "name": "Product",
+    "price": "Price",
+    "stock": "Stock",
+    "stockHint": "Leave empty to not track stock.",
+    "stockLeft": "{n} left",
+    "active": "On sale",
+    "hidden": "Not on sale",
+    "saved": "Product saved",
+    "empty": "No products yet.",
+    "cart": "Current sale",
+    "cartEmpty": "Tap a product to add it.",
+    "total": "Total",
+    "sell": "Collect {amount}",
+    "sold": "Sale recorded — receipt no. {n}",
+    "more": "Add {name}",
+    "less": "Remove {name}",
+    "sales": "Latest sales",
+    "noSales": "No sales yet.",
+    "today": "Sales today",
+    "month": "Sales this month",
+    "voidTitle": "Void sale no. {n}?",
+    "voidDesc": "{amount} will be voided and products put back in stock. The sale stays visible and the void is logged.",
+    "voided": "Sale voided"
+  },
+  "devices": {
+    "subtitle": "Connect your face or fingerprint device: entries are recorded automatically.",
+    "add": "Add a device",
+    "addDesc": "The device sends every entry to your gym over the internet.",
+    "name": "Device name",
+    "namePh": "E.g. Main entrance",
+    "kind": "Type",
+    "kinds": {
+      "zkteco": "ZKTeco (ADMS)",
+      "hikvision": "Hikvision",
+      "other": "Other (API)"
+    },
+    "serial": "Serial number",
+    "serialHint": "ZKTeco only. Found on the device under “System info”.",
+    "added": "Device added",
+    "empty": "No device connected.",
+    "lastSeen": "Last contact: {when}",
+    "never": "Not connected yet",
+    "secretTitle": "Connection address",
+    "secretNote": "This address contains a secret key and won’t be shown again. Copy it now.",
+    "rotate": "New key",
+    "rotateDesc": "The old address stops working right away: enter the new one in the device.",
+    "remove": "Remove",
+    "removeTitle": "Remove “{name}”?",
+    "removeDesc": "No more entries from this device will be accepted. History is kept.",
+    "removed": "Device removed",
+    "howTitle": "How do I connect the device?",
+    "how1": "Enrol the member’s face or fingerprint on the device, using their MBNFit member number as the ID.",
+    "howZk": "ZKTeco: in the cloud server (ADMS) settings, enter <host></host>, port 443, and turn on HTTPS.",
+    "howHik": "Hikvision: under HTTP Listening, enter the connection address shown when you add the device.",
+    "howOther": "Other system: send a POST to the connection address as <example></example>. The response contains granted, true or false.",
+    "limit": "The device opens the door. MBNFit records the entry and shows it in red on the Front desk page if the membership has expired, but doesn’t lock the door itself.",
+    "privacy": "Faces and fingerprints stay in your device. MBNFit doesn’t ask for them and ignores any attached photo: nothing biometric is stored."
+  },
+  "quote": {
+    "title": "Request a quote",
+    "subtitle": "Tell us about your gym and we’ll call you back with a suitable offer.",
+    "name": "Your name",
+    "gym": "Gym name",
+    "phone": "Phone or WhatsApp",
+    "members": "Number of members",
+    "sizes": {
+      "s": "Fewer than 150",
+      "m": "150 to 500",
+      "l": "More than 500",
+      "multi": "Several gyms"
+    },
+    "message": "Your needs (optional)",
+    "messagePh": "E.g. I have a ZKTeco fingerprint reader, group classes…",
+    "send": "Send request",
+    "sent": "Request received",
+    "sentText": "We’ll call you back on the number you gave.",
+    "admin": {
+      "nav": "Quote requests",
+      "subtitle": "Requests sent by gyms from the website.",
+      "empty": "No requests.",
+      "done": "Contacted",
+      "undo": "Back to pending",
+      "waHello": "Hello {name}, this is the MBNFit team about your quote request for {gym}."
     }
   }
 }

@@ -85,7 +85,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
             {c.phone ? (
               <a href={`tel:${c.phone}`} className="inline-flex items-center gap-1 hover:text-foreground">
                 <PhoneIcon className="size-3.5" />
-                {c.phone}
+                <bdi dir="ltr">{c.phone}</bdi>
               </a>
             ) : null}
             {wa ? (
@@ -137,7 +137,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
             <CardTitle>{t("subs.current")}</CardTitle>
             {current ? (
               <CardDescription>
-                {day(current.startDate)} → {day(current.endDate)}
+                {day(current.startDate)} {t("common.arrow")} {day(current.endDate)}
                 {current.totalFrozenDays > 0 ? ` · ${t("subs.frozenDays", { n: current.totalFrozenDays })}` : ""}
               </CardDescription>
             ) : null}
@@ -233,14 +233,14 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
                   <div className="min-w-0 flex-1">
                     <p className={cn("font-medium", s.status === "canceled" && "text-muted-foreground line-through")}>{s.planName}</p>
                     <p className="text-xs text-muted-foreground">
-                      {day(s.startDate)} → {day(s.endDate)}
+                      {day(s.startDate)} {t("common.arrow")} {day(s.endDate)}
                       {s.discount > 0 ? ` · ${t("subs.discounted", { amount: formatDh(s.discount) })}` : ""}
                       {s.cancelReason ? ` · ${s.cancelReason}` : ""}
                     </p>
                   </div>
                   <span className="tabular">{formatDh(s.price)}</span>
                   {s.due > 0 ? <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800 tabular">−{formatDh(s.due)}</span> : null}
-                  <span className="w-20 text-right text-xs text-muted-foreground">{t(`subs.status.${s.status}`)}</span>
+                  <span className="w-20 text-end text-xs text-muted-foreground">{t(`subs.status.${s.status}`)}</span>
                 </li>
               ))}
             </ul>

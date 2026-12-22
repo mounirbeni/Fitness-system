@@ -26,12 +26,15 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     { key: "dashboard", href: "/dashboard", section: "main" as const },
     { key: "checkin", href: "/check-in", section: "main" as const },
     { key: "members", href: "/members", section: "main" as const },
+    { key: "classes", href: "/classes", section: "main" as const },
     ...(ctx.can("payments.create") ? [{ key: "payments" as const, href: "/payments", section: "main" as const }] : []),
+    ...(ctx.can("shop.sell") ? [{ key: "shop" as const, href: "/shop", section: "main" as const }] : []),
     ...(ctx.can("cash.use") ? [{ key: "cash" as const, href: "/cash", section: "main" as const }] : []),
     ...(ctx.can("expenses.manage") ? [{ key: "expenses" as const, href: "/expenses", section: "main" as const }] : []),
     { key: "plans", href: "/plans", section: "manage" as const },
     ...(ctx.can("staff.read") ? [{ key: "staff" as const, href: "/staff", section: "manage" as const }] : []),
     ...(ctx.can("audit.read") ? [{ key: "activity" as const, href: "/activity", section: "manage" as const }] : []),
+    ...(ctx.can("settings.manage") ? [{ key: "devices" as const, href: "/devices", section: "manage" as const }] : []),
     ...(ctx.can("settings.manage") ? [{ key: "site" as const, href: "/site", section: "manage" as const }] : []),
     ...(ctx.can("settings.manage") ? [{ key: "settings" as const, href: "/settings", section: "manage" as const }] : []),
     ...(ctx.can("billing.manage") ? [{ key: "billing" as const, href: "/billing", section: "manage" as const }] : []),
@@ -87,13 +90,13 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         ) : null}
 
         <ImportantBanner items={bellItems} />
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-background/85 px-4 backdrop-blur supports-backdrop-filter:bg-background/70 sm:px-6">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/85 px-3 sm:gap-3 backdrop-blur supports-backdrop-filter:bg-background/70 sm:px-6">
           <MobileNav items={items} header={switcher} />
           <div className="lg:hidden">
             <Logo />
           </div>
-          <div className="ml-auto flex items-center gap-2">
-            <div className="flex items-center gap-2 lg:hidden">
+          <div className="ms-auto flex items-center gap-1 sm:gap-2">
+            <div className="flex items-center gap-2 max-[359px]:hidden lg:hidden">
               <ThemeToggle className="max-sm:hidden" />
               <LocaleSwitcher />
             </div>

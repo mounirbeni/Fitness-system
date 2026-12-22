@@ -28,7 +28,7 @@ export default async function StaffPage() {
       <Card className="overflow-hidden p-0">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
+            <thead className="border-b bg-muted/40 text-start text-xs text-muted-foreground">
               <tr>
                 <th className="px-4 py-2.5 font-medium">{t("staff.person")}</th>
                 <th className="px-4 py-2.5 font-medium">{t("staff.role")}</th>
@@ -45,7 +45,7 @@ export default async function StaffPage() {
                     <td className="px-4 py-3">
                       <p className="font-medium">
                         {m.name}
-                        {m.userId === ctx.user.id ? <span className="ml-1.5 text-xs text-muted-foreground">({t("staff.you")})</span> : null}
+                        {m.userId === ctx.user.id ? <span className="ms-1.5 text-xs text-muted-foreground">({t("staff.you")})</span> : null}
                       </p>
                       <p className="text-xs text-muted-foreground">{m.email}</p>
                     </td>
@@ -72,7 +72,7 @@ export default async function StaffPage() {
                 <li key={i.id} className="flex items-center gap-3 py-2.5 text-sm">
                   <span className="flex-1">
                     <span className="font-medium">{i.email}</span>
-                    <span className="ml-2 text-xs text-muted-foreground">{t(`roles.${i.role}`)}</span>
+                    <span className="ms-2 text-xs text-muted-foreground">{t(`roles.${i.role}`)}</span>
                   </span>
                   <span className="text-xs text-muted-foreground">{t("staff.expires", { when: f.relativeTime(i.expiresAt) })}</span>
                   {canManage ? <RevokeInviteButton id={i.id} /> : null}

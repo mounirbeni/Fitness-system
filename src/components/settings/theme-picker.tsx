@@ -58,7 +58,7 @@ export function ThemePicker({ defaultValue, livePreview = false }: { defaultValu
               </span>
             </span>
             {checked ? (
-              <span className="absolute top-1 right-1 grid size-5 place-items-center rounded-full bg-foreground text-background shadow">
+              <span className="absolute top-1 end-1 grid size-5 place-items-center rounded-full bg-foreground text-background shadow">
                 <CheckIcon className="size-3" />
               </span>
             ) : null}

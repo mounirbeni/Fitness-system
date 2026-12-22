@@ -83,3 +83,21 @@ export const announcementRead = pgTable(
   },
   (t) => [primaryKey({ columns: [t.announcementId, t.userId] })],
 );
+
+export const QUOTE_SIZES = ["s", "m", "l", "multi"] as const;
+
+/** "Price on request" form of the public site: someone who wants to be called back. */
+export const quoteRequest = pgTable(
+  "quote_request",
+  {
+    id: id(),
+    name: text().notNull(),
+    gymName: text().notNull(),
+    phone: text().notNull(),
+    size: text({ enum: QUOTE_SIZES }).notNull(),
+    message: text(),
+    createdAt: at(),
+    handledAt: timestamp({ withTimezone: true }),
+  },
+  (t) => [index("quote_request_time_idx").on(t.createdAt)],
+);

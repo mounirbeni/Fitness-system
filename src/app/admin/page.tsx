@@ -59,7 +59,7 @@ export default async function AdminPage() {
         <Card className="overflow-hidden p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
+              <thead className="border-b bg-muted/40 text-start text-xs text-muted-foreground">
                 <tr>
                   <th className="px-4 py-2.5 font-medium">{t("admin.gym")}</th>
                   <th className="px-4 py-2.5 font-medium">{t("admin.owner")}</th>

@@ -43,7 +43,7 @@ export default async function AnnouncementsPage({ searchParams }: PageProps<"/ad
                       {t("announcements.to")} {a.targetGymId ? (a.targetGymName ?? "—") : t("announcements.allGyms", { n: total })}
                     </span>
                     {a.archivedAt ? <span className="text-xs font-medium text-muted-foreground">· {t("announcements.archived")}</span> : null}
-                    <span className="ml-auto text-xs text-muted-foreground">{f.dateTime(a.createdAt, { dateStyle: "medium", timeStyle: "short" })}</span>
+                    <span className="ms-auto text-xs text-muted-foreground">{f.dateTime(a.createdAt, { dateStyle: "medium", timeStyle: "short" })}</span>
                   </div>
                   <p className="font-semibold">{a.title}</p>
                   <p className="text-sm leading-relaxed whitespace-pre-wrap text-muted-foreground">{a.body}</p>

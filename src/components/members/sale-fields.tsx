@@ -123,7 +123,7 @@ export function SaleFields({
               <span className="text-muted-foreground">{t("sale.period")}</span>
               <span className="font-medium">
                 {end
-                  ? `${f.dateTime(new Date(`${start}T12:00:00Z`), { day: "numeric", month: "short" })} → ${f.dateTime(new Date(`${end}T12:00:00Z`), { day: "numeric", month: "short", year: "numeric" })}`
+                  ? `${f.dateTime(new Date(`${start}T12:00:00Z`), { day: "numeric", month: "short" })} ${t("common.arrow")} ${f.dateTime(new Date(`${end}T12:00:00Z`), { day: "numeric", month: "short", year: "numeric" })}`
                   : "—"}
               </span>
             </div>

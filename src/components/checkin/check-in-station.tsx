@@ -250,7 +250,7 @@ export function CheckInStation() {
               {t("checkin.inputLabel")}
             </label>
             <div className="relative">
-              <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <SearchIcon className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 id="checkin-input"
                 ref={inputRef}
@@ -259,7 +259,7 @@ export function CheckInStation() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t("checkin.inputPh")}
-                className="h-10 pl-8"
+                className="h-10 ps-8"
               />
             </div>
           </form>
@@ -270,14 +270,14 @@ export function CheckInStation() {
                   <button
                     type="button"
                     onClick={() => submit({ clientId: m.id })}
-                    className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-muted"
+                    className="flex w-full items-center gap-3 px-3 py-2 text-start text-sm hover:bg-muted"
                   >
                     <MemberAvatar id={m.id} name={m.name} hasPhoto={m.hasPhoto} version={m.photoVersion} className="size-8" />
                     <span className="flex-1">
                       <span className="block font-medium">{m.name}</span>
                       <span className="block text-xs text-muted-foreground">
                         #{m.memberNumber}
-                        {m.phone ? ` · ${m.phone}` : ""}
+                        {m.phone ? <> · <bdi dir="ltr">{m.phone}</bdi></> : null}
                       </span>
                     </span>
                     <span className="text-xs font-medium text-primary">{t("checkin.checkIn")}</span>
@@ -315,7 +315,7 @@ export function CheckInStation() {
                     : t(`checkin.reasons.${result.reason}`)}
                 </p>
               </div>
-              {result.duplicate ? <RepeatIcon className="ml-auto size-5 opacity-80" /> : null}
+              {result.duplicate ? <RepeatIcon className="ms-auto size-5 opacity-80" /> : null}
             </div>
             <CardContent className="flex flex-col items-center gap-4 py-8 text-center">
               <MemberAvatar

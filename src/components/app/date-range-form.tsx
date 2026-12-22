@@ -9,7 +9,7 @@ export function DateRangeForm({ action, from, to, max, className }: { action: st
   return (
     <form action={action} className={cn("flex items-center gap-1.5 text-xs", className)}>
       <input type="date" name="from" required defaultValue={from} max={max} aria-label={t("common.fromDate")} className={input} />
-      <span aria-hidden>→</span>
+      <span aria-hidden>{t("common.arrow")}</span>
       <input type="date" name="to" required defaultValue={to} max={max} aria-label={t("common.toDate")} className={input} />
       <Button type="submit" variant="outline" size="sm">
         {t("common.show")}

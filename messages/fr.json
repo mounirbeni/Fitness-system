@@ -72,7 +72,10 @@
     "site": "Page vitrine",
     "support": "Assistance",
     "expenses": "Dépenses & bénéfice",
-    "account": "Mon compte"
+    "account": "Mon compte",
+    "classes": "Cours",
+    "shop": "Boutique",
+    "devices": "Visage & empreinte"
   },
   "dashboard": {
     "hello": "Bonjour, {name}",
@@ -222,7 +225,8 @@
       "yesterday": "Hier",
       "7d": "7 jours",
       "month": "Ce mois-ci"
-    }
+    },
+    "shopNote": "Plus {amount} de ventes en boutique"
   },
   "subs": {
     "current": "Abonnement en cours",
@@ -269,7 +273,6 @@
   "cash": {
     "subtitle": "Ouverture, clôture et comptage à l’aveugle de chaque caisse.",
     "open": "Ouvrir la caisse",
-    "openTitle": "Aucune caisse ouverte",
     "openingFloat": "Fond de caisse",
     "openingFloatHint": "Montant en espèces présent dans le tiroir au démarrage.",
     "openedOk": "Caisse ouverte",
@@ -320,7 +323,10 @@
     "noneToday": "Aucune entrée aujourd’hui.",
     "method": {
       "qr": "QR",
-      "manual": "Manuel"
+      "manual": "Manuel",
+      "face": "Visage",
+      "fingerprint": "Empreinte",
+      "device": "Lecteur"
     },
     "reasons": {
       "archived": "Membre archivé",
@@ -403,7 +409,7 @@
     "owner": "Accès complet, y compris l’abonnement à la plateforme et l’équipe.",
     "manager": "Gère membres, formules, remises, paiements et caisses de toute l’équipe.",
     "receptionist": "Inscrit les membres, encaisse, gère sa propre caisse et contrôle les entrées.",
-    "coach": "Consulte les membres et contrôle les entrées. Aucun accès à l’argent."
+    "coach": "Consulte les membres, contrôle les entrées et note les présences aux cours. Aucun accès à l’argent."
   },
   "whatsapp": {
     "send": "WhatsApp",
@@ -499,6 +505,24 @@
       "members": "Liste des membres exportée",
       "payments": "Paiements exportés",
       "expenses": "Dépenses exportées"
+    },
+    "class": {
+      "created": "Cours ajouté",
+      "updated": "Cours modifié",
+      "archived": "Cours supprimé"
+    },
+    "product": {
+      "created": "Produit ajouté",
+      "updated": "Produit modifié"
+    },
+    "shop": {
+      "sold": "Vente en boutique",
+      "voided": "Vente en boutique annulée"
+    },
+    "device": {
+      "added": "Lecteur ajouté",
+      "removed": "Lecteur supprimé",
+      "token_rotated": "Clé de lecteur renouvelée"
     }
   },
   "auditKeys": {
@@ -529,7 +553,8 @@
     "colors": "Couleurs",
     "hero": "Bandeau",
     "category": "Catégorie",
-    "rows": "Lignes"
+    "rows": "Lignes",
+    "stock": "Stock"
   },
   "settings": {
     "subtitle": "Informations de la salle et préférences régionales.",
@@ -571,10 +596,12 @@
     "features": {
       "f1": "Membres et personnel illimités",
       "f2": "Accès par QR code et cartes imprimables",
-      "f3": "Caisse avec comptage à l’aveugle",
+      "f3": "Caisse avec comptage à l’aveugle et boutique",
       "f4": "Suivi des dettes et relances WhatsApp",
       "f5": "Journal d’activité infalsifiable",
-      "f6": "Tableau de bord et statistiques en temps réel"
+      "f6": "Tableau de bord et statistiques en temps réel",
+      "f7": "Planning des cours et présences",
+      "f8": "Réception des lecteurs visage et empreinte"
     },
     "subscribe": "S’abonner",
     "reactivate": "Réactiver mon abonnement",
@@ -636,7 +663,7 @@
     "openApp": "Ouvrir l’application",
     "trust1": "Sans carte bancaire",
     "trust2": "Prêt en 2 minutes",
-    "trust3": "Français & anglais",
+    "trust3": "Arabe, français & anglais",
     "nav": {
       "features": "Fonctionnalités",
       "how": "Comment ça marche",
@@ -755,13 +782,19 @@
       "q6": "Que se passe-t-il à la fin de l’essai ?",
       "a6": "Vous choisissez de vous abonner. Sans abonnement, la salle passe en lecture seule : vos données sont conservées et vous pouvez réactiver à tout moment.",
       "q7": "Mon club propose plusieurs disciplines, ça marche ?",
-      "a7": "Oui. Musculation, boxe, yoga, CrossFit, danse, natation, cours enfants… Choisissez les activités de votre club : chaque formule peut être liée à une discipline et vous filtrez vos membres par activité."
+      "a7": "Oui. Musculation, boxe, yoga, CrossFit, danse, natation, cours enfants… Choisissez les activités de votre club : chaque formule peut être liée à une discipline et vous filtrez vos membres par activité.",
+      "q8": "Est-ce compatible avec les lecteurs de visage et d’empreinte ?",
+      "a8": "MBNFit reçoit les entrées des lecteurs ZKTeco et Hikvision capables d’envoyer leurs données par Internet. Nous vérifions votre modèle avec vous avant la mise en service. Les visages et empreintes restent dans votre appareil : nous ne les stockons jamais."
     },
     "finalTitle": "Prêt à reprendre le contrôle de votre salle ?",
     "finalText": "14 jours gratuits, toutes les fonctionnalités, sans engagement.",
     "devices": "Ordinateur, tablette et téléphone — rien à installer.",
     "footer": "© {year} MBNFit · Fait au Maroc",
-    "footerTag": "Le logiciel de gestion pensé pour les salles de sport marocaines."
+    "footerTag": "Le logiciel de gestion pensé pour les salles de sport marocaines.",
+    "onRequest": "Tarif sur demande",
+    "onRequestText": "Nous vous proposons un tarif adapté à la taille de votre salle.",
+    "askQuote": "Demander un tarif",
+    "manyGyms": "Plusieurs salles ou un besoin particulier ?"
   },
   "admin": {
     "totalGyms": "Salles inscrites",
@@ -809,7 +842,8 @@
     "export": "Exporter",
     "show": "Afficher",
     "fromDate": "Du",
-    "toDate": "Au"
+    "toDate": "Au",
+    "arrow": "→"
   },
   "errors": {
     "internal": "Une erreur inattendue est survenue. Réessayez dans un instant.",
@@ -855,7 +889,13 @@
     "network": "Connexion impossible. Vérifiez votre Internet puis réessayez.",
     "app_updated": "L’application a été mise à jour. Actualisez la page pour continuer.",
     "wrong_password": "Le mot de passe actuel est incorrect.",
-    "date_in_future": "La date ne peut pas être dans le futur."
+    "date_in_future": "La date ne peut pas être dans le futur.",
+    "class_full": "Ce cours est complet ({capacity}).",
+    "class_wrong_day": "Ce cours n’a pas lieu ce jour-là.",
+    "out_of_stock": "Stock insuffisant : {name} (reste {stock}).",
+    "product_unavailable": "Ce produit n’est plus disponible.",
+    "device_serial_taken": "Ce numéro de série est déjà enregistré.",
+    "device_limit": "Nombre maximal de lecteurs atteint."
   },
   "validation": {
     "required": "Champ obligatoire.",
@@ -1267,6 +1307,137 @@
       "taxes": "Impôts & taxes",
       "supplies": "Fournitures",
       "other": "Autre"
+    }
+  },
+  "classes": {
+    "subtitle": "Planning de la semaine, inscrits et présences de chaque cours.",
+    "new": "Nouveau cours",
+    "edit": "Modifier le cours",
+    "dialogDesc": "Le cours se répète chaque semaine, même jour et même heure.",
+    "empty": "Aucun cours. Ajoutez le premier pour construire votre planning.",
+    "name": "Nom du cours",
+    "namePh": "Ex. : Zumba du soir",
+    "day": "Jour",
+    "time": "Heure",
+    "duration": "Durée (minutes)",
+    "minutes": "{n} min",
+    "capacity": "Nombre de places",
+    "capacityHint": "Laissez vide si illimité.",
+    "coach": "Coach",
+    "noCoach": "Non précisé",
+    "saved": "Cours enregistré",
+    "remove": "Retirer du planning",
+    "removeTitle": "Retirer « {name} » du planning ?",
+    "removeDesc": "Il n’apparaîtra plus. Les présences passées sont conservées.",
+    "removed": "Cours retiré",
+    "prevWeek": "Semaine précédente",
+    "nextWeek": "Semaine suivante",
+    "thisWeek": "Cette semaine",
+    "noneDay": "Aucun cours",
+    "booked": "{n, plural, one {# inscrit} other {# inscrits}}",
+    "bookedOf": "{n} / {max}",
+    "full": "Complet",
+    "attendedN": "{n, plural, one {# présent} other {# présents}}",
+    "roster": "Inscrits",
+    "rosterEmpty": "Personne n’est inscrit à ce cours.",
+    "addMember": "Ajouter un membre",
+    "searchPh": "Nom, téléphone ou n° de membre…",
+    "copyLast": "Reprendre la liste de la semaine dernière",
+    "copied": "{n, plural, =0 {Personne à ajouter} one {# membre ajouté} other {# membres ajoutés}}",
+    "present": "Présent",
+    "absent": "Absent",
+    "unregister": "Retirer du cours",
+    "noSub": "Pas d’abonnement valable à cette date",
+    "back": "Planning"
+  },
+  "shop": {
+    "subtitle": "Vendez eau, compléments et vêtements : les espèces entrent dans votre caisse.",
+    "newProduct": "Nouveau produit",
+    "editProduct": "Modifier le produit",
+    "productDesc": "Le prix est figé au moment de la vente.",
+    "name": "Produit",
+    "price": "Prix",
+    "stock": "Stock",
+    "stockHint": "Laissez vide pour ne pas suivre le stock.",
+    "stockLeft": "Reste {n}",
+    "active": "En vente",
+    "hidden": "Retiré de la vente",
+    "saved": "Produit enregistré",
+    "empty": "Aucun produit pour l’instant.",
+    "cart": "Vente en cours",
+    "cartEmpty": "Touchez un produit pour l’ajouter.",
+    "total": "Total",
+    "sell": "Encaisser {amount}",
+    "sold": "Vente enregistrée — reçu n° {n}",
+    "more": "Ajouter {name}",
+    "less": "Retirer {name}",
+    "sales": "Dernières ventes",
+    "noSales": "Aucune vente pour l’instant.",
+    "today": "Ventes du jour",
+    "month": "Ventes du mois",
+    "voidTitle": "Annuler la vente n° {n} ?",
+    "voidDesc": "{amount} seront annulés et les produits remis en stock. La vente reste visible et l’annulation est journalisée.",
+    "voided": "Vente annulée"
+  },
+  "devices": {
+    "subtitle": "Reliez votre lecteur de visage ou d’empreinte : les entrées s’enregistrent toutes seules.",
+    "add": "Ajouter un lecteur",
+    "addDesc": "Le lecteur envoie chaque entrée à votre salle par Internet.",
+    "name": "Nom du lecteur",
+    "namePh": "Ex. : Entrée principale",
+    "kind": "Type",
+    "kinds": {
+      "zkteco": "ZKTeco (ADMS)",
+      "hikvision": "Hikvision",
+      "other": "Autre (API)"
+    },
+    "serial": "Numéro de série",
+    "serialHint": "ZKTeco uniquement. Il se trouve dans l’appareil, sous « Infos système ».",
+    "added": "Lecteur ajouté",
+    "empty": "Aucun lecteur relié.",
+    "lastSeen": "Dernier contact : {when}",
+    "never": "Pas encore connecté",
+    "secretTitle": "Adresse de connexion",
+    "secretNote": "Cette adresse contient une clé secrète et ne sera plus affichée. Copiez-la maintenant.",
+    "rotate": "Nouvelle clé",
+    "rotateDesc": "L’ancienne adresse cesse de fonctionner tout de suite : saisissez la nouvelle dans l’appareil.",
+    "remove": "Supprimer",
+    "removeTitle": "Supprimer « {name} » ?",
+    "removeDesc": "Plus aucune entrée de ce lecteur ne sera acceptée. L’historique est conservé.",
+    "removed": "Lecteur supprimé",
+    "howTitle": "Comment relier l’appareil ?",
+    "how1": "Enregistrez le visage ou l’empreinte du membre dans l’appareil, avec son n° de membre MBNFit comme identifiant.",
+    "howZk": "ZKTeco : dans les réglages du serveur cloud (ADMS), saisissez <host></host>, port 443, et activez HTTPS.",
+    "howHik": "Hikvision : dans HTTP Listening, saisissez l’adresse de connexion affichée à l’ajout du lecteur.",
+    "howOther": "Autre système : envoyez un POST à l’adresse de connexion, au format <example></example>. La réponse contient granted à true ou false.",
+    "limit": "C’est l’appareil qui ouvre la porte. MBNFit enregistre l’entrée et l’affiche en rouge sur la page « Accueil & entrées » si l’abonnement est expiré, mais ne verrouille pas la porte lui-même.",
+    "privacy": "Les visages et empreintes restent dans votre appareil. MBNFit ne les demande pas et ignore toute photo jointe : rien de biométrique n’est stocké."
+  },
+  "quote": {
+    "title": "Demander un tarif",
+    "subtitle": "Parlez-nous de votre salle, nous vous rappelons avec une offre adaptée.",
+    "name": "Votre nom",
+    "gym": "Nom de la salle",
+    "phone": "Téléphone ou WhatsApp",
+    "members": "Nombre de membres",
+    "sizes": {
+      "s": "Moins de 150",
+      "m": "150 à 500",
+      "l": "Plus de 500",
+      "multi": "Plusieurs salles"
+    },
+    "message": "Votre besoin (facultatif)",
+    "messagePh": "Ex. : j’ai un lecteur d’empreinte ZKTeco, des cours collectifs…",
+    "send": "Envoyer la demande",
+    "sent": "Demande bien reçue",
+    "sentText": "Nous vous rappelons au numéro indiqué.",
+    "admin": {
+      "nav": "Demandes de tarif",
+      "subtitle": "Demandes envoyées par les salles depuis le site.",
+      "empty": "Aucune demande.",
+      "done": "Contacté",
+      "undo": "Remettre en attente",
+      "waHello": "Bonjour {name}, ici l’équipe MBNFit au sujet de votre demande de tarif pour {gym}."
     }
   }
 }

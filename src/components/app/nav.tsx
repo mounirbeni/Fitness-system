@@ -17,6 +17,9 @@ import {
   CreditCardIcon,
   GlobeIcon,
   LifeBuoyIcon,
+  CalendarDaysIcon,
+  ShoppingBagIcon,
+  ScanFaceIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -34,6 +37,9 @@ const ICONS = {
   billing: CreditCardIcon,
   site: GlobeIcon,
   support: LifeBuoyIcon,
+  classes: CalendarDaysIcon,
+  shop: ShoppingBagIcon,
+  devices: ScanFaceIcon,
 } as const;
 
 export type NavItem = { key: keyof typeof ICONS; href: string; section: "main" | "manage" };

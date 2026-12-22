@@ -78,7 +78,7 @@ export default async function ActivityPage({ searchParams }: PageProps<"/activit
                     </Link>
                   ) : null}
                 </div>
-                <div className="text-right text-xs text-muted-foreground">
+                <div className="text-end text-xs text-muted-foreground">
                   <p className="font-medium text-foreground">{r.actor ?? "—"}</p>
                   <p>{f.dateTime(r.createdAt, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: ctx.gym.timezone })}</p>
                 </div>

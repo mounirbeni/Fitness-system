@@ -53,7 +53,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
   const startsAt = subscriptionStartTime(g, now);
   const paidUntil = new Date(Math.max(g.trialEndsAt.getTime(), g.currentPeriodEnd?.getTime() ?? 0));
   const graceEnd = new Date((g.currentPeriodEnd ?? g.trialEndsAt).getTime() + PAST_DUE_GRACE_DAYS * 86_400_000);
-  const features = ["f1", "f2", "f3", "f4", "f5", "f6"].map((k) => t(`billing.features.${k}`));
+  const features = ["f1", "f2", "f3", "f7", "f8", "f4", "f5", "f6"].map((k) => t(`billing.features.${k}`));
 
   const tone =
     status === "active"
@@ -165,7 +165,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
 
         {/* Plan */}
         <div className="relative overflow-hidden rounded-xl bg-neutral-950 p-6 text-white ring-1 ring-white/10 sm:p-8">
-          <div aria-hidden className="glow-red pointer-events-none absolute -top-24 -right-24 size-72 opacity-60" />
+          <div aria-hidden className="glow-red pointer-events-none absolute -top-24 -end-24 size-72 opacity-60" />
           <div className="relative">
             <p className="text-xs font-semibold tracking-[0.2em] text-red-400 uppercase">{t("billing.planKicker")}</p>
             <h2 className="font-display mt-2 text-3xl leading-none font-extrabold uppercase">MBNFit Pro</h2>

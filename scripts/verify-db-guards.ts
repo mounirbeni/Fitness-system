@@ -23,8 +23,10 @@ if (proxy) {
 }
 
 let failures = 0;
-async function expectBlocked(c: PoolClient, label: string, sql: string, params: unknown[] = []) {
+async function expectBlocked(c: PoolClient, label: string, sql: string, params: unknown[] = [], setup?: [string, unknown[]]) {
   await c.query("BEGIN");
+  // Rows the attempt needs: a failure here is a broken check, not a guard, so it is not caught.
+  if (setup) await c.query(...setup);
   try {
     await c.query(sql, params);
     failures++;
@@ -70,6 +72,23 @@ async function main() {
      SELECT gen_random_uuid(), $1, $2, true, 'manual', received_by FROM payment LIMIT 1`,
     [otherGym, clients[0].id],
   );
+  await expectBlocked(
+    c,
+    "class registration for another gym's client",
+    `WITH k AS (INSERT INTO gym_class (id, gym_id, name, weekday, start_time, duration_min) VALUES (gen_random_uuid(), $1, 'x', 1, '10:00', 60) RETURNING id)
+     INSERT INTO class_booking (id, gym_id, class_id, client_id, held_on) SELECT gen_random_uuid(), $1, k.id, $2, current_date FROM k`,
+    [otherGym, clients[0].id],
+  );
+  const sale = `INSERT INTO product_sale (id, gym_id, receipt_number, items, amount, method, received_by)
+    SELECT 'guard-check', gym_id, -1, '[]', 100, $1, received_by FROM payment LIMIT 1`;
+  await expectBlocked(c, "cash shop sale without an open register", sale, ["cash"]);
+  for (const [label, attempt] of [
+    ["delete a shop sale", `DELETE FROM product_sale WHERE id = 'guard-check'`],
+    ["edit a shop sale amount", `UPDATE product_sale SET amount = 1 WHERE id = 'guard-check'`],
+    ["void a shop sale without a reason", `UPDATE product_sale SET voided_at = now(), voided_by = received_by WHERE id = 'guard-check'`],
+  ]) {
+    await expectBlocked(c, label, attempt, [], [sale, ["card"]]);
+  }
   c.release();
   await pool.end();
   if (failures) {

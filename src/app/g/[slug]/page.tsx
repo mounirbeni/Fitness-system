@@ -314,7 +314,7 @@ export default async function GymSitePage({ params, searchParams }: Props) {
                   {hours.map((h, k) => (
                     <div key={k} className="flex justify-between gap-4 py-2">
                       <dt className={cn(h.value ? "text-muted-foreground" : "font-medium")}>{h.label}</dt>
-                      {h.value ? <dd className="text-right font-medium tabular">{h.value}</dd> : null}
+                      {h.value ? <dd className="text-end font-medium tabular">{h.value}</dd> : null}
                     </div>
                   ))}
                 </dl>
@@ -336,9 +336,9 @@ export default async function GymSitePage({ params, searchParams }: Props) {
                 </p>
               ) : null}
               {site.phone ? (
-                <a href={`tel:${site.phone.replace(/\s+/g, "")}`} className="flex items-center gap-3 hover:text-primary" dir="ltr">
+                <a href={`tel:${site.phone.replace(/\s+/g, "")}`} className="flex items-center gap-3 hover:text-primary">
                   <PhoneIcon className="size-4 shrink-0 text-primary" />
-                  {site.phone}
+                  <bdi dir="ltr">{site.phone}</bdi>
                 </a>
               ) : null}
               {wa ? (
@@ -396,14 +396,14 @@ export default async function GymSitePage({ params, searchParams }: Props) {
             <GymMark site={site} logo={logo} className="size-9 text-lg" />
             <span className={cn("truncate font-display text-xl font-bold tracking-wide", upper)}>{site.name}</span>
           </a>
-          <nav className={cn("ml-6 hidden items-center gap-5 text-sm md:flex", light ? "text-muted-foreground" : "text-sidebar-foreground/70")}>
+          <nav className={cn("ms-6 hidden items-center gap-5 text-sm md:flex", light ? "text-muted-foreground" : "text-sidebar-foreground/70")}>
             {nav.map((n) => (
               <a key={n.href} href={n.href} className={cn("transition-colors", light ? "hover:text-foreground" : "hover:text-white")}>
                 {n.label}
               </a>
             ))}
           </nav>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ms-auto flex items-center gap-2">
             <LocaleSwitcher dark={!light} />
             <ThemeToggle dark={!light} className="max-sm:hidden" />
             {sections.includes("contact") ? (
@@ -486,7 +486,7 @@ export default async function GymSitePage({ params, searchParams }: Props) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="WhatsApp"
-          className="fixed right-4 bottom-4 z-50 grid size-14 place-items-center rounded-full bg-[#25D366] text-white shadow-lg shadow-black/25 transition-transform hover:scale-105 sm:hidden"
+          className="fixed end-4 bottom-4 z-50 grid size-14 place-items-center rounded-full bg-[#25D366] text-white shadow-lg shadow-black/25 transition-transform hover:scale-105 sm:hidden"
         >
           <MessageCircleIcon className="size-6" />
         </a>

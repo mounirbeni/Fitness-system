@@ -49,7 +49,7 @@ export default async function AdminSupportPage({ searchParams }: PageProps<"/adm
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={tk.adminUnread ? "font-semibold" : "font-medium"}>{tk.subject}</span>
                   {tk.adminUnread ? <UnreadDot label={t("adminSupport.unread")} /> : null}
-                  <span className="ml-auto flex items-center gap-2">
+                  <span className="ms-auto flex items-center gap-2">
                     <Pill>{t(`support.categories.${tk.category}`)}</Pill>
                     <StatusPill status={tk.status} label={t(`support.statuses.${tk.status}`)} />
                   </span>

@@ -29,7 +29,7 @@ export function BarChart({
   const active = hover ?? (highlightLast ? data.length - 1 : null);
 
   return (
-    <figure className="relative" aria-label={label}>
+    <figure dir="ltr" className="relative" aria-label={label}>
       <div className="relative flex items-end gap-[2px]" style={{ height }} onMouseLeave={() => setHover(null)}>
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-border" />
         {data.map((d, i) => {
@@ -56,8 +56,8 @@ export function BarChart({
             // Shifted by its own position (0% at the left edge, 100% at the right): never cut off.
             style={{ left: `${((active + 0.5) / data.length) * 100}%`, translate: `${-((active + 0.5) / data.length) * 100}% -100%` }}
           >
-            <span className="text-muted-foreground">{data[active].tooltipLabel ?? data[active].label}</span>{" "}
-            <span className="font-semibold tabular">{data[active].display}</span>
+            <bdi className="text-muted-foreground">{data[active].tooltipLabel ?? data[active].label}</bdi>{" "}
+            <bdi className="font-semibold tabular">{data[active].display}</bdi>
           </div>
         ) : null}
       </div>

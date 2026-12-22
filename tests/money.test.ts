@@ -37,8 +37,8 @@ describe("formatDh", () => {
     expect(formatDh(0)).toBe(sp("0 DH"));
   });
   it("handles signs", () => {
-    expect(formatDh(-15000)).toBe(sp("−150 DH"));
-    expect(formatDh(15000, { sign: true })).toBe(sp("+150 DH"));
+    expect(formatDh(-15000)).toBe(sp("\u200E−150 DH"));
+    expect(formatDh(15000, { sign: true })).toBe(sp("\u200E+150 DH"));
     expect(formatDh(0, { sign: true })).toBe(sp("0 DH"));
     expect(formatDh(123456789)).toBe(sp("1 234 567,89 DH"));
     expect(formatDh(5)).toBe(sp("0,05 DH"));

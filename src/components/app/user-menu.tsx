@@ -25,7 +25,7 @@ export function UserMenu({ name, email, role, isPlatformAdmin }: { name: string;
     .toUpperCase();
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex items-center gap-2 rounded-lg px-1.5 py-1 text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
+      <DropdownMenuTrigger className="flex items-center gap-2 rounded-lg px-1.5 py-1 text-start outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
         <span className="grid size-8 place-items-center rounded-full bg-primary/10 text-xs font-semibold text-primary">{initials}</span>
         <span className="hidden text-sm leading-tight sm:block">
           <span className="block font-medium">{name}</span>
@@ -63,7 +63,7 @@ export function GymSwitcher({ current, gyms }: { current: { id: string; name: st
   const t = useTranslations();
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex w-full items-center gap-2.5 rounded-lg border border-sidebar-border bg-sidebar-accent/40 px-2.5 py-2 text-left outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring">
+      <DropdownMenuTrigger className="flex w-full items-center gap-2.5 rounded-lg border border-sidebar-border bg-sidebar-accent/40 px-2.5 py-2 text-start outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring">
         <span className="grid size-8 shrink-0 place-items-center rounded-md bg-sidebar-primary text-sm font-bold text-sidebar-primary-foreground">
           {current.name.slice(0, 1).toUpperCase()}
         </span>

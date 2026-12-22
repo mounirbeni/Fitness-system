@@ -60,6 +60,7 @@ export async function MemberCard({ gymName, logoUrl, firstName, lastName, member
   return (
     <div className={cn("@container w-full", className)}>
       <div
+        dir="ltr"
         className="relative aspect-[85.6/54] overflow-hidden rounded-[4.2cqw] text-white shadow-[0_2cqw_5cqw_-1.5cqw_rgb(0_0_0/0.45)] [print-color-adjust:exact] print:shadow-none"
         style={{
           backgroundColor: "var(--sidebar)",

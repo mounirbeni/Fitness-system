@@ -1,7 +1,7 @@
 import "server-only";
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import type { Tx } from "@/db";
-import { cashSession, client, payment, plan, subscription, type PaymentMethod } from "@/db/schema/app";
+import { cashSession, client, payment, plan, productSale, subscription, type PaymentMethod } from "@/db/schema/app";
 import { AppError } from "@/lib/errors";
 import { nextCounter } from "@/lib/counters";
 import { addDays, periodEnd } from "@/lib/dates";
@@ -175,11 +175,15 @@ export async function sellSubscriptionTx(
   return sub;
 }
 
-/** Cash expected in a register = opening float + non-voided cash payments. */
+/** Cash expected in a register = opening float + non-voided cash payments and shop sales. */
 export async function expectedCashFor(tx: Tx, sessionId: string, openingFloat: number): Promise<number> {
   const [r] = await tx
     .select({ total: sql<string>`coalesce(sum(${payment.amount}), 0)` })
     .from(payment)
     .where(and(eq(payment.cashSessionId, sessionId), isNull(payment.voidedAt)));
-  return openingFloat + Number(r.total);
+  const [shop] = await tx
+    .select({ total: sql<string>`coalesce(sum(${productSale.amount}), 0)` })
+    .from(productSale)
+    .where(and(eq(productSale.cashSessionId, sessionId), isNull(productSale.voidedAt)));
+  return openingFloat + Number(r.total) + Number(shop.total);
 }

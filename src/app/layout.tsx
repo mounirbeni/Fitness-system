@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow_Condensed, Geist, Geist_Mono } from "next/font/google";
+import { Barlow_Condensed, Cairo, Geist, Geist_Mono } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
+import { DirectionProvider } from "@base-ui/react/direction-provider";
+import { dirOf } from "@/i18n/config";
 import { Toaster } from "@/components/ui/sonner";
 import { ErrorReporter } from "@/components/monitoring/error-reporter";
 import { BRAND } from "@/lib/brand";
@@ -23,6 +25,10 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 /** Condensed athletic display face for headlines and big numbers. */
 const display = Barlow_Condensed({ variable: "--font-display", subsets: ["latin", "latin-ext"], weight: ["600", "700", "800"] });
 
+/** Arabic: one family for text and headlines (declared twice because each instance sets one variable). */
+const arabicSans = Cairo({ variable: "--font-sans", subsets: ["arabic", "latin"], preload: false });
+const arabicDisplay = Cairo({ variable: "--font-display", subsets: ["arabic", "latin"], preload: false });
+
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
   return {
@@ -40,12 +46,15 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getLocale();
+  const dir = dirOf(locale);
+  const fonts = dir === "rtl" ? `${arabicSans.variable} ${arabicDisplay.variable}` : `${geistSans.variable} ${display.variable}`;
   return (
     // `dark` is toggled by COLOR_SCHEME_SCRIPT before paint, hence suppressHydrationWarning.
     <html
       lang={locale}
+      dir={dir}
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${display.variable} h-full antialiased`}
+      className={`${fonts} ${geistMono.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: COLOR_SCHEME_SCRIPT }} />
@@ -53,9 +62,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full flex flex-col">
         <NextIntlClientProvider>
-          {children}
-          <Toaster richColors position="top-center" />
-          <ErrorReporter />
+          <DirectionProvider direction={dir}>
+            {children}
+            <Toaster richColors position="top-center" dir={dir} />
+            <ErrorReporter />
+          </DirectionProvider>
         </NextIntlClientProvider>
       </body>
     </html>

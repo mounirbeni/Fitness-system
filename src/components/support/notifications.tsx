@@ -49,7 +49,7 @@ export function NotificationBell({ items, replies, canSupport }: { items: BellIt
           <Button variant="ghost" size="icon" className="relative" aria-label={t("notifications.title")}>
             <BellIcon className="size-5" />
             {count > 0 ? (
-              <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] leading-none font-bold text-primary-foreground">
+              <span className="absolute -top-0.5 -end-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] leading-none font-bold text-primary-foreground">
                 {count > 9 ? "9+" : count}
               </span>
             ) : null}
@@ -75,7 +75,7 @@ export function NotificationBell({ items, replies, canSupport }: { items: BellIt
                     {!i.read ? <span className="size-2 shrink-0 rounded-full bg-primary" aria-hidden /> : null}
                     <KindPill kind={i.kind} />
                     {i.direct ? <span className="text-[11px] font-medium text-muted-foreground">{t("notifications.direct")}</span> : null}
-                    <span className="ml-auto text-[11px] text-muted-foreground">{f.dateTime(new Date(i.createdAt), { dateStyle: "medium" })}</span>
+                    <span className="ms-auto text-[11px] text-muted-foreground">{f.dateTime(new Date(i.createdAt), { dateStyle: "medium" })}</span>
                   </div>
                   <p className="text-sm font-semibold">{i.title}</p>
                   <p className="text-sm leading-relaxed whitespace-pre-wrap text-muted-foreground">{i.body}</p>

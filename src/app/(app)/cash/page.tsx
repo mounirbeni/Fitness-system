@@ -43,7 +43,7 @@ export default async function CashPage() {
                   <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex size-2.5 rounded-full bg-emerald-500" />
                 </span>
-                <CardTitle>{t("cash.openTitle")}</CardTitle>
+                <CardTitle>{t("cash.openedOk")}</CardTitle>
               </div>
               <CardDescription>{t("cash.openedAt", { time: time(current.openedAt) })}</CardDescription>
             </CardHeader>
@@ -103,13 +103,13 @@ export default async function CashPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
+              <thead className="border-b bg-muted/40 text-start text-xs text-muted-foreground">
                 <tr>
                   <th className="px-4 py-2.5 font-medium">{t("cash.staff")}</th>
                   <th className="px-4 py-2.5 font-medium">{t("cash.period")}</th>
-                  <th className="px-4 py-2.5 text-right font-medium">{t("cash.expected")}</th>
-                  <th className="px-4 py-2.5 text-right font-medium">{t("cash.countedShort")}</th>
-                  <th className="px-4 py-2.5 text-right font-medium">{t("cash.diff")}</th>
+                  <th className="px-4 py-2.5 text-end font-medium">{t("cash.expected")}</th>
+                  <th className="px-4 py-2.5 text-end font-medium">{t("cash.countedShort")}</th>
+                  <th className="px-4 py-2.5 text-end font-medium">{t("cash.diff")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
@@ -117,14 +117,14 @@ export default async function CashPage() {
                   <tr key={h.id}>
                     <td className="px-4 py-2.5 font-medium">{h.openedByName}</td>
                     <td className="px-4 py-2.5 whitespace-nowrap text-muted-foreground">
-                      {time(h.openedAt)} → {h.closedAt ? time(h.closedAt) : <span className="font-medium text-emerald-700">{t("cash.stillOpen")}</span>}
+                      {time(h.openedAt)} {t("common.arrow")} {h.closedAt ? time(h.closedAt) : <span className="font-medium text-emerald-700">{t("cash.stillOpen")}</span>}
                       {h.closingNote ? <p className="text-xs">{h.closingNote}</p> : null}
                     </td>
-                    <td className="px-4 py-2.5 text-right tabular">{h.closedAt || ctx.can("cash.readAll") ? formatDh(h.expectedCash ?? h.openingFloat + h.liveCash) : "—"}</td>
-                    <td className="px-4 py-2.5 text-right tabular">{h.countedCash !== null ? formatDh(h.countedCash) : "—"}</td>
+                    <td className="px-4 py-2.5 text-end tabular">{h.closedAt || ctx.can("cash.readAll") ? formatDh(h.expectedCash ?? h.openingFloat + h.liveCash) : "—"}</td>
+                    <td className="px-4 py-2.5 text-end tabular">{h.countedCash !== null ? formatDh(h.countedCash) : "—"}</td>
                     <td
                       className={cn(
-                        "px-4 py-2.5 text-right font-semibold tabular",
+                        "px-4 py-2.5 text-end font-semibold tabular",
                         h.difference === null ? "text-muted-foreground" : h.difference === 0 ? "text-emerald-700" : "text-red-700",
                       )}
                     >

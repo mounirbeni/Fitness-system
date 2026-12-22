@@ -133,7 +133,7 @@ export default async function ErrorGroupPage({ params }: PageProps<"/admin/error
           </p>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
+              <thead className="border-b bg-muted/40 text-start text-xs text-muted-foreground">
                 <tr>
                   <th className="px-4 py-2 font-medium">{t("errorReports.when")}</th>
                   <th className="px-4 py-2 font-medium">{t("errorReports.page")}</th>

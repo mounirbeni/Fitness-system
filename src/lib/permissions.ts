@@ -30,6 +30,11 @@ export const PERMISSIONS = {
   "settings.manage": ["owner"],
   "billing.manage": ["owner"],
   "expenses.manage": MGMT,
+  /** Timetable is visible to everyone; coaches register members and take attendance. */
+  "classes.attend": ALL,
+  "classes.manage": MGMT,
+  "shop.sell": DESK,
+  "shop.manage": MGMT,
   "support.use": MGMT,
   /** Download members, payments and expenses as CSV. */
   "data.export": MGMT,

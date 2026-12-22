@@ -12,7 +12,7 @@ export const user = pgTable("user", {
   image: text("image"),
   /** Platform-level role: "admin" for platform operators, null for everyone else. Never user-writable. */
   platformRole: text("platform_role"),
-  /** Preferred UI language ("fr" | "en"). */
+  /** Preferred UI language ("fr" | "en" | "ar"). */
   locale: text("locale"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at")

@@ -53,8 +53,8 @@ export function SiteForm({ site, baseUrl, gymPhone }: { site: SiteValues; baseUr
 
       <div className="grid gap-1.5">
         <Label htmlFor="f-slug">{t("site.address")}</Label>
-        <div className="flex items-stretch overflow-hidden rounded-lg border bg-background focus-within:ring-3 focus-within:ring-ring/50">
-          <span className="flex items-center border-r bg-muted px-3 text-xs text-muted-foreground select-none" dir="ltr">
+        <div dir="ltr" className="flex items-stretch overflow-hidden rounded-lg border bg-background focus-within:ring-3 focus-within:ring-ring/50">
+          <span className="flex items-center border-e bg-muted px-3 text-xs text-muted-foreground select-none" dir="ltr">
             {baseUrl.replace(/^https?:\/\//, "")}/g/
           </span>
           <input

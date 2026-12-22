@@ -17,6 +17,7 @@ import { randomToken } from "@/lib/tokens";
 import { activitiesField, optionalEmail, optionalPhone, optionalText, requiredText } from "@/lib/validation";
 import { starterPlansFor } from "@/lib/activities";
 import { getLocale } from "next-intl/server";
+import { LOCALES, baseLocale } from "@/i18n/config";
 import { AppError } from "@/lib/errors";
 
 const TRIAL_DAYS = 14;
@@ -50,7 +51,7 @@ export async function createGymAction(_: ActionResult | null, formData: FormData
     const mine = await getMyGyms(user.id);
     if (mine.filter((m) => m.role === "owner").length >= MAX_GYMS_PER_USER) throw new AppError("gym_limit");
 
-    const locale = await getLocale();
+    const locale = baseLocale(await getLocale());
     const base = slugify(d.name);
     const gymId = await db.transaction(async (tx) => {
       const taken = await tx.select({ id: gym.id }).from(gym).where(eq(gym.slug, base)).limit(1);
@@ -95,7 +96,7 @@ const settingsSchema = z.object({
   phone: optionalPhone,
   email: optionalEmail,
   address: optionalText(200),
-  locale: z.enum(["fr", "en"]),
+  locale: z.enum(LOCALES),
   activities: activitiesField,
   cardQr: z
     .string()

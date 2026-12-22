@@ -57,11 +57,11 @@ function Kpi({
     >
       {featured ? <div aria-hidden className="stripes pointer-events-none absolute inset-0" /> : null}
       <CardContent className="relative flex items-start justify-between gap-3">
-        <div className="min-w-0 space-y-1">
+        <div className="min-w-0 space-y-1 whitespace-nowrap [&>p:not(:nth-child(2))]:whitespace-normal">
           <p className={cn("text-xs font-semibold tracking-wide uppercase", featured ? "text-sidebar-foreground/60" : "text-muted-foreground")}>
             {label}
           </p>
-          <p className={cn("font-display text-3xl leading-tight sm:text-4xl font-bold tracking-tight tabular", featured && "text-white")}>{value}</p>
+          <p className={cn("font-display text-3xl leading-tight sm:text-4xl rtl:text-[1.4rem] rtl:sm:text-[1.6rem] rtl:pt-4 font-bold tracking-tight tabular", featured && "text-white")}>{value}</p>
           {sub ? <p className={cn("text-xs", featured ? "text-sidebar-foreground/60" : "text-muted-foreground")}>{sub}</p> : null}
         </div>
         <span

@@ -6,9 +6,10 @@ import { useRouter } from "next/navigation";
 import { LanguagesIcon } from "lucide-react";
 import { setLocaleAction } from "@/server/actions/auth";
 import { cn } from "@/lib/utils";
+import { LOCALES, baseLocale } from "@/i18n/config";
 
 export function LocaleSwitcher({ className, dark }: { className?: string; dark?: boolean }) {
-  const locale = useLocale();
+  const locale = baseLocale(useLocale());
   const router = useRouter();
   const [pending, start] = useTransition();
   const choose = (l: string) =>
@@ -25,13 +26,14 @@ export function LocaleSwitcher({ className, dark }: { className?: string; dark?:
         className,
       )}
     >
-      <LanguagesIcon className={cn("mx-1 size-3.5", dark ? "text-sidebar-foreground/60" : "text-muted-foreground")} />
-      {(["fr", "en"] as const).map((l) => (
+      <LanguagesIcon className={cn("mx-1 size-3.5 max-sm:hidden", dark ? "text-sidebar-foreground/60" : "text-muted-foreground")} />
+      {LOCALES.map((l) => (
         <button
           key={l}
           type="button"
           onClick={() => choose(l)}
           aria-pressed={locale === l}
+          aria-label={{ fr: "Français", en: "English", ar: "العربية" }[l]}
           className={cn(
             "rounded-md px-2 py-1 uppercase transition-colors",
             locale === l
@@ -43,7 +45,7 @@ export function LocaleSwitcher({ className, dark }: { className?: string; dark?:
                 : "text-muted-foreground hover:text-foreground",
           )}
         >
-          {l}
+          {l === "ar" ? "ع" : l}
         </button>
       ))}
     </div>

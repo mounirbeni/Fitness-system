@@ -102,6 +102,24 @@ export function startOfDayUtc(iso: string, timeZone: string): Date {
   return new Date(guess.getTime() - offsetMs);
 }
 
+/** UTC instant of a local wall-clock time ("HH:MM[:SS]") in `timeZone`. */
+export function zonedToUtc(iso: string, time: string, timeZone: string): Date {
+  const guess = new Date(`${iso}T${time.length === 5 ? `${time}:00` : time}Z`);
+  const local = parts(guess, timeZone);
+  const seconds = guess.getTime() % 60_000;
+  return new Date(guess.getTime() - (new Date(`${local.date}T${local.time}:00Z`).getTime() + seconds - guess.getTime()));
+}
+
+/** ISO weekday: 1 = Monday … 7 = Sunday. */
+export function isoWeekday(iso: string): number {
+  return toUtc(iso).getUTCDay() || 7;
+}
+
+/** Monday of the week containing `iso`. */
+export function weekStart(iso: string): string {
+  return addDays(iso, 1 - isoWeekday(iso));
+}
+
 /** Is "HH:MM" `now` inside [from, to]? Supports overnight windows (22:00 → 02:00). */
 export function inTimeWindow(now: string, from?: string | null, to?: string | null): boolean {
   if (!from || !to) return true;

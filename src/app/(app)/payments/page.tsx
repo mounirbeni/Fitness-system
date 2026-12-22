@@ -13,6 +13,7 @@ import { formatDh } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { pageParam } from "@/lib/validation";
 import { getPaymentTotals, listPayments } from "@/server/queries";
+import { shopTotal } from "@/server/queries/shop";
 
 export async function generateMetadata() {
   const t = await getTranslations();
@@ -40,9 +41,10 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/payment
   const mineOnly = !ctx.can("payments.readAll");
   const pageSize = 50;
   const page = pageParam(sp.page);
-  const [rows, { valid, voided, byMethod }] = await Promise.all([
+  const [rows, { valid, voided, byMethod }, shop] = await Promise.all([
     listPayments(ctx, { from, to, mineOnly, page, pageSize }),
     getPaymentTotals(ctx, { from, to, mineOnly }),
+    shopTotal(ctx, { from, to, mineOnly }),
   ]);
   const pages = Math.max(1, Math.ceil((valid.count + voided.count) / pageSize));
   const period: Record<string, string> = custom ? { from, to } : { range };
@@ -73,7 +75,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/payment
             {t(`payments.ranges.${r}`)}
           </Link>
         ))}
-        <DateRangeForm key={`${from}${to}`} action="/payments" from={from} to={to} max={today} className="sm:ml-2" />
+        <DateRangeForm key={`${from}${to}`} action="/payments" from={from} to={to} max={today} className="sm:ms-2" />
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
@@ -82,6 +84,11 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/payment
             <p className="text-xs text-muted-foreground">{t("payments.total")}</p>
             <p className="text-2xl font-semibold tabular">{formatDh(valid.total)}</p>
             <p className="text-xs text-muted-foreground">{t("payments.countN", { n: valid.count })}</p>
+            {shop > 0 ? (
+              <Link href="/shop" className="text-xs text-primary hover:underline">
+                {t("payments.shopNote", { amount: formatDh(shop) })}
+              </Link>
+            ) : null}
           </CardContent>
         </Card>
         <Card>
@@ -113,14 +120,14 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/payment
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
+              <thead className="border-b bg-muted/40 text-start text-xs text-muted-foreground">
                 <tr>
                   <th className="hidden px-4 py-2.5 font-medium sm:table-cell">N°</th>
                   <th className="hidden px-4 py-2.5 font-medium sm:table-cell">{t("payments.date")}</th>
                   <th className="px-4 py-2.5 font-medium">{t("members.member")}</th>
                   <th className="hidden px-4 py-2.5 font-medium sm:table-cell">{t("sale.method")}</th>
                   <th className="hidden px-4 py-2.5 font-medium md:table-cell">{t("receipt.cashier")}</th>
-                  <th className="px-4 py-2.5 text-right font-medium">{t("payments.amount")}</th>
+                  <th className="px-4 py-2.5 text-end font-medium">{t("payments.amount")}</th>
                   <th className="w-20 px-2" />
                 </tr>
               </thead>
@@ -142,9 +149,9 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/payment
                     </td>
                     <td className="hidden px-4 py-2.5 sm:table-cell">{t(`methods.${r.method}`)}</td>
                     <td className="hidden px-4 py-2.5 md:table-cell">{r.receivedByName}</td>
-                    <td className={cn("px-4 py-2.5 text-right font-medium whitespace-nowrap tabular", r.voidedAt && "line-through")}>{formatDh(r.amount)}</td>
-                    <td className="px-2 py-1.5 text-right whitespace-nowrap">
-                      <Link href={`/print/receipt/${r.id}`} target="_blank" className="mr-1 text-xs text-primary hover:underline">
+                    <td className={cn("px-4 py-2.5 text-end font-medium whitespace-nowrap tabular", r.voidedAt && "line-through")}>{formatDh(r.amount)}</td>
+                    <td className="px-2 py-1.5 text-end whitespace-nowrap">
+                      <Link href={`/print/receipt/${r.id}`} target="_blank" className="me-1 text-xs text-primary hover:underline">
                         {t("payments.receipt")}
                       </Link>
                       {!r.voidedAt && !r.cashClosed && ctx.can("payments.void") ? (

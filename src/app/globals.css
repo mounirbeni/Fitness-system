@@ -284,3 +284,13 @@ details > summary::-webkit-details-marker { display: none; }
 .dark .text-destructive {
   color: var(--destructive-ink, var(--destructive));
 }
+
+/* ── Arabic / right-to-left ─────────────────────────────────────────── */
+/* Letter-spacing breaks the joins between Arabic letters. */
+html[dir="rtl"] body :where(:not([dir="ltr"], [dir="ltr"] *)) { letter-spacing: normal !important; }
+/* Arabic glyphs are taller than the condensed Latin headlines. */
+html[dir="rtl"] .font-display { font-family: var(--font-display), var(--font-sans); line-height: 1.3; }
+/* Icons that point in the reading direction. */
+html[dir="rtl"] :is(.lucide-arrow-right, .lucide-arrow-left, .lucide-chevron-right, .lucide-chevron-left) { scale: -1 1; }
+/* Phones, e-mails, links and times are always written left to right. */
+html[dir="rtl"] :is(input[type="tel"], input[type="email"], input[type="url"], input[type="time"]) { direction: ltr; text-align: right; }

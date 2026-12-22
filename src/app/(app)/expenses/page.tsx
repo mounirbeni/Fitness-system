@@ -10,6 +10,7 @@ import { isIsoMonth, monthRange, shiftMonth, todayIn } from "@/lib/dates";
 import { formatDh } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { getPaymentTotals, listExpenses } from "@/server/queries";
+import { shopTotal } from "@/server/queries/shop";
 
 export async function generateMetadata() {
   const t = await getTranslations();
@@ -25,11 +26,15 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/expense
   const thisMonth = today.slice(0, 7);
   const month = typeof sp.month === "string" && isIsoMonth(sp.month) && sp.month <= thisMonth ? sp.month : thisMonth;
   const range = monthRange(month);
-  const [rows, payments] = await Promise.all([listExpenses(ctx, range), getPaymentTotals(ctx, { ...range, mineOnly: false })]);
+  const [rows, payments, shop] = await Promise.all([
+    listExpenses(ctx, range),
+    getPaymentTotals(ctx, { ...range, mineOnly: false }),
+    shopTotal(ctx, { ...range, mineOnly: false }),
+  ]);
 
   const valid = rows.filter((r) => !r.voidedAt);
   const spent = valid.reduce((a, r) => a + r.amount, 0);
-  const income = payments.valid.total;
+  const income = payments.valid.total + shop;
   const profit = income - spent;
   const byCategory = Object.entries(
     valid.reduce<Record<string, number>>((acc, r) => ({ ...acc, [r.category]: (acc[r.category] ?? 0) + r.amount }), {}),

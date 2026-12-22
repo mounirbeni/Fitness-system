@@ -5,7 +5,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-const LOCALES = ["fr", "en"];
+const LOCALES = ["fr", "en", "ar"];
 const ROOT = join(process.cwd(), "src");
 
 function walk(dir: string): string[] {

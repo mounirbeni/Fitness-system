@@ -24,6 +24,7 @@ export function SettingsForm({ gym }: { gym: { name: string; city: string | null
         <NativeSelect id="f-locale" name="locale" defaultValue={gym.locale}>
           <option value="fr">Français</option>
           <option value="en">English</option>
+          <option value="ar">العربية</option>
         </NativeSelect>
       </Field>
       <Field label={t("common.address")} name="address" defaultValue={gym.address ?? ""} error={fieldErrors.address} className="sm:col-span-2" hint={t("settings.addressHint")} />

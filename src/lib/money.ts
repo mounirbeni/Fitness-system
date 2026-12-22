@@ -39,6 +39,7 @@ export function formatDh(cents: number, opts: { sign?: boolean } = {}): string {
   const abs = Math.abs(Math.round(cents));
   const whole = Math.floor(abs / 100);
   const frac = abs % 100;
-  const prefix = cents < 0 ? "−" : opts.sign && cents > 0 ? "+" : "";
+  // The left-to-right mark keeps the sign before the digits in Arabic text.
+  const prefix = cents < 0 ? "\u200E−" : opts.sign && cents > 0 ? "\u200E+" : "";
   return `${prefix}${group(whole)}${frac ? `,${String(frac).padStart(2, "0")}` : ""}${NBSP}DH`;
 }

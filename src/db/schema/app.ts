@@ -54,6 +54,12 @@ export type BillingStatus = (typeof BILLING_STATUSES)[number];
 export const PAYMENT_METHODS = ["cash", "card", "transfer", "cheque", "other"] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
+export const ENTRY_METHODS = ["qr", "manual", "face", "fingerprint", "device"] as const;
+export type EntryMethod = (typeof ENTRY_METHODS)[number];
+
+export const DEVICE_KINDS = ["zkteco", "hikvision", "other"] as const;
+export type DeviceKind = (typeof DEVICE_KINDS)[number];
+
 export const DURATION_UNITS = ["day", "week", "month", "year"] as const;
 export type DurationUnit = (typeof DURATION_UNITS)[number];
 
@@ -356,6 +362,31 @@ export const expense = pgTable(
 );
 
 /* ------------------------------------------------------------------ */
+/* Access devices (face / fingerprint terminals)                       */
+/* ------------------------------------------------------------------ */
+
+/** A terminal that reports entries. Biometric templates stay in the device: none are ever stored here. */
+export const accessDevice = pgTable(
+  "access_device",
+  {
+    id: id(),
+    gymId: text()
+      .notNull()
+      .references(() => gym.id, { onDelete: "cascade" }),
+    name: text().notNull(),
+    kind: text({ enum: DEVICE_KINDS }).notNull(),
+    /** ZKTeco terminals identify themselves by serial number. */
+    serial: text().unique(),
+    /** SHA-256 of the secret in the connection address (shown once). Unused by ZKTeco. */
+    tokenHash: text().unique(),
+    lastSeenAt: timestamp({ withTimezone: true }),
+    createdBy: text().references(() => user.id),
+    createdAt: createdAt(),
+  },
+  (t) => [index("access_device_gym_idx").on(t.gymId)],
+);
+
+/* ------------------------------------------------------------------ */
 /* Attendance & audit                                                  */
 /* ------------------------------------------------------------------ */
 
@@ -371,7 +402,9 @@ export const attendance = pgTable(
       .references(() => client.id, { onDelete: "cascade" }),
     subscriptionId: text().references(() => subscription.id, { onDelete: "set null" }),
     checkedInAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
-    method: text({ enum: ["qr", "manual"] }).notNull(),
+    method: text({ enum: ENTRY_METHODS }).notNull(),
+    /** Set when the entry came from a face/fingerprint device. */
+    deviceId: text().references(() => accessDevice.id, { onDelete: "set null" }),
     granted: boolean().notNull(),
     denyReason: text(),
     recordedBy: text().references(() => user.id),
@@ -399,6 +432,130 @@ export const auditLog = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index("audit_log_gym_time_idx").on(t.gymId, t.createdAt)],
+);
+
+/* ------------------------------------------------------------------ */
+/* Group classes                                                       */
+/* ------------------------------------------------------------------ */
+
+/** A weekly slot of the timetable (e.g. Zumba, Tuesday 18:30). */
+export const gymClass = pgTable(
+  "gym_class",
+  {
+    id: id(),
+    gymId: text()
+      .notNull()
+      .references(() => gym.id, { onDelete: "cascade" }),
+    name: text().notNull(),
+    activity: text({ enum: ACTIVITY_IDS }),
+    coachId: text().references(() => user.id, { onDelete: "set null" }),
+    /** ISO weekday: 1 = Monday … 7 = Sunday. */
+    weekday: integer().notNull(),
+    /** "HH:MM" in the gym's timezone. */
+    startTime: text().notNull(),
+    durationMin: integer().notNull(),
+    /** null = unlimited. */
+    capacity: integer(),
+    /** Removed from the timetable; past attendance is kept. */
+    archivedAt: timestamp({ withTimezone: true }),
+    createdBy: text().references(() => user.id),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("gym_class_gym_idx").on(t.gymId, t.weekday, t.startTime),
+    check("gym_class_weekday", sql`${t.weekday} BETWEEN 1 AND 7`),
+    check("gym_class_duration_pos", sql`${t.durationMin} > 0`),
+    check("gym_class_capacity_pos", sql`${t.capacity} IS NULL OR ${t.capacity} > 0`),
+  ],
+);
+
+/** A member registered for one occurrence of a class, and whether they came. */
+export const classBooking = pgTable(
+  "class_booking",
+  {
+    id: id(),
+    gymId: text()
+      .notNull()
+      .references(() => gym.id, { onDelete: "cascade" }),
+    classId: text()
+      .notNull()
+      .references(() => gymClass.id, { onDelete: "cascade" }),
+    clientId: text()
+      .notNull()
+      .references(() => client.id, { onDelete: "cascade" }),
+    heldOn: date().notNull(),
+    status: text({ enum: ["booked", "present", "absent"] })
+      .notNull()
+      .default("booked"),
+    recordedBy: text().references(() => user.id),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex("class_booking_uidx").on(t.classId, t.heldOn, t.clientId),
+    index("class_booking_gym_day_idx").on(t.gymId, t.heldOn),
+    index("class_booking_client_idx").on(t.clientId, t.heldOn),
+  ],
+);
+
+/* ------------------------------------------------------------------ */
+/* Shop                                                                */
+/* ------------------------------------------------------------------ */
+
+export const product = pgTable(
+  "product",
+  {
+    id: id(),
+    gymId: text()
+      .notNull()
+      .references(() => gym.id, { onDelete: "cascade" }),
+    name: text().notNull(),
+    price: integer().notNull(),
+    /** null = stock not tracked. */
+    stock: integer(),
+    active: boolean().notNull().default(true),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("product_gym_idx").on(t.gymId, t.name),
+    check("product_price_pos", sql`${t.price} > 0`),
+    check("product_stock_nonneg", sql`${t.stock} IS NULL OR ${t.stock} >= 0`),
+  ],
+);
+
+/** Name and price are copied at sale time: later product edits never change history. */
+export type SaleItem = { productId: string; name: string; price: number; qty: number };
+
+/** Over-the-counter sale. Same rules as payments: numbered, immutable, voided but never deleted. */
+export const productSale = pgTable(
+  "product_sale",
+  {
+    id: id(),
+    gymId: text()
+      .notNull()
+      .references(() => gym.id, { onDelete: "cascade" }),
+    receiptNumber: integer().notNull(),
+    items: jsonb().$type<SaleItem[]>().notNull(),
+    amount: integer().notNull(),
+    method: text({ enum: PAYMENT_METHODS }).notNull(),
+    cashSessionId: text().references(() => cashSession.id),
+    receivedBy: text()
+      .notNull()
+      .references(() => user.id),
+    createdAt: createdAt(),
+    voidedAt: timestamp({ withTimezone: true }),
+    voidedBy: text().references(() => user.id),
+    voidReason: text(),
+  },
+  (t) => [
+    uniqueIndex("product_sale_gym_receipt_uidx").on(t.gymId, t.receiptNumber),
+    index("product_sale_gym_created_idx").on(t.gymId, t.createdAt),
+    index("product_sale_cash_session_idx").on(t.cashSessionId),
+    check("product_sale_amount_pos", sql`${t.amount} > 0`),
+    check("product_sale_cash_needs_session", sql`${t.method} <> 'cash' OR ${t.cashSessionId} IS NOT NULL`),
+  ],
 );
 
 /* ------------------------------------------------------------------ */

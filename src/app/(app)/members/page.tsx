@@ -93,10 +93,10 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
 
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center">
         <form className="relative lg:w-80" role="search">
-          <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <SearchIcon className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           {filter ? <input type="hidden" name="filter" value={filter} /> : null}
           {activity ? <input type="hidden" name="activity" value={activity} /> : null}
-          <Input name="q" defaultValue={q} placeholder={t("members.searchPh")} className="h-9 bg-background pl-8" />
+          <Input name="q" defaultValue={q} placeholder={t("members.searchPh")} className="h-9 bg-background ps-8" />
         </form>
         <div className="flex gap-1 overflow-x-auto pb-1 lg:pb-0">
           {FILTERS.map((fl) => (
@@ -116,7 +116,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
 
       {multiActivity ? (
         <nav aria-label={t("members.byActivity")} className="-mt-1 mb-4 flex items-center gap-1 overflow-x-auto pb-1">
-          <span className="mr-1 shrink-0 text-xs text-muted-foreground">{t("members.byActivity")}</span>
+          <span className="me-1 shrink-0 text-xs text-muted-foreground">{t("members.byActivity")}</span>
           {[null, ...ctx.gym.activities].map((a) => (
             <Link
               key={a ?? "all"}
@@ -149,7 +149,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
+              <thead className="border-b bg-muted/40 text-start text-xs text-muted-foreground">
                 <tr>
                   <th className="px-3 py-2.5 font-medium sm:px-4">{t("members.member")}</th>
                   <th className={cn("px-3 py-2.5 font-medium sm:px-4", withReminders && "max-sm:hidden")}>{t("members.status")}</th>
@@ -177,7 +177,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
                           </span>
                           <span className="block truncate text-xs text-muted-foreground tabular">
                             #{r.memberNumber}
-                            {r.phone ? ` · ${r.phone}` : ""}
+                            {r.phone ? <> · <bdi dir="ltr">{r.phone}</bdi></> : null}
                           </span>
                         </span>
                       </Link>
@@ -204,7 +204,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
                     </td>
                     <td className="hidden px-4 py-2.5 text-muted-foreground lg:table-cell">{r.lastVisit ? f.relativeTime(r.lastVisit) : "—"}</td>
                     {withReminders ? (
-                      <td className="px-2 py-1.5 text-right">
+                      <td className="px-2 py-1.5 text-end">
                         {wa ? (
                           <a
                             href={wa}

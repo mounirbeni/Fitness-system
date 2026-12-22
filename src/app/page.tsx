@@ -121,7 +121,7 @@ function HeroMock({ t }: { t: T }) {
           <div className="space-y-2.5 p-3.5">
             <div className="grid grid-cols-3 gap-2">
               {[
-                ["today", "4 350 DH", true],
+                ["today", formatDh(435000), true],
                 ["active", "312", false],
                 ["inside", "27", false],
               ].map(([k, v, hot]) => (
@@ -158,11 +158,11 @@ function HeroMock({ t }: { t: T }) {
       </div>
 
       {/* Floating access card */}
-      <div className="animate-float absolute -bottom-8 -left-4 w-64 rounded-2xl border border-white/10 bg-white p-3.5 text-neutral-900 shadow-2xl sm:-left-10">
+      <div className="animate-float absolute -bottom-8 -start-4 w-64 rounded-2xl border border-white/10 bg-white p-3.5 text-neutral-900 shadow-2xl sm:-start-10">
         <div className="flex items-center gap-3">
           <span className="relative grid size-11 place-items-center rounded-full bg-gradient-to-br from-neutral-700 to-neutral-900 font-display text-lg font-bold text-white">
             YE
-            <span className="absolute -right-0.5 -bottom-0.5 grid size-5 place-items-center rounded-full bg-emerald-500 ring-2 ring-white">
+            <span className="absolute -end-0.5 -bottom-0.5 grid size-5 place-items-center rounded-full bg-emerald-500 ring-2 ring-white">
               <CheckIcon className="size-3 text-white" strokeWidth={3} />
             </span>
           </span>
@@ -176,7 +176,7 @@ function HeroMock({ t }: { t: T }) {
 
       {/* Floating alert */}
       <div
-        className="animate-float absolute -top-6 -right-3 hidden w-60 rounded-xl border border-red-500/30 bg-neutral-950/95 p-3 text-white shadow-2xl backdrop-blur sm:block"
+        className="animate-float absolute -top-6 -end-3 hidden w-60 rounded-xl border border-red-500/30 bg-neutral-950/95 p-3 text-white shadow-2xl backdrop-blur sm:block"
         style={{ animationDelay: "-3s" }}
       >
         <div className="flex items-start gap-2.5">
@@ -219,7 +219,7 @@ export default async function LandingPage() {
             <a href="#pricing" className="transition-colors hover:text-white">{t("landing.nav.pricing")}</a>
             <a href="#faq" className="transition-colors hover:text-white">{t("landing.nav.faq")}</a>
           </nav>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ms-auto flex items-center gap-2">
             <div className="hidden items-center gap-2 sm:flex">
               <ThemeToggle dark />
               <LocaleSwitcher dark />
@@ -250,8 +250,8 @@ export default async function LandingPage() {
         <section className="relative -mt-16 overflow-hidden bg-neutral-950 pt-16 text-white">
           {/* Phones: a band behind the app preview, so the wide photo is not blown up. Desktop: the full background. */}
           <div aria-hidden className="absolute inset-x-0 bottom-0 h-[32rem] lg:top-0 lg:h-auto">
-            <Image src={dumbbellsPhoto} alt="" fill quality={90} preload sizes="(min-width: 1024px) max(100vw, 1770px), 910px" className="object-cover object-[92%_50%] opacity-90 lg:object-right" />
-            <div className="absolute inset-0 bg-gradient-to-b from-neutral-950 to-transparent to-60% lg:bg-gradient-to-r lg:via-neutral-950/50 lg:to-neutral-950/10 lg:to-100%" />
+            <Image src={dumbbellsPhoto} alt="" fill quality={90} preload sizes="(min-width: 1024px) max(100vw, 1770px), 910px" className="object-cover object-[92%_50%] opacity-90 lg:object-right rtl:-scale-x-100" />
+            <div className="absolute inset-0 bg-gradient-to-b from-neutral-950 to-transparent to-60% lg:bg-gradient-to-r rtl:lg:bg-gradient-to-l lg:via-neutral-950/50 lg:to-neutral-950/10 lg:to-100%" />
           </div>
           <div aria-hidden className="bg-grid absolute inset-0" />
           <div aria-hidden className="absolute -top-40 left-1/2 h-[500px] w-[900px] -translate-x-1/2">
@@ -269,7 +269,7 @@ export default async function LandingPage() {
               </span>
               <h1 className="font-display text-[3.4rem] leading-[0.92] font-extrabold tracking-tight uppercase sm:text-7xl lg:text-[5.4rem]">
                 <span className="rise block [--d:0.12s]">{t("landing.titleA")}</span>
-                <span className="rise block bg-gradient-to-r from-red-500 to-red-600 bg-clip-text text-transparent [--d:0.3s]">{t("landing.titleB")}</span>
+                <span className="rise block bg-gradient-to-r from-red-500 to-red-600 bg-clip-text text-transparent [--d:0.3s] rtl:pb-3">{t("landing.titleB")}</span>
               </h1>
               <p className="rise max-w-xl text-lg leading-relaxed text-white/65 [--d:0.45s]">{t("landing.subtitle")}</p>
               <div className="rise flex flex-wrap items-center gap-3 [--d:0.6s]">
@@ -296,7 +296,7 @@ export default async function LandingPage() {
                 ))}
               </ul>
             </div>
-            <div className="relative lg:pl-6">
+            <div className="relative lg:ps-6">
               <svg aria-hidden viewBox="0 0 440 440" className="light-ring pointer-events-none absolute top-1/2 left-1/2 -z-0 size-[130%] -translate-x-1/2 -translate-y-1/2 overflow-visible opacity-80">
                 <defs>
                   <linearGradient id="ring-g" x1="0" y1="0" x2="1" y2="1">
@@ -368,11 +368,11 @@ export default async function LandingPage() {
                     </span>
                   </Row>
                   <Row label={t("landing.vis.counted")}>
-                    <span className="font-display text-xl font-bold tabular">3 850 DH</span>
+                    <span className="font-display text-xl font-bold tabular">{formatDh(385000)}</span>
                   </Row>
                   <div className="h-px bg-white/10" />
                   <Row label={t("landing.vis.gap")}>
-                    <span className="rounded-md bg-red-600 px-2 py-0.5 font-display text-lg font-bold tabular">−150 DH</span>
+                    <span className="rounded-md bg-red-600 px-2 py-0.5 font-display text-lg font-bold tabular">{formatDh(-15000)}</span>
                   </Row>
                 </div>
               </div>
@@ -405,7 +405,7 @@ export default async function LandingPage() {
               <h3 className="mt-3 font-display text-2xl font-bold uppercase">{t("landing.pillars.debts.title")}</h3>
               <p className="mt-2 text-muted-foreground">{t("landing.pillars.debts.text")}</p>
               <div aria-hidden className="mt-6 rounded-2xl bg-[#efeae2] p-3">
-                <div className="ml-auto max-w-[88%] rounded-xl rounded-tr-sm bg-[#d9fdd3] px-3 py-2 text-[13px] leading-snug text-neutral-800 shadow-sm">
+                <div className="ms-auto max-w-[88%] rounded-xl rounded-se-sm bg-[#d9fdd3] px-3 py-2 text-[13px] leading-snug text-neutral-800 shadow-sm">
                   {t("landing.vis.waMsg")}
                   <span className="mt-1 flex items-center justify-end gap-1 text-[10px] text-neutral-500">
                     22:04 <CheckCheckIcon className="size-3.5 text-sky-500" />
@@ -529,7 +529,7 @@ export default async function LandingPage() {
               <p className="text-lg text-muted-foreground">{t("landing.pricingSubtitle")}</p>
             </div>
             <div className="reveal relative overflow-hidden rounded-3xl bg-neutral-950 p-6 text-white shadow-2xl sm:p-8 ring-1 ring-white/10">
-              <div aria-hidden className="glow-red absolute -top-24 -right-24 size-72 opacity-60" />
+              <div aria-hidden className="glow-red absolute -top-24 -end-24 size-72 opacity-60" />
               <div className="relative">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <p className="font-display text-2xl font-bold uppercase">{t("landing.planName")}</p>
@@ -540,9 +540,14 @@ export default async function LandingPage() {
                     <span className="font-display text-6xl leading-none font-extrabold tabular">{formatDh(price * 100)}</span>
                     <span className="text-sm text-white/50">{t("billing.perMonth")}</span>
                   </p>
-                ) : null}
+                ) : (
+                  <div className="mt-5 space-y-1">
+                    <p className="font-display text-4xl leading-none font-extrabold uppercase">{t("landing.onRequest")}</p>
+                    <p className="text-sm text-white/60">{t("landing.onRequestText")}</p>
+                  </div>
+                )}
                 <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-                  {["f1", "f2", "f3", "f4", "f5", "f6"].map((f) => (
+                  {["f1", "f2", "f3", "f7", "f8", "f4", "f5", "f6"].map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-sm text-white/80">
                       <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-red-600/20 text-red-400">
                         <CheckIcon className="size-3" strokeWidth={3} />
@@ -556,6 +561,12 @@ export default async function LandingPage() {
                   {primaryLabel}
                   <ArrowRightIcon />
                 </Link>
+                <p className="mt-4 text-center text-sm text-white/60">
+                  {price ? `${t("landing.manyGyms")} ` : null}
+                  <Link href="/quote" className="font-semibold text-white underline underline-offset-4 hover:text-red-400">
+                    {t("landing.askQuote")}
+                  </Link>
+                </p>
               </div>
             </div>
           </div>
@@ -569,7 +580,7 @@ export default async function LandingPage() {
               <h2 className="font-display text-4xl font-extrabold tracking-tight uppercase sm:text-5xl">{t("landing.faqTitle")}</h2>
             </div>
             <div className="reveal divide-y rounded-3xl border bg-card">
-              {["1", "7", "2", "3", "4", "5", "6"].map((n) => (
+              {["1", "7", "8", "2", "3", "4", "5", "6"].map((n) => (
                 <details key={n} className="group px-6 py-5 [&[open]_.faq-icon]:rotate-45" name="faq">
                   <summary className="flex cursor-pointer items-center justify-between gap-4 font-semibold">
                     {t(`landing.faq.q${n}`)}
@@ -577,7 +588,7 @@ export default async function LandingPage() {
                       <PlusIcon className="size-4" />
                     </span>
                   </summary>
-                  <p className="mt-3 pr-10 text-muted-foreground">{t(`landing.faq.a${n}`)}</p>
+                  <p className="mt-3 pe-10 text-muted-foreground">{t(`landing.faq.a${n}`)}</p>
                 </details>
               ))}
             </div>
@@ -588,9 +599,9 @@ export default async function LandingPage() {
         <section className="px-6 py-20">
           <div className="reveal relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-red-600 text-white">
             <div aria-hidden className="stripes absolute inset-0" />
-            <div className="relative h-56 sm:h-72 lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-3/5">
+            <div className="relative h-56 sm:h-72 lg:absolute lg:inset-y-0 lg:end-0 lg:h-auto lg:w-3/5">
               <Image src={friendsPhoto} alt="" fill quality={90} placeholder="blur" sizes="(min-width: 1024px) 800px, 100vw" className="object-cover object-[100%_20%]" />
-              <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-red-600 to-transparent to-50% lg:bg-gradient-to-r lg:to-45%" />
+              <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-red-600 to-transparent to-50% lg:bg-gradient-to-r rtl:lg:bg-gradient-to-l lg:to-45%" />
             </div>
             <div className="relative space-y-8 px-6 pt-6 pb-10 sm:px-14 sm:pb-14 lg:max-w-[52%] lg:py-20">
               <div className="space-y-3">

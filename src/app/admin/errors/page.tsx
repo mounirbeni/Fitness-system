@@ -76,17 +76,17 @@ export default async function ErrorReportsPage({ searchParams }: PageProps<"/adm
 
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 w-16 text-xs text-muted-foreground">{t("errorReports.period")}</span>
+            <span className="me-1 w-16 text-xs text-muted-foreground">{t("errorReports.period")}</span>
             {Object.keys(PERIODS).map((p) => chip(filters.period === p, href({ period: p }), t(`errorReports.periods.${p}`)))}
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 w-16 text-xs text-muted-foreground">{t("errorReports.status")}</span>
+            <span className="me-1 w-16 text-xs text-muted-foreground">{t("errorReports.status")}</span>
             {chip(filters.status === "open", href({ status: "open" }), t("errorReports.statuses.open"))}
             {chip(filters.status === "resolved", href({ status: "resolved" }), t("errorReports.statuses.resolved"))}
             {chip(filters.status === "all", href({ status: "all" }), t("errorReports.all"))}
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 w-16 text-xs text-muted-foreground">{t("errorReports.source")}</span>
+            <span className="me-1 w-16 text-xs text-muted-foreground">{t("errorReports.source")}</span>
             {chip(!filters.source, href({ source: null }), t("errorReports.all"))}
             {ERROR_SOURCES.map((s) => chip(filters.source === s, href({ source: s }), t(`errorReports.sources.${s}`)))}
           </div>
@@ -98,12 +98,12 @@ export default async function ErrorReportsPage({ searchParams }: PageProps<"/adm
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
+                <thead className="border-b bg-muted/40 text-start text-xs text-muted-foreground">
                   <tr>
                     <th className="px-4 py-2.5 font-medium">{t("errorReports.error")}</th>
                     <th className="px-4 py-2.5 font-medium">{t("errorReports.where")}</th>
-                    <th className="px-4 py-2.5 text-right font-medium">{t("errorReports.count")}</th>
-                    <th className="px-4 py-2.5 text-right font-medium">{t("errorReports.usersAffected")}</th>
+                    <th className="px-4 py-2.5 text-end font-medium">{t("errorReports.count")}</th>
+                    <th className="px-4 py-2.5 text-end font-medium">{t("errorReports.usersAffected")}</th>
                     <th className="px-4 py-2.5 font-medium">{t("errorReports.lastSeen")}</th>
                     <th className="px-4 py-2.5" />
                   </tr>
@@ -133,15 +133,15 @@ export default async function ErrorReportsPage({ searchParams }: PageProps<"/adm
                         {g.url ?? "—"}
                         {g.route && g.route !== g.url ? <div className="mt-0.5 opacity-70">{g.route}</div> : null}
                       </td>
-                      <td className="px-4 py-3 text-right font-semibold tabular">{g.n}</td>
-                      <td className="px-4 py-3 text-right tabular">{g.users}</td>
+                      <td className="px-4 py-3 text-end font-semibold tabular">{g.n}</td>
+                      <td className="px-4 py-3 text-end tabular">{g.users}</td>
                       <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
                         {f.relativeTime(g.lastSeen)}
                         <div className="text-[11px]">
                           {t("errorReports.firstSeen")}: {f.dateTime(g.firstSeen, { dateStyle: "short" })}
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-4 py-3 text-end">
                         <ResolveButton fingerprint={g.fingerprint} resolved={g.resolved} />
                       </td>
                     </tr>

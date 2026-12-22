@@ -41,14 +41,14 @@ function Choice({ selected, onClick, children, className }: { selected: boolean;
       aria-pressed={selected}
       onClick={onClick}
       className={cn(
-        "relative rounded-xl border bg-card p-2 text-left text-xs font-medium transition-shadow focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+        "relative rounded-xl border bg-card p-2 text-start text-xs font-medium transition-shadow focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
         selected ? "border-foreground/40 shadow-sm ring-1 ring-foreground/20" : "hover:border-foreground/25",
         className,
       )}
     >
       {children}
       {selected ? (
-        <span className="absolute top-1.5 right-1.5 grid size-4 place-items-center rounded-full bg-foreground text-background">
+        <span className="absolute top-1.5 end-1.5 grid size-4 place-items-center rounded-full bg-foreground text-background">
           <CheckIcon className="size-2.5" />
         </span>
       ) : null}
@@ -233,7 +233,7 @@ export function DesignEditor({ slug, initialBrand, initialDesign }: { slug: stri
                       if (p.brand.base) setBase(p.brand.base);
                       setMode(brandMode(p.brand));
                     }}
-                    className={cn("flex items-center gap-1.5 rounded-full border bg-card py-1 pr-2.5 pl-1 text-xs", on ? "ring-2 ring-foreground/30" : "hover:border-foreground/25")}
+                    className={cn("flex items-center gap-1.5 rounded-full border bg-card py-1 pe-2.5 ps-1 text-xs", on ? "ring-2 ring-foreground/30" : "hover:border-foreground/25")}
                   >
                     <span className="flex -space-x-1.5">
                       {[p.brand.primary, p.brand.secondary, p.brand.base].filter(Boolean).map((c, i) => (
@@ -264,7 +264,7 @@ export function DesignEditor({ slug, initialBrand, initialDesign }: { slug: stri
               <p className="text-xs text-muted-foreground">{t("design.backdrop")}</p>
               <div className="flex flex-wrap gap-1.5">
                 {HERO_BACKDROPS.map((b) => (
-                  <Choice key={b} selected={design.backdrop === b} onClick={() => set("backdrop", b)} className="px-3 py-1.5 pr-7">
+                  <Choice key={b} selected={design.backdrop === b} onClick={() => set("backdrop", b)} className="px-3 py-1.5 pe-7">
                     {t(`design.backdrops.${b}`)}
                   </Choice>
                 ))}

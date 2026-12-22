@@ -40,7 +40,7 @@ export function ActivityPicker({
               aria-pressed={on}
               onClick={() => toggle(id)}
               className={cn(
-                "relative flex min-w-0 items-center gap-2 rounded-lg border py-2.5 pr-4 pl-2.5 text-left text-[13px] font-medium sm:text-sm transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+                "relative flex min-w-0 items-center gap-2 rounded-lg border py-2.5 pe-4 ps-2.5 text-start text-[13px] font-medium sm:text-sm transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
                 on ? "border-primary bg-primary/10 text-foreground" : "bg-background text-muted-foreground hover:border-foreground/20 hover:text-foreground",
               )}
             >
@@ -48,7 +48,7 @@ export function ActivityPicker({
                 <ActivityIcon id={id} className="size-4" />
               </span>
               <span className="min-w-0 leading-tight break-words">{t(`activities.${id}`)}</span>
-              {on ? <CheckIcon className="absolute top-1 right-1 size-3.5 text-primary" /> : null}
+              {on ? <CheckIcon className="absolute top-1 end-1 size-3.5 text-primary" /> : null}
             </button>
           );
         })}

@@ -11,6 +11,7 @@ import {
   expense,
   payment,
   plan,
+  productSale,
   staffInvitation,
   staffMember,
   subscription,
@@ -312,10 +313,17 @@ export async function getDashboard(ctx: GymContext) {
   const soon = addDays(today, 7);
   const gymId = ctx.gym.id;
 
-  const notVoided = isNull(payment.voidedAt);
+  /** Everything collected: member payments + shop sales. */
+  const collected = (since: Date) =>
+    db
+      .execute<{ v: string }>(
+        sql`SELECT (SELECT coalesce(sum(amount), 0) FROM payment WHERE gym_id = ${gymId} AND voided_at IS NULL AND created_at >= ${since.toISOString()}::timestamptz)
+          + (SELECT coalesce(sum(amount), 0) FROM product_sale WHERE gym_id = ${gymId} AND voided_at IS NULL AND created_at >= ${since.toISOString()}::timestamptz) AS v`,
+      )
+      .then((r) => r.rows);
   const countersQuery = Promise.all([
-    db.select({ v: sql<string>`coalesce(sum(${payment.amount}),0)` }).from(payment).where(and(eq(payment.gymId, gymId), notVoided, gte(payment.createdAt, dayStart))),
-    db.select({ v: sql<string>`coalesce(sum(${payment.amount}),0)` }).from(payment).where(and(eq(payment.gymId, gymId), notVoided, gte(payment.createdAt, monthStart))),
+    collected(dayStart),
+    collected(monthStart),
     db.select({ v: sql<number>`count(*)::int` }).from(attendance).where(and(eq(attendance.gymId, gymId), eq(attendance.granted, true), gte(attendance.checkedInAt, dayStart))),
     db
       .select({ v: sql<number>`count(DISTINCT ${subscription.clientId})::int` })
@@ -348,8 +356,13 @@ export async function getDashboard(ctx: GymContext) {
 
   const seriesQuery = db.execute<{ day: string; total: string }>(sql`
     SELECT to_char((p.created_at AT TIME ZONE ${tz})::date, 'YYYY-MM-DD') AS day, sum(p.amount) AS total
-    FROM payment p
-    WHERE p.gym_id = ${gymId} AND p.voided_at IS NULL AND p.created_at >= ${seriesStart.toISOString()}::timestamptz
+    FROM (
+      SELECT created_at, amount FROM payment
+      WHERE gym_id = ${gymId} AND voided_at IS NULL AND created_at >= ${seriesStart.toISOString()}::timestamptz
+      UNION ALL
+      SELECT created_at, amount FROM product_sale
+      WHERE gym_id = ${gymId} AND voided_at IS NULL AND created_at >= ${seriesStart.toISOString()}::timestamptz
+    ) p
     GROUP BY 1`);
   const hoursQuery = db.execute<{ h: number; n: number }>(sql`
     SELECT extract(hour FROM a.checked_in_at AT TIME ZONE ${tz})::int AS h, count(*)::int AS n
@@ -517,19 +530,27 @@ export async function getCashOverview(ctx: GymContext) {
       .select({ total: sql<string>`coalesce(sum(${payment.amount}),0)`, count: sql<number>`count(*)::int` })
       .from(payment)
       .where(and(eq(payment.cashSessionId, mine.id), isNull(payment.voidedAt)));
+    const [shopCash] = await db
+      .select({ total: sql<string>`coalesce(sum(${productSale.amount}),0)`, count: sql<number>`count(*)::int` })
+      .from(productSale)
+      .where(and(eq(productSale.cashSessionId, mine.id), isNull(productSale.voidedAt)));
+    const cashIn = Number(cash.total) + Number(shopCash.total);
     // Non-cash payments taken by this person since the register opened (informational).
-    const methods = await db
-      .select({ method: payment.method, total: sql<string>`sum(${payment.amount})` })
-      .from(payment)
-      .where(and(eq(payment.gymId, ctx.gym.id), eq(payment.receivedBy, ctx.user.id), isNull(payment.voidedAt), gte(payment.createdAt, mine.openedAt)))
-      .groupBy(payment.method);
+    const { rows: methods } = await db.execute<{ method: string; total: string }>(sql`
+      SELECT method, sum(amount) AS total FROM (
+        SELECT gym_id, received_by, voided_at, created_at, method, amount FROM payment
+        UNION ALL
+        SELECT gym_id, received_by, voided_at, created_at, method, amount FROM product_sale
+      ) x
+      WHERE gym_id = ${ctx.gym.id} AND received_by = ${ctx.user.id} AND voided_at IS NULL AND created_at >= ${mine.openedAt.toISOString()}::timestamptz
+      GROUP BY method`);
     current = {
       id: mine.id,
       openedAt: mine.openedAt,
       openingFloat: mine.openingFloat,
-      cashIn: Number(cash.total),
-      count: cash.count,
-      expected: mine.openingFloat + Number(cash.total),
+      cashIn,
+      count: cash.count + shopCash.count,
+      expected: mine.openingFloat + cashIn,
       byMethod: methods.map((m) => ({ method: m.method, total: Number(m.total) })),
     };
   }
@@ -546,7 +567,8 @@ export async function getCashOverview(ctx: GymContext) {
       difference: cashSession.difference,
       closingNote: cashSession.closingNote,
       openedByName: sql<string>`${opener}`,
-      liveCash: sql<string>`coalesce((SELECT sum(p.amount) FROM payment p WHERE p.cash_session_id = "cash_session"."id" AND p.voided_at IS NULL), 0)`,
+      liveCash: sql<string>`coalesce((SELECT sum(p.amount) FROM payment p WHERE p.cash_session_id = "cash_session"."id" AND p.voided_at IS NULL), 0)
+        + coalesce((SELECT sum(x.amount) FROM product_sale x WHERE x.cash_session_id = "cash_session"."id" AND x.voided_at IS NULL), 0)`,
     })
     .from(cashSession)
     .where(and(eq(cashSession.gymId, ctx.gym.id), ctx.can("cash.readAll") ? undefined : eq(cashSession.openedBy, ctx.user.id)))
@@ -613,7 +635,8 @@ export async function listStaff(ctx: GymContext) {
       active: staffMember.active,
       createdAt: staffMember.createdAt,
       lastSeen: sql<Date | null>`(SELECT max(s.updated_at) FROM session s WHERE s.user_id = "user"."id")`,
-      monthCollected: sql<string>`coalesce((SELECT sum(p.amount) FROM payment p WHERE p.gym_id = ${ctx.gym.id} AND p.received_by = "user"."id" AND p.voided_at IS NULL AND p.created_at >= ${monthStart}::timestamptz), 0)`,
+      monthCollected: sql<string>`coalesce((SELECT sum(p.amount) FROM payment p WHERE p.gym_id = ${ctx.gym.id} AND p.received_by = "user"."id" AND p.voided_at IS NULL AND p.created_at >= ${monthStart}::timestamptz), 0)
+        + coalesce((SELECT sum(x.amount) FROM product_sale x WHERE x.gym_id = ${ctx.gym.id} AND x.received_by = "user"."id" AND x.voided_at IS NULL AND x.created_at >= ${monthStart}::timestamptz), 0)`,
     })
     .from(staffMember)
     .innerJoin(user, eq(user.id, staffMember.userId))

@@ -92,6 +92,13 @@
       "when": 1797712415361,
       "tag": "0012_gym_brand_and_site_design",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797956819150,
+      "tag": "0013_classes_shop_devices_quotes",
+      "breakpoints": true
     }
   ]
 }
