@@ -877,7 +877,8 @@
     "show": "Show",
     "fromDate": "From",
     "toDate": "To",
-    "arrow": "→"
+    "arrow": "→",
+    "language": "Language"
   },
   "errors": {
     "internal": "Something went wrong. Please try again in a moment.",

@@ -877,7 +877,8 @@
     "show": "Afficher",
     "fromDate": "Du",
     "toDate": "Au",
-    "arrow": "→"
+    "arrow": "→",
+    "language": "Langue"
   },
   "errors": {
     "internal": "Une erreur inattendue est survenue. Réessayez dans un instant.",

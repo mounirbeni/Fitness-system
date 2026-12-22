@@ -877,7 +877,8 @@
     "show": "عرض",
     "fromDate": "من",
     "toDate": "إلى",
-    "arrow": "←"
+    "arrow": "←",
+    "language": "اللغة"
   },
   "errors": {
     "internal": "حدث خطأ غير متوقع. أعد المحاولة بعد لحظات.",
