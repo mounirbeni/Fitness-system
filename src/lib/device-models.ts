@@ -4,7 +4,7 @@ import type { DeviceKind } from "@/db/schema/app";
 /**
  * documented: the manufacturer documents the connection for this model.
  * check: same family or brand, but the menu depends on the exact model and firmware.
- * none: the device only talks to its maker's own software.
+ * none: the brand uses its own protocol or software, which MBNFit does not speak.
  * Nothing here has been tried on real hardware: the page says so.
  */
 export type ModelLevel = "documented" | "check" | "none";
@@ -31,15 +31,20 @@ export const MODEL_GROUPS: readonly ModelGroup[] = [
       "SpeedFace-V3L, SpeedFace-V4L, SpeedFace-V5L, SpeedFace-H5L, SpeedFace M2, SpeedFace M3, SpeedFace M4, SmartAC1, RevFace15, SenseFace 2A, SenseFace 7, MultiBio 800-H, S880, G4, K40, K40 Pro, MB160, MB360, MB460",
     ),
   },
-  { brand: "eSSL", kind: "zkteco", level: "check", models: list("X990, K30, SilkBio, uFace, iFace, MB20") },
+  { brand: "eSSL", kind: "zkteco", level: "check", models: list("X990, X2008, K21, K30, SilkBio, uFace, iFace, MB20, iClock 880") },
+  // Brands built on ZKTeco firmware.
+  { brand: "Identix", kind: "zkteco", level: "check", models: list("K21, X7") },
+  { brand: "FingerTec", kind: "zkteco", level: "check", models: list("AC100C, TA100C, TA200 Plus, R3, Q2i, Face ID 5") },
+  { brand: "Granding", kind: "zkteco", level: "check", models: list("FA210, GT210") },
+  { brand: "BioMax", kind: "zkteco", level: "check", models: list("BM-FA600") },
   // Manufacturer pages list ISAPI for these series.
-  { brand: "Hikvision", kind: "hikvision", level: "documented", models: list("DS-K1T331, DS-K1T341, DS-K1T343, DS-K1A340") },
+  { brand: "Hikvision", kind: "hikvision", level: "documented", models: list("DS-K1T331, DS-K1T341, DS-K1T343, DS-K1T670, DS-K1T681, DS-K1A340") },
   {
     brand: "Hikvision",
     kind: "hikvision",
     level: "check",
     models: list(
-      "DS-K1T201, DS-K1T320, DS-K1T321, DS-K1T342, DS-K1T501, DS-K1T502, DS-K1T604, DS-K1T605, DS-K1T606, DS-K1T607, DS-K1T642, DS-K1T671, DS-K1T672, DS-K1T673, DS-K1T680, DS-K1T690, DS-K1T6QT, DS-K1T8003, DS-K1T804, DS-K1T805, DS-K1T981, DS-K1TA70, DS-K1A802, DS-K1A8503",
+      "DS-K1T201, DS-K1T320, DS-K1T321, DS-K1T342, DS-K1T360, DS-K1T501, DS-K1T502, DS-K1T604, DS-K1T605, DS-K1T606, DS-K1T607, DS-K1T642, DS-K1T671, DS-K1T672, DS-K1T673, DS-K1T680, DS-K1T690, DS-K1T6QT, DS-K1T8003, DS-K1T804, DS-K1T805, DS-K1T981, DS-K1TA70, DS-K1A802, DS-K1A8503",
     ),
   },
   { brand: "Dahua", kind: "dahua", level: "check", models: list("ASI7213S, ASI7213X, ASI7213Y, ASI7213K, ASI7214, ASI3214, ASI6214") },
@@ -47,6 +52,13 @@ export const MODEL_GROUPS: readonly ModelGroup[] = [
   { brand: "Anviz", kind: "anviz", level: "documented", models: list("CrossChex Cloud") },
   { brand: "Akuvox", kind: "akuvox", level: "check", models: list("A08, E16, E18, R20, X915") },
   { brand: "Suprema", kind: null, level: "none", models: list("BioStar 2, BioStation, FaceStation, BioLite, BioEntry") },
+  { brand: "Uniview", kind: null, level: "none", models: list("OET-213H") },
+  { brand: "Matrix", kind: null, level: "none", models: list("COSEC ARGO, COSEC VEGA, COSEC PATH, COSEC DOOR") },
+  { brand: "Virdi", kind: null, level: "none", models: list("AC-7000") },
+  { brand: "Timmy", kind: null, level: "none", models: list("TM-AI07F") },
+  { brand: "Realtime", kind: null, level: "none", models: [] },
+  { brand: "Mantra", kind: null, level: "none", models: [] },
+  { brand: "Secureye", kind: null, level: "none", models: [] },
 ];
 
 const norm = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, "");

@@ -97,6 +97,7 @@ describe("model search", () => {
     expect(findModels("Hikvision ZZ999")).toEqual([{ brand: "Hikvision", model: null, kind: "hikvision", level: "check" }]);
     expect(findModels("Anviz")[0].level).toBe("check");
     expect(top("Suprema FaceStation F2")).toMatchObject({ kind: null, level: "none" });
+    expect(findModels("Mantra MFS100")).toEqual([{ brand: "Mantra", model: null, kind: null, level: "none" }]);
     for (const q of ["", "x", "Nokia 3310", "!!!"]) expect(findModels(q)).toEqual([]);
   });
   it("finds every listed model by its own name", () => {

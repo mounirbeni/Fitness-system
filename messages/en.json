@@ -1398,7 +1398,7 @@
     "kind": "Type",
     "kinds": {
       "kiosk": "Self check-in screen (tablet)",
-      "zkteco": "ZKTeco / eSSL (ADMS)",
+      "zkteco": "ZKTeco / eSSL / Identix / FingerTec (ADMS)",
       "hikvision": "Hikvision",
       "dahua": "Dahua",
       "anviz": "Anviz (CrossChex Cloud)",
@@ -1438,11 +1438,12 @@
       "ph": "E.g. K40, DS-K1T343 or Dahua",
       "documented": "Connection documented by the manufacturer",
       "check": "Depends on the version: check that the device menu offers the connection",
-      "none": "No known direct connection: works only with the maker’s own software",
+      "none": "Not supported for now: this brand uses its own protocol or software",
       "choose": "Type to choose: {kind}",
       "anyModel": "Unlisted model",
       "unknown": "This model isn’t in the list. Look for ADMS, Cloud Server, HTTP Listening or Webhook in the device settings: if one is there, it may be possible to connect it.",
-      "note": "List based on manufacturers’ documentation and technical sources, not tried on the devices themselves. Test the device before buying it or relying on it."
+      "note": "List based on manufacturers’ documentation and technical sources, not tried on the devices themselves. Test the device before buying it or relying on it.",
+      "all": "All brands and models"
     }
   },
   "quote": {

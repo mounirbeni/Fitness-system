@@ -1398,7 +1398,7 @@
     "kind": "Type",
     "kinds": {
       "kiosk": "Écran d’entrée en libre-service (tablette)",
-      "zkteco": "ZKTeco / eSSL (ADMS)",
+      "zkteco": "ZKTeco / eSSL / Identix / FingerTec (ADMS)",
       "hikvision": "Hikvision",
       "dahua": "Dahua",
       "anviz": "Anviz (CrossChex Cloud)",
@@ -1438,11 +1438,12 @@
       "ph": "Ex. : K40, DS-K1T343 ou Dahua",
       "documented": "Connexion documentée par le fabricant",
       "check": "Dépend de la version : vérifiez que le menu de l’appareil propose la connexion",
-      "none": "Aucune connexion directe connue : fonctionne seulement avec le logiciel du fabricant",
+      "none": "Non pris en charge pour l’instant : cette marque utilise son propre protocole ou logiciel",
       "choose": "Type à choisir : {kind}",
       "anyModel": "Modèle non répertorié",
       "unknown": "Ce modèle n’est pas dans la liste. Cherchez ADMS, Cloud Server, HTTP Listening ou Webhook dans les réglages de l’appareil : si l’un d’eux existe, la connexion est peut-être possible.",
-      "note": "Liste établie d’après la documentation des fabricants et des sources techniques, sans essai sur les appareils eux-mêmes. Testez l’appareil avant de l’acheter ou de compter dessus."
+      "note": "Liste établie d’après la documentation des fabricants et des sources techniques, sans essai sur les appareils eux-mêmes. Testez l’appareil avant de l’acheter ou de compter dessus.",
+      "all": "Toutes les marques et modèles"
     }
   },
   "quote": {
