@@ -47,7 +47,18 @@
     "verifyFailedTitle": "Invalid link",
     "verifyFailedText": "This link is invalid or has expired. You can request a new one from your account.",
     "verifyAgain": "Go to my account",
-    "continue": "Continue"
+    "continue": "Continue",
+    "verifyBanner": "Your email address isn’t verified yet.",
+    "verifyNow": "Verify now",
+    "verifyAsk": "Verify your email address",
+    "verifyAskDesc": "Open the link we send to this address. It proves the address is yours and lets you recover your account.",
+    "verifySend": "Send the verification email",
+    "verifySent": "Email sent. Check your inbox and spam folder.",
+    "changeEmail": "Use another address",
+    "changeEmailDesc": "Enter an address you can open. You’ll sign in with it from now on.",
+    "newEmail": "New email address",
+    "changeEmailSubmit": "Save and send the link",
+    "changeEmailBack": "Back"
   },
   "onboarding": {
     "title": "Let’s set up your gym",
@@ -920,7 +931,8 @@
     "device_serial_taken": "This serial number is already registered.",
     "device_limit": "Maximum number of devices reached.",
     "mail_unavailable": "Emails aren’t available right now.",
-    "reset_link_invalid": "This link is invalid or has expired. Request a new one."
+    "reset_link_invalid": "This link is invalid or has expired. Request a new one.",
+    "email_verified": "Your email address is already verified."
   },
   "validation": {
     "required": "Required.",
@@ -1311,11 +1323,7 @@
     "new": "New password",
     "confirm": "Confirm the new password",
     "change": "Change password",
-    "passwordChanged": "Password changed",
-    "verify": "Verify your email address",
-    "verifyDesc": "{email} isn’t verified yet. It lets you recover your account if you forget your password.",
-    "verifySend": "Send the verification email",
-    "verifySent": "Email sent. Check your inbox and spam folder."
+    "passwordChanged": "Password changed"
   },
   "expenses": {
     "subtitle": "What the gym collects, what it spends and what is left.",

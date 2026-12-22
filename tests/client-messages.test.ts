@@ -29,6 +29,14 @@ const isAction = (f: string) => /^\s*["']use server["']/.test(read(f));
 
 function used(file: string, inClient = false, seen = new Set<string>(), out = new Set<string>()) {
   const client = inClient || isClient(file);
+  // A server component may send its own namespaces to the client components it renders.
+  const own = /<ClientMessages namespaces=\{\[([^\]]*)\]/.exec(read(file));
+  if (own && !client && !seen.has(`own|${file}`)) {
+    const has = new Set([...own[1].matchAll(/"(\w+)"/g)].map((x) => x[1]));
+    // Followed separately: files met here still count when another path leads to them.
+    for (const n of used(file, false, new Set([`own|${file}`]))) if (!has.has(n)) out.add(n);
+    return out;
+  }
   const id = `${file}|${client}`;
   if (seen.has(id) || isAction(file)) return out;
   seen.add(id);

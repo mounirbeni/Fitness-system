@@ -47,7 +47,18 @@
     "verifyFailedTitle": "Lien invalide",
     "verifyFailedText": "Ce lien est invalide ou a expiré. Vous pouvez en demander un nouveau depuis votre compte.",
     "verifyAgain": "Aller à mon compte",
-    "continue": "Continuer"
+    "continue": "Continuer",
+    "verifyBanner": "Votre adresse e-mail n’est pas encore vérifiée.",
+    "verifyNow": "Vérifier maintenant",
+    "verifyAsk": "Vérifiez votre adresse e-mail",
+    "verifyAskDesc": "Ouvrez le lien que nous envoyons à cette adresse. Il prouve qu’elle est bien la vôtre et vous permet de récupérer votre compte.",
+    "verifySend": "Envoyer l’e-mail de vérification",
+    "verifySent": "E-mail envoyé. Vérifiez votre boîte de réception et vos spams.",
+    "changeEmail": "Utiliser une autre adresse",
+    "changeEmailDesc": "Saisissez une adresse que vous pouvez consulter. Elle servira désormais à vous connecter.",
+    "newEmail": "Nouvelle adresse e-mail",
+    "changeEmailSubmit": "Enregistrer et envoyer le lien",
+    "changeEmailBack": "Retour"
   },
   "onboarding": {
     "title": "Créons votre salle",
@@ -920,7 +931,8 @@
     "device_serial_taken": "Ce numéro de série est déjà enregistré.",
     "device_limit": "Nombre maximal de lecteurs atteint.",
     "mail_unavailable": "Les e-mails ne sont pas disponibles pour le moment.",
-    "reset_link_invalid": "Ce lien est invalide ou a expiré. Demandez-en un nouveau."
+    "reset_link_invalid": "Ce lien est invalide ou a expiré. Demandez-en un nouveau.",
+    "email_verified": "Votre adresse e-mail est déjà vérifiée."
   },
   "validation": {
     "required": "Champ obligatoire.",
@@ -1311,11 +1323,7 @@
     "new": "Nouveau mot de passe",
     "confirm": "Confirmez le nouveau mot de passe",
     "change": "Changer le mot de passe",
-    "passwordChanged": "Mot de passe modifié",
-    "verify": "Vérifiez votre adresse e-mail",
-    "verifyDesc": "{email} n’est pas encore vérifiée. Elle vous permet de récupérer votre compte si vous oubliez votre mot de passe.",
-    "verifySend": "Envoyer l’e-mail de vérification",
-    "verifySent": "E-mail envoyé. Vérifiez votre boîte de réception et vos spams."
+    "passwordChanged": "Mot de passe modifié"
   },
   "expenses": {
     "subtitle": "Ce que la salle encaisse, ce qu’elle dépense et ce qu’il reste.",

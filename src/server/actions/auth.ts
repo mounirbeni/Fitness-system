@@ -4,7 +4,10 @@ import { headers, cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { APIError } from "better-auth/api";
+import { and, eq, like, ne } from "drizzle-orm";
 import { z } from "zod";
+import { db } from "@/db";
+import { user as userTable, verification } from "@/db/schema/auth";
 import { appUrl, auth } from "@/lib/auth";
 import { runAction, type ActionResult } from "@/lib/action";
 import { AppError } from "@/lib/errors";
@@ -128,6 +131,47 @@ export async function resendVerificationAction(_: ActionResult | null, formData:
     if (user.emailVerified) return;
     await hitRateLimit("resend-verification", user.id, { max: 2, windowSec: 900 });
     await auth.api.sendVerificationEmail({ body: { email: user.email }, headers: await headers() });
+  });
+}
+
+const changeEmailSchema = z.object({
+  email: z.email("v:email").trim().toLowerCase().max(254),
+  password: z.string().min(1).max(128),
+});
+
+/**
+ * Replaces an address that was never verified, then sends the link to the new one.
+ * The password is asked for: whoever holds the address can reset the password.
+ */
+export async function changeEmailAction(_: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  return runAction(changeEmailSchema, formData, async (d) => {
+    const user = await requireUser();
+    if (!mailEnabled) throw new AppError("mail_unavailable");
+    if (user.emailVerified) throw new AppError("email_verified");
+    await hitRateLimit("change-email", user.id, { max: 5, windowSec: 3600 });
+    const h = await headers();
+    try {
+      await auth.api.verifyPassword({ body: { password: d.password }, headers: h });
+    } catch (e) {
+      if (e instanceof APIError && (e.body as { code?: string } | undefined)?.code === "INVALID_PASSWORD") throw new AppError("wrong_password");
+      mapAuthError(e);
+    }
+    if (d.email !== user.email) {
+      await db.transaction(async (tx) => {
+        const [taken] = await tx.select({ id: userTable.id }).from(userTable).where(and(eq(userTable.email, d.email), ne(userTable.id, user.id)));
+        if (taken) throw new AppError("email_taken");
+        const changed = await tx
+          .update(userTable)
+          .set({ email: d.email, updatedAt: new Date() })
+          .where(and(eq(userTable.id, user.id), eq(userTable.emailVerified, false)))
+          .returning({ id: userTable.id });
+        if (changed.length === 0) throw new AppError("email_verified");
+        // Reset links already sent to the old address must stop working.
+        await tx.delete(verification).where(and(eq(verification.value, user.id), like(verification.identifier, "reset-password:%")));
+      });
+    }
+    await auth.api.sendVerificationEmail({ body: { email: d.email }, headers: h });
+    revalidatePath("/", "layout");
   });
 }
 

@@ -10,6 +10,7 @@ import { LocaleSwitcher } from "@/components/app/locale-switcher";
 import { ThemeToggle } from "@/components/app/theme-toggle";
 import { ClientMessages } from "@/i18n/client-messages";
 import { getGymContext, getMyGyms } from "@/lib/context";
+import { VerifyEmailNotice } from "@/components/account/verify-email-notice";
 import { GymThemeStyle } from "@/components/app/gym-theme-style";
 import { ImportantBanner, NotificationBell, type BellItem } from "@/components/support/notifications";
 import { getNotifications } from "@/server/queries/support";
@@ -72,6 +73,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         </aside>
 
         <div className="flex min-w-0 flex-col">
+          <VerifyEmailNotice />
           {!ctx.writable ? (
             <div className="flex items-center justify-center gap-2 bg-destructive px-4 py-2 text-center text-sm font-medium text-white">
               <LockIcon className="size-4" />
