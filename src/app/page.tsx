@@ -213,7 +213,7 @@ export default async function LandingPage() {
           <Link href="/">
             <Logo light />
           </Link>
-          <nav className="hidden items-center gap-6 text-sm text-white/65 md:flex">
+          <nav className="hidden items-center gap-6 text-sm text-white/65 lg:flex">
             <a href="#features" className="transition-colors hover:text-white">{t("landing.nav.features")}</a>
             <a href="#how" className="transition-colors hover:text-white">{t("landing.nav.how")}</a>
             <a href="#pricing" className="transition-colors hover:text-white">{t("landing.nav.pricing")}</a>
@@ -248,8 +248,11 @@ export default async function LandingPage() {
       <main className="flex-1">
         {/* ───────────── Hero ───────────── */}
         <section className="relative -mt-16 overflow-hidden bg-neutral-950 pt-16 text-white">
-          <Image src={dumbbellsPhoto} alt="" fill preload sizes="100vw" className="object-cover object-[70%_50%] opacity-80" />
-          <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-neutral-950 via-neutral-950/50 to-neutral-950/10" />
+          {/* Phones: a band behind the app preview, so the wide photo is not blown up. Desktop: the full background. */}
+          <div aria-hidden className="absolute inset-x-0 bottom-0 h-[32rem] lg:top-0 lg:h-auto">
+            <Image src={dumbbellsPhoto} alt="" fill preload sizes="(min-width: 1024px) max(100vw, 1500px), 750px" className="object-cover object-[78%_50%] opacity-80 lg:object-[70%_50%]" />
+            <div className="absolute inset-0 bg-gradient-to-b from-neutral-950 to-transparent to-60% lg:bg-gradient-to-r lg:via-neutral-950/50 lg:to-neutral-950/10 lg:to-100%" />
+          </div>
           <div aria-hidden className="bg-grid absolute inset-0" />
           <div aria-hidden className="absolute -top-40 left-1/2 h-[500px] w-[900px] -translate-x-1/2">
             <div className="glow-red glow-drift size-full" />
@@ -343,11 +346,14 @@ export default async function LandingPage() {
             <p className="text-lg text-muted-foreground">{t("landing.pillarsSubtitle")}</p>
           </div>
 
-          <div className="mt-12 grid gap-4 lg:grid-cols-6">
+          <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-6">
             {/* Blind cash — large dark */}
-            <article className="reveal relative overflow-hidden rounded-3xl bg-neutral-950 p-7 text-white ring-1 ring-white/10 lg:col-span-4">
-              <Image src={paymentPhoto} alt="" fill sizes="(min-width: 1024px) 800px, 100vw" className="object-cover object-bottom" />
-              <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-neutral-950 from-25% via-neutral-950/70 via-50% to-transparent" />
+            <article className="reveal relative overflow-hidden rounded-3xl bg-neutral-950 p-7 text-white ring-1 ring-white/10 md:col-span-2 lg:col-span-4">
+              {/* Phones: photo on top like the other cards. Desktop: behind the text. */}
+              <div aria-hidden className="relative -mx-7 -mt-7 mb-6 aspect-[16/10] md:aspect-[21/9] lg:absolute lg:inset-0 lg:m-0 lg:aspect-auto">
+                <Image src={paymentPhoto} alt="" fill placeholder="blur" sizes="(min-width: 1024px) 800px, 100vw" className="object-cover object-[50%_65%] lg:object-bottom" />
+                <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 to-transparent to-40% lg:bg-gradient-to-b lg:from-25% lg:via-neutral-950/70 lg:via-50% lg:to-100%" />
+              </div>
               <div aria-hidden className="stripes absolute inset-0" />
               <div className="relative grid gap-8 sm:grid-cols-2">
                 <div className="space-y-3">
@@ -454,7 +460,7 @@ export default async function LandingPage() {
             </article>
 
             {/* Audit log — wide dark red */}
-            <article className="reveal relative overflow-hidden rounded-3xl bg-gradient-to-br from-red-600 to-[#991b1b] p-7 text-white lg:col-span-6">
+            <article className="reveal relative overflow-hidden rounded-3xl bg-gradient-to-br from-red-600 to-[#991b1b] p-7 text-white md:col-span-2 lg:col-span-6">
               <div aria-hidden className="stripes absolute inset-0 opacity-60" />
               <div className="relative grid items-center gap-8 lg:grid-cols-[1fr_1.2fr]">
                 <div className="space-y-3">
@@ -635,7 +641,7 @@ export default async function LandingPage() {
 function CardPhoto({ src }: { src: StaticImageData }) {
   return (
     <div className="relative -mx-7 -mt-7 mb-6 aspect-[16/10] overflow-hidden">
-      <Image src={src} alt="" fill placeholder="blur" sizes="(min-width: 1024px) 370px, 100vw" className="object-cover" />
+      <Image src={src} alt="" fill placeholder="blur" sizes="(min-width: 1024px) 370px, (min-width: 768px) 50vw, 100vw" className="object-cover" />
     </div>
   );
 }

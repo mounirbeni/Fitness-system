@@ -44,10 +44,23 @@ export default async function AuthLayout({ children }: LayoutProps<"/">) {
         <p className="relative mt-10 text-xs text-white/40">{t("auth.side.footer")}</p>
       </aside>
       <main className="flex flex-col p-6 sm:p-10">
-        <div className="flex items-center justify-between">
-          <Link href="/" className="lg:invisible">
-            <Logo />
-          </Link>
+        {/* Phones and tablets: the photo becomes a banner that holds the top bar. */}
+        <div className="relative -mx-6 -mt-6 h-60 overflow-hidden bg-neutral-950 sm:-mx-10 sm:-mt-10 sm:h-80 lg:hidden">
+          <div aria-hidden className="absolute inset-x-0 top-14 bottom-0">
+            <Image src={athletePhoto} alt="" fill sizes="(min-width: 1024px) 1px, 100vw" className="object-cover object-[80%_5%]" />
+            <div className="absolute inset-0 bg-gradient-to-b from-neutral-950 to-transparent to-25%" />
+          </div>
+          <div className="relative flex items-center justify-between px-6 py-4 max-[359px]:px-3 sm:px-10">
+            <Link href="/">
+              <Logo light />
+            </Link>
+            <div className="flex items-center gap-2">
+              <ThemeToggle dark />
+              <LocaleSwitcher dark />
+            </div>
+          </div>
+        </div>
+        <div className="hidden items-center justify-end lg:flex">
           <div className="flex items-center gap-2">
             <ThemeToggle />
             <LocaleSwitcher />
