@@ -1,3 +1,4 @@
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import {
@@ -26,6 +27,13 @@ import { getSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { formatDh } from "@/lib/money";
 import { platformPriceMad } from "@/lib/pricing";
+import classPhoto from "@/assets/photos/class.jpg";
+import coachPhoto from "@/assets/photos/coach.jpg";
+import dumbbellsPhoto from "@/assets/photos/dumbbells.jpg";
+import friendsPhoto from "@/assets/photos/friends.jpg";
+import ownerPhoto from "@/assets/photos/owner.jpg";
+import paymentPhoto from "@/assets/photos/payment.jpg";
+import receptionPhoto from "@/assets/photos/reception.jpg";
 
 type T = Awaited<ReturnType<typeof getTranslations>>;
 
@@ -195,7 +203,7 @@ export default async function LandingPage() {
   const price = platformPriceMad();
   const primaryLabel = session ? t("landing.openApp") : t("landing.ctaLong");
 
-  const redBtn = "h-12 rounded-xl bg-red-600 px-6 text-base font-semibold text-white shadow-[0_10px_30px_-10px_rgb(220_38_38/0.8)] hover:bg-red-500";
+  const redBtn = "h-12 rounded-xl bg-red-600 px-6 text-base font-semibold text-white shadow-[0_10px_30px_-10px_rgb(220_38_38/0.8)] hover:bg-red-500 max-sm:px-3 max-sm:text-sm";
 
   return (
     <div className="flex min-h-svh flex-col bg-background">
@@ -240,6 +248,8 @@ export default async function LandingPage() {
       <main className="flex-1">
         {/* ───────────── Hero ───────────── */}
         <section className="relative -mt-16 overflow-hidden bg-neutral-950 pt-16 text-white">
+          <Image src={dumbbellsPhoto} alt="" fill preload sizes="100vw" className="object-cover object-[70%_50%] opacity-80" />
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-neutral-950 via-neutral-950/50 to-neutral-950/10" />
           <div aria-hidden className="bg-grid absolute inset-0" />
           <div aria-hidden className="absolute -top-40 left-1/2 h-[500px] w-[900px] -translate-x-1/2">
             <div className="glow-red glow-drift size-full" />
@@ -336,6 +346,8 @@ export default async function LandingPage() {
           <div className="mt-12 grid gap-4 lg:grid-cols-6">
             {/* Blind cash — large dark */}
             <article className="reveal relative overflow-hidden rounded-3xl bg-neutral-950 p-7 text-white ring-1 ring-white/10 lg:col-span-4">
+              <Image src={paymentPhoto} alt="" fill sizes="(min-width: 1024px) 800px, 100vw" className="object-cover object-bottom" />
+              <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-neutral-950 from-25% via-neutral-950/70 via-50% to-transparent" />
               <div aria-hidden className="stripes absolute inset-0" />
               <div className="relative grid gap-8 sm:grid-cols-2">
                 <div className="space-y-3">
@@ -343,7 +355,7 @@ export default async function LandingPage() {
                   <h3 className="font-display text-3xl font-bold uppercase">{t("landing.pillars.cash.title")}</h3>
                   <p className="text-white/65">{t("landing.pillars.cash.text")}</p>
                 </div>
-                <div aria-hidden className="space-y-2 self-end rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-sm backdrop-blur">
+                <div aria-hidden className="space-y-2 self-end rounded-2xl border border-white/10 bg-black/45 p-4 text-sm backdrop-blur">
                   <Row label={t("landing.vis.expected")}>
                     <span className="inline-flex items-center gap-1.5 text-white/45">
                       <EyeOffIcon className="size-3.5" />
@@ -362,7 +374,8 @@ export default async function LandingPage() {
             </article>
 
             {/* QR */}
-            <article className="reveal flex flex-col rounded-3xl border bg-card p-7 lg:col-span-2">
+            <article className="reveal flex flex-col overflow-hidden rounded-3xl border bg-card p-7 lg:col-span-2">
+              <CardPhoto src={receptionPhoto} />
               <FeatureIcon icon={QrCodeIcon} />
               <h3 className="mt-3 font-display text-2xl font-bold uppercase">{t("landing.pillars.checkin.title")}</h3>
               <p className="mt-2 text-muted-foreground">{t("landing.pillars.checkin.text")}</p>
@@ -380,7 +393,8 @@ export default async function LandingPage() {
             </article>
 
             {/* Debts / WhatsApp */}
-            <article className="reveal flex flex-col rounded-3xl border bg-card p-7 lg:col-span-2">
+            <article className="reveal flex flex-col overflow-hidden rounded-3xl border bg-card p-7 lg:col-span-2">
+              <CardPhoto src={ownerPhoto} />
               <FeatureIcon icon={BanknoteIcon} />
               <h3 className="mt-3 font-display text-2xl font-bold uppercase">{t("landing.pillars.debts.title")}</h3>
               <p className="mt-2 text-muted-foreground">{t("landing.pillars.debts.text")}</p>
@@ -395,7 +409,8 @@ export default async function LandingPage() {
             </article>
 
             {/* Retention */}
-            <article className="reveal flex flex-col rounded-3xl border bg-card p-7 lg:col-span-2">
+            <article className="reveal flex flex-col overflow-hidden rounded-3xl border bg-card p-7 lg:col-span-2">
+              <CardPhoto src={classPhoto} />
               <FeatureIcon icon={BellRingIcon} />
               <h3 className="mt-3 font-display text-2xl font-bold uppercase">{t("landing.pillars.retention.title")}</h3>
               <p className="mt-2 text-muted-foreground">{t("landing.pillars.retention.text")}</p>
@@ -419,7 +434,8 @@ export default async function LandingPage() {
             </article>
 
             {/* Staff */}
-            <article className="reveal flex flex-col rounded-3xl border bg-card p-7 lg:col-span-2">
+            <article className="reveal flex flex-col overflow-hidden rounded-3xl border bg-card p-7 lg:col-span-2">
+              <CardPhoto src={coachPhoto} />
               <FeatureIcon icon={UsersIcon} />
               <h3 className="mt-3 font-display text-2xl font-bold uppercase">{t("landing.pillars.staff.title")}</h3>
               <p className="mt-2 text-muted-foreground">{t("landing.pillars.staff.text")}</p>
@@ -506,7 +522,7 @@ export default async function LandingPage() {
               <h2 className="font-display text-4xl font-extrabold tracking-tight uppercase sm:text-5xl">{t("landing.pricingTitle")}</h2>
               <p className="text-lg text-muted-foreground">{t("landing.pricingSubtitle")}</p>
             </div>
-            <div className="reveal relative overflow-hidden rounded-3xl bg-neutral-950 p-8 text-white shadow-2xl ring-1 ring-white/10">
+            <div className="reveal relative overflow-hidden rounded-3xl bg-neutral-950 p-6 text-white shadow-2xl sm:p-8 ring-1 ring-white/10">
               <div aria-hidden className="glow-red absolute -top-24 -right-24 size-72 opacity-60" />
               <div className="relative">
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -564,27 +580,28 @@ export default async function LandingPage() {
 
         {/* ───────────── Final CTA ───────────── */}
         <section className="px-6 py-20">
-          <div className="reveal relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-red-600 px-8 py-14 text-white sm:px-14">
+          <div className="reveal relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-red-600 text-white">
             <div aria-hidden className="stripes absolute inset-0" />
-            <div aria-hidden className="absolute -right-20 -bottom-24 size-96 rounded-full bg-black/20 blur-3xl" />
-            <div className="relative grid items-center gap-8 lg:grid-cols-[1.5fr_1fr]">
+            <div className="relative h-56 sm:h-72 lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-3/5">
+              <Image src={friendsPhoto} alt="" fill placeholder="blur" sizes="(min-width: 1024px) 800px, 100vw" className="object-cover object-[50%_30%]" />
+              <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-red-600 to-transparent to-50% lg:bg-gradient-to-r lg:to-45%" />
+            </div>
+            <div className="relative space-y-8 px-6 pt-6 pb-10 sm:px-14 sm:pb-14 lg:max-w-[52%] lg:py-20">
               <div className="space-y-3">
                 <h2 className="font-display text-4xl font-extrabold tracking-tight uppercase sm:text-6xl">{t("landing.finalTitle")}</h2>
                 <p className="text-lg text-white/85">{t("landing.finalText")}</p>
                 <p className="flex items-center gap-2 text-sm text-white/70">
-                  <SmartphoneIcon className="size-4" />
+                  <SmartphoneIcon className="size-4 shrink-0" />
                   {t("landing.devices")}
                 </p>
               </div>
-              <div className="lg:text-right">
-                <Link
-                  href={primaryHref}
-                  className={buttonVariants({ className: "h-14 rounded-xl bg-neutral-950 px-7 text-base font-semibold text-white hover:bg-neutral-800" })}
-                >
-                  {primaryLabel}
-                  <ArrowRightIcon />
-                </Link>
-              </div>
+              <Link
+                href={primaryHref}
+                className={buttonVariants({ className: "h-14 rounded-xl bg-neutral-950 px-7 text-base font-semibold text-white hover:bg-neutral-800 max-sm:w-full max-sm:px-3 max-sm:text-sm" })}
+              >
+                {primaryLabel}
+                <ArrowRightIcon />
+              </Link>
             </div>
           </div>
         </section>
@@ -610,6 +627,15 @@ export default async function LandingPage() {
           </div>
         </div>
       </footer>
+    </div>
+  );
+}
+
+/** Decorative photo across the top of a feature card (the card text says it all, so no alt). */
+function CardPhoto({ src }: { src: StaticImageData }) {
+  return (
+    <div className="relative -mx-7 -mt-7 mb-6 aspect-[16/10] overflow-hidden">
+      <Image src={src} alt="" fill placeholder="blur" sizes="(min-width: 1024px) 370px, 100vw" className="object-cover" />
     </div>
   );
 }

@@ -1,9 +1,11 @@
+import Image from "next/image";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { ShieldCheckIcon, WalletIcon, QrCodeIcon } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { LocaleSwitcher } from "@/components/app/locale-switcher";
 import { ThemeToggle } from "@/components/app/theme-toggle";
+import athletePhoto from "@/assets/photos/athlete.jpg";
 
 export default async function AuthLayout({ children }: LayoutProps<"/">) {
   const t = await getTranslations();
@@ -15,6 +17,8 @@ export default async function AuthLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="grid min-h-svh lg:grid-cols-[1.05fr_1fr]">
       <aside className="relative hidden overflow-hidden bg-neutral-950 p-10 text-white lg:flex lg:flex-col">
+        <Image src={athletePhoto} alt="" fill sizes="(min-width: 1024px) max(100vw, 180vh), 1px" className="object-cover object-[78%_50%]" />
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/65 to-transparent" />
         <div aria-hidden className="bg-grid absolute inset-0" />
         <div aria-hidden className="glow-red absolute -bottom-40 -left-32 size-[560px] opacity-50" />
         <div aria-hidden className="stripes absolute inset-y-0 right-0 w-24 opacity-60" />
