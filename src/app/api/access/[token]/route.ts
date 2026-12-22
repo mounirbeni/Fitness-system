@@ -28,7 +28,8 @@ export async function POST(req: Request, { params }: RouteContext<"/api/access/[
   if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY) return Response.json({ error: "too_large" }, { status: 413 });
   try {
     const found = await findDevice({ token });
-    if (!found) return Response.json({ error: "not_found" }, { status: 404 });
+    // A kiosk key only lets members scan their own code: it cannot report entries by member number.
+    if (!found || found.device.kind === "kiosk") return Response.json({ error: "not_found" }, { status: 404 });
     if (!found.writable) return Response.json({ error: "read_only" }, { status: 403 });
     await hitRateLimit("device", found.device.id, { max: 240, windowSec: 60 });
 

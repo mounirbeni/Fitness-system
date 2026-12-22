@@ -158,7 +158,7 @@
     "cardHint": "Format carte bancaire (CR80). Utilisez « Imprimer » et choisissez « taille réelle ». Réimprimez après un renouvellement.",
     "regenerateQr": "Régénérer le QR code",
     "regenerateQrDesc": "L’ancienne carte ne fonctionnera plus. À utiliser en cas de perte ou de prêt.",
-    "qrRegenerated": "Nouveau QR code généré — pensez à réimprimer la carte",
+    "qrRegenerated": "Nouveau QR code généré — réimprimez la carte ou renvoyez son lien",
     "filters": {
       "all": "Tous",
       "active": "Actifs",
@@ -176,7 +176,9 @@
     "cardDescNoQr": "Toujours à jour : les dates suivent chaque renouvellement.",
     "cardHintNoQr": "Format carte bancaire (CR80). Utilisez « Imprimer » et choisissez « taille réelle ». Réimprimez après un renouvellement.",
     "joined": "Inscrit le",
-    "inactiveHint": "Abonnés en cours qui ne sont pas venus depuis {n} jours. Un petit message suffit souvent à les faire revenir."
+    "inactiveHint": "Abonnés en cours qui ne sont pas venus depuis {n} jours. Un petit message suffit souvent à les faire revenir.",
+    "sendCard": "Envoyer la carte par WhatsApp",
+    "copyCardLink": "Copier le lien de la carte"
   },
   "sale": {
     "title": "Vendre un abonnement",
@@ -418,7 +420,8 @@
     "debt": "Bonjour {name}, ici {gym}. Petit rappel : il reste {amount} à régler sur votre abonnement. Merci et à bientôt à la salle 💪",
     "renewal": "Bonjour {name}, ici {gym}. Votre abonnement se termine le {date}. Passez à l’accueil pour le renouveler sans interruption 💪",
     "inactive": "Bonjour {name}, ici {gym}. Ça fait un moment qu’on ne vous a pas vu à la salle ! Votre abonnement est toujours actif, on vous attend 💪",
-    "expired": "Bonjour {name}, ici {gym}. Votre abonnement s’est terminé le {date}. Passez à l’accueil pour reprendre l’entraînement 💪"
+    "expired": "Bonjour {name}, ici {gym}. Votre abonnement s’est terminé le {date}. Passez à l’accueil pour reprendre l’entraînement 💪",
+    "card": "Bonjour {name}, voici votre carte {gym}. Ouvrez-la à l’entrée et montrez le QR code à l’écran : {url}"
   },
   "receipt": {
     "title": "Reçu de paiement",
@@ -1013,6 +1016,13 @@
       "upcoming": "À venir",
       "expired": "Expiré",
       "none": "Inactif"
+    },
+    "page": {
+      "title": "Ma carte",
+      "show": "Montrez ce code à l’entrée",
+      "days": "{n, plural, =0 {Votre abonnement se termine aujourd’hui} one {# jour restant} other {# jours restants}}",
+      "inactive": "Votre abonnement n’est pas actif",
+      "save": "Gardez cette page sur votre téléphone et ne partagez pas le lien."
     }
   },
   "errorPage": {
@@ -1387,6 +1397,7 @@
     "namePh": "Ex. : Entrée principale",
     "kind": "Type",
     "kinds": {
+      "kiosk": "Écran d’entrée en libre-service (tablette)",
       "zkteco": "ZKTeco (ADMS)",
       "hikvision": "Hikvision",
       "other": "Autre (API)"
@@ -1411,7 +1422,10 @@
     "howHik": "Hikvision : dans HTTP Listening, saisissez l’adresse de connexion affichée à l’ajout du lecteur.",
     "howOther": "Autre système : envoyez un POST à l’adresse de connexion, au format <example></example>. La réponse contient granted à true ou false.",
     "limit": "C’est l’appareil qui ouvre la porte. MBNFit enregistre l’entrée et l’affiche en rouge sur la page « Accueil & entrées » si l’abonnement est expiré, mais ne verrouille pas la porte lui-même.",
-    "privacy": "Les visages et empreintes restent dans votre appareil. MBNFit ne les demande pas et ignore toute photo jointe : rien de biométrique n’est stocké."
+    "privacy": "Les visages et empreintes restent dans votre appareil. MBNFit ne les demande pas et ignore toute photo jointe : rien de biométrique n’est stocké.",
+    "howKiosk": "Écran d’entrée en libre-service : posez une tablette ou un téléphone à l’entrée, ajoutez-le ici, puis scannez le code affiché avec sa caméra. Le membre montre son QR code à l’écran et son entrée s’enregistre sans personne à l’accueil. L’écran enregistre l’entrée mais n’ouvre pas la porte.",
+    "kioskOpenHint": "Scannez ce code avec la caméra de la tablette, ou ouvrez-y l’adresse. Ce code n’est pas une carte de membre.",
+    "kioskOpen": "Ouvrir l’écran sur cet appareil"
   },
   "quote": {
     "title": "Demander un tarif",
@@ -1439,5 +1453,25 @@
       "undo": "Remettre en attente",
       "waHello": "Bonjour {name}, ici l’équipe MBNFit au sujet de votre demande de tarif pour {gym}."
     }
+  },
+  "kiosk": {
+    "title": "Entrée",
+    "ready": "Montrez votre QR code à la caméra",
+    "readyHint": "Ouvrez votre carte sur votre téléphone ou utilisez votre carte imprimée",
+    "welcome": "Bienvenue {name} !",
+    "already": "{name}, votre entrée est déjà enregistrée",
+    "denied": "Entrée refusée",
+    "askDesk": "Merci de contacter la salle",
+    "unknown": "Code inconnu",
+    "until": "Abonnement valable jusqu’au {date}",
+    "sessions": "Séances restantes : {n}",
+    "offline": "Pas de connexion. Réessayez",
+    "cameraError": "Caméra indisponible. Autorisez-la dans les réglages du navigateur",
+    "retry": "Réessayer",
+    "switch": "Changer de caméra",
+    "fullscreen": "Plein écran",
+    "notLinked": "Cet écran n’est pas relié",
+    "notLinkedHint": "Ajoutez un écran depuis la page « Visage & empreinte », puis ouvrez son adresse ici.",
+    "readOnly": "Enregistrement suspendu. Merci de contacter la salle"
   }
 }

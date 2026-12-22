@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { CopyIcon, KeyRoundIcon, PlusIcon, Trash2Icon } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { CopyIcon, ExternalLinkIcon, KeyRoundIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Field, NativeSelect, SubmitButton, useFormAction } from "@/components/forms/form";
@@ -13,10 +13,30 @@ import { DEVICE_KINDS, type DeviceKind } from "@/db/schema/app";
 import { addDeviceAction, removeDeviceAction, rotateDeviceAction } from "@/server/actions/devices";
 
 /** Shown once: only a hash of the key is stored. */
-function Secret({ url }: { url: string }) {
+function Secret({ url, kiosk }: { url: string; kiosk: boolean }) {
   const t = useTranslations();
+  const [qr, setQr] = useState<string | null>(null);
+  useEffect(() => {
+    if (!kiosk) return;
+    let live = true;
+    import("qrcode").then(({ default: QRCode }) => QRCode.toDataURL(url, { margin: 1, width: 440 })).then((d) => live && setQr(d)).catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [kiosk, url]);
   return (
     <div className="grid gap-2">
+      {kiosk ? (
+        <>
+          <p className="text-sm">{t("devices.kioskOpenHint")}</p>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {qr ? <img src={qr} alt={t("devices.secretTitle")} className="mx-auto size-52 rounded-lg border" /> : <div className="mx-auto size-52 rounded-lg border" />}
+          <a href={url} target="_blank" rel="noreferrer" className={buttonVariants({ variant: "outline" })}>
+            <ExternalLinkIcon />
+            {t("devices.kioskOpen")}
+          </a>
+        </>
+      ) : null}
       <div className="flex gap-2">
         <Input readOnly dir="ltr" value={url} aria-label={t("devices.secretTitle")} className="h-9 font-mono text-xs" onFocus={(e) => e.currentTarget.select()} />
         <Button
@@ -37,7 +57,7 @@ function Secret({ url }: { url: string }) {
 export function AddDeviceDialog() {
   const t = useTranslations();
   const [open, setOpen] = useState(false);
-  const [kind, setKind] = useState<DeviceKind>("zkteco");
+  const [kind, setKind] = useState<DeviceKind>("kiosk");
   const [url, setUrl] = useState<string | null>(null);
   const { formProps, pending, fieldErrors } = useFormAction(addDeviceAction, {
     successMessage: t("devices.added"),
@@ -62,7 +82,7 @@ export function AddDeviceDialog() {
             <DialogDescription>{t("devices.addDesc")}</DialogDescription>
           </DialogHeader>
           {url ? (
-            <Secret url={url} />
+            <Secret url={url} kiosk={kind === "kiosk"} />
           ) : (
             <form {...formProps} className="grid gap-4">
               <Field label={t("devices.name")} name="name" required maxLength={60} placeholder={t("devices.namePh")} error={fieldErrors.name} />
@@ -89,7 +109,7 @@ export function AddDeviceDialog() {
   );
 }
 
-export function RotateDeviceButton({ id }: { id: string }) {
+export function RotateDeviceButton({ id, kiosk }: { id: string; kiosk: boolean }) {
   const t = useTranslations();
   const { call, pending } = useCall();
   const [open, setOpen] = useState(false);
@@ -114,7 +134,7 @@ export function RotateDeviceButton({ id }: { id: string }) {
             <DialogDescription>{t("devices.rotateDesc")}</DialogDescription>
           </DialogHeader>
           {url ? (
-            <Secret url={url} />
+            <Secret url={url} kiosk={kiosk} />
           ) : (
             <DialogFooter>
               <Button disabled={pending} onClick={() => call(() => rotateDeviceAction({ id }), { onSuccess: (d) => d && setUrl(d.url) })}>

@@ -158,7 +158,7 @@
     "cardHint": "Bank-card size (CR80). Use “Print” and choose “actual size”. Reprint after a renewal.",
     "regenerateQr": "Regenerate QR code",
     "regenerateQrDesc": "The old card will stop working. Use this if a card is lost or shared.",
-    "qrRegenerated": "New QR code generated — remember to reprint the card",
+    "qrRegenerated": "New QR code generated — reprint the card or resend its link",
     "filters": {
       "all": "All",
       "active": "Active",
@@ -176,7 +176,9 @@
     "cardDescNoQr": "Always up to date: the dates follow every renewal.",
     "cardHintNoQr": "Bank-card size (CR80). Use “Print” and choose “actual size”. Reprint after a renewal.",
     "joined": "Joined",
-    "inactiveHint": "Members with a running subscription who haven’t come for {n} days. A short message is often enough to bring them back."
+    "inactiveHint": "Members with a running subscription who haven’t come for {n} days. A short message is often enough to bring them back.",
+    "sendCard": "Send card via WhatsApp",
+    "copyCardLink": "Copy card link"
   },
   "sale": {
     "title": "Sell a subscription",
@@ -418,7 +420,8 @@
     "debt": "Hello {name}, this is {gym}. A quick reminder: {amount} is still due on your subscription. Thanks, see you at the gym 💪",
     "renewal": "Hello {name}, this is {gym}. Your subscription ends on {date}. Stop by the front desk to renew without interruption 💪",
     "inactive": "Hello {name}, this is {gym}. We haven’t seen you at the gym for a while! Your subscription is still active, come train with us 💪",
-    "expired": "Hello {name}, this is {gym}. Your subscription ended on {date}. Stop by the front desk to get back to training 💪"
+    "expired": "Hello {name}, this is {gym}. Your subscription ended on {date}. Stop by the front desk to get back to training 💪",
+    "card": "Hello {name}, here is your {gym} card. Open it at the entrance and show the QR code to the screen: {url}"
   },
   "receipt": {
     "title": "Payment receipt",
@@ -1013,6 +1016,13 @@
       "upcoming": "Upcoming",
       "expired": "Expired",
       "none": "Inactive"
+    },
+    "page": {
+      "title": "My card",
+      "show": "Show this code at the entrance",
+      "days": "{n, plural, =0 {Your subscription ends today} one {# day left} other {# days left}}",
+      "inactive": "Your subscription isn’t active",
+      "save": "Keep this page on your phone and don’t share the link."
     }
   },
   "errorPage": {
@@ -1387,6 +1397,7 @@
     "namePh": "E.g. Main entrance",
     "kind": "Type",
     "kinds": {
+      "kiosk": "Self check-in screen (tablet)",
       "zkteco": "ZKTeco (ADMS)",
       "hikvision": "Hikvision",
       "other": "Other (API)"
@@ -1411,7 +1422,10 @@
     "howHik": "Hikvision: under HTTP Listening, enter the connection address shown when you add the device.",
     "howOther": "Other system: send a POST to the connection address as <example></example>. The response contains granted, true or false.",
     "limit": "The device opens the door. MBNFit records the entry and shows it in red on the Front desk page if the membership has expired, but doesn’t lock the door itself.",
-    "privacy": "Faces and fingerprints stay in your device. MBNFit doesn’t ask for them and ignores any attached photo: nothing biometric is stored."
+    "privacy": "Faces and fingerprints stay in your device. MBNFit doesn’t ask for them and ignores any attached photo: nothing biometric is stored.",
+    "howKiosk": "Self check-in screen: place a tablet or phone at the entrance, add it here, then scan the code shown with its camera. Members show their QR code to the screen and their entry is recorded with nobody at the desk. The screen records the entry but doesn’t open the door.",
+    "kioskOpenHint": "Scan this code with the tablet’s camera, or open the address on it. This code is not a member card.",
+    "kioskOpen": "Open the screen on this device"
   },
   "quote": {
     "title": "Request a quote",
@@ -1439,5 +1453,25 @@
       "undo": "Back to pending",
       "waHello": "Hello {name}, this is the MBNFit team about your quote request for {gym}."
     }
+  },
+  "kiosk": {
+    "title": "Check-in",
+    "ready": "Show your QR code to the camera",
+    "readyHint": "Open your card on your phone or use your printed card",
+    "welcome": "Welcome {name}!",
+    "already": "{name}, your entry is already recorded",
+    "denied": "Entry denied",
+    "askDesk": "Please contact the gym",
+    "unknown": "Unknown code",
+    "until": "Subscription valid until {date}",
+    "sessions": "Sessions left: {n}",
+    "offline": "No connection. Try again",
+    "cameraError": "Camera unavailable. Allow it in the browser settings",
+    "retry": "Try again",
+    "switch": "Switch camera",
+    "fullscreen": "Full screen",
+    "notLinked": "This screen isn’t connected",
+    "notLinkedHint": "Add a screen from the “Face & fingerprint” page, then open its address here.",
+    "readOnly": "Check-in is paused. Please contact the gym"
   }
 }

@@ -16,6 +16,8 @@ import {
   SubscriptionActions,
   VoidPaymentButton,
 } from "@/components/members/member-actions";
+import { CopyButton } from "@/components/app/copy-button";
+import { appUrl } from "@/lib/auth";
 import { getGymContext } from "@/lib/context";
 import { addDays, diffDays } from "@/lib/dates";
 import { formatDh } from "@/lib/money";
@@ -63,6 +65,9 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
   const daysLeft = current ? Math.max(0, diffDays(today, current.endDate)) : 0;
 
   const wa = whatsappLink(c.phone, t("whatsapp.hello", { name: c.firstName, gym: ctx.gym.name }));
+  // The member opens it on their phone; it stops working when the QR code is regenerated.
+  const cardUrl = ctx.gym.cardQr && !c.archivedAt ? `${appUrl}/c/${c.qrToken}` : null;
+  const waCard = cardUrl ? whatsappLink(c.phone, t("whatsapp.card", { name: c.firstName, gym: ctx.gym.name, url: cardUrl })) : null;
   const waDebt =
     balance > 0 ? whatsappLink(c.phone, t("whatsapp.debt", { name: c.firstName, gym: ctx.gym.name, amount: formatDh(balance) })) : null;
 
@@ -208,10 +213,19 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
           </CardHeader>
           <CardContent className="grid justify-items-center gap-4">
             <MemberCard {...card} className="max-w-sm" />
-            <Link href={`/print/card/${c.id}`} target="_blank" className={buttonVariants({ variant: "outline", size: "sm" })}>
-              <PrinterIcon />
-              {t("members.printCard")}
-            </Link>
+            <div className="flex flex-wrap justify-center gap-2">
+              {waCard ? (
+                <a href={waCard} target="_blank" rel="noreferrer" className={buttonVariants({ size: "sm" })}>
+                  <MessageCircleIcon />
+                  {t("members.sendCard")}
+                </a>
+              ) : null}
+              {cardUrl ? <CopyButton value={cardUrl} label={t("members.copyCardLink")} /> : null}
+              <Link href={`/print/card/${c.id}`} target="_blank" className={buttonVariants({ variant: "outline", size: "sm" })}>
+                <PrinterIcon />
+                {t("members.printCard")}
+              </Link>
+            </div>
           </CardContent>
         </Card>
       </div>

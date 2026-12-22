@@ -21,33 +21,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { MemberAvatar } from "@/components/app/member-avatar";
 import { useErrorMessage } from "@/components/forms/form";
 import { safeAction } from "@/components/forms/safe-action";
+import { beep } from "@/components/checkin/beep";
+import { useQrCamera } from "@/components/checkin/use-qr-camera";
 import { formatDh } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { checkInAction, searchClientsAction, type CheckInResult, type QuickClient } from "@/server/actions/checkin";
-
-type BarcodeDetectorLike = { detect: (src: CanvasImageSource) => Promise<{ rawValue: string }[]> };
-
-/** Short beeps so the desk knows the result without looking. */
-function beep(ok: boolean) {
-  try {
-    const ctx = new AudioContext();
-    const notes = ok ? [880, 1320] : [220, 180];
-    notes.forEach((freq, i) => {
-      const o = ctx.createOscillator();
-      const g = ctx.createGain();
-      o.frequency.value = freq;
-      o.type = ok ? "sine" : "square";
-      g.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.12);
-      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.12 + 0.11);
-      o.connect(g).connect(ctx.destination);
-      o.start(ctx.currentTime + i * 0.12);
-      o.stop(ctx.currentTime + i * 0.12 + 0.12);
-    });
-    setTimeout(() => ctx.close(), 600);
-  } catch {
-    /* audio not available */
-  }
-}
 
 export function CheckInStation() {
   const t = useTranslations();
@@ -100,81 +78,22 @@ export function CheckInStation() {
     [router, errorMessage],
   );
 
-  // Camera scanning: native BarcodeDetector when available, jsQR otherwise.
-  useEffect(() => {
-    if (!camera) return;
-    let stream: MediaStream | null = null;
-    let raf = 0;
-    let stopped = false;
-    const canvas = document.createElement("canvas");
-    const ctx2d = canvas.getContext("2d", { willReadFrequently: true });
-    let detector: BarcodeDetectorLike | null = null;
-    const W = window as unknown as { BarcodeDetector?: new (o: { formats: string[] }) => BarcodeDetectorLike };
-    if (W.BarcodeDetector) {
-      try {
-        detector = new W.BarcodeDetector({ formats: ["qr_code"] });
-      } catch {
-        detector = null;
-      }
-    }
-    let jsQR: typeof import("jsqr").default | null = null;
-
-    const onCode = (value: string) => {
+  useQrCamera({
+    videoRef,
+    enabled: camera,
+    facing: "environment",
+    onReady: () => setCamError(false),
+    onError: () => {
+      setCamError(true);
+      setCamera(false);
+    },
+    onCode: (value) => {
       const now = Date.now();
-      if (value === lastScan.current.value && now - lastScan.current.at < 4000) return;
+      if (busy.current || (value === lastScan.current.value && now - lastScan.current.at < 4000)) return;
       lastScan.current = { value, at: now };
       submit({ token: value });
-    };
-
-    const tick = async () => {
-      if (stopped) return;
-      const v = videoRef.current;
-      if (v && v.readyState >= 2 && !busy.current) {
-        try {
-          if (detector) {
-            const codes = await detector.detect(v);
-            if (codes[0]?.rawValue) onCode(codes[0].rawValue);
-          } else if (ctx2d) {
-            if (!jsQR) jsQR = (await import("jsqr")).default;
-            const w = 480;
-            const h = Math.round((v.videoHeight / v.videoWidth) * w) || 360;
-            canvas.width = w;
-            canvas.height = h;
-            ctx2d.drawImage(v, 0, 0, w, h);
-            const img = ctx2d.getImageData(0, 0, w, h);
-            const code = jsQR(img.data, w, h, { inversionAttempts: "dontInvert" });
-            if (code?.data) onCode(code.data);
-          }
-        } catch {
-          /* keep scanning */
-        }
-      }
-      raf = window.setTimeout(() => requestAnimationFrame(tick), 180) as unknown as number;
-    };
-
-    navigator.mediaDevices
-      ?.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1280 } }, audio: false })
-      .then((s) => {
-        if (stopped) return s.getTracks().forEach((tr) => tr.stop());
-        stream = s;
-        if (videoRef.current) {
-          videoRef.current.srcObject = s;
-          videoRef.current.play().catch(() => {});
-        }
-        setCamError(false);
-        tick();
-      })
-      .catch(() => {
-        setCamError(true);
-        setCamera(false);
-      });
-
-    return () => {
-      stopped = true;
-      clearTimeout(raf);
-      stream?.getTracks().forEach((tr) => tr.stop());
-    };
-  }, [camera, submit]);
+    },
+  });
 
   // Debounced name/phone search. Long tokens (USB scanners type them + Enter) are handled on submit.
   useEffect(() => {

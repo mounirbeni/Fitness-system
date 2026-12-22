@@ -56,7 +56,7 @@ export default async function DevicesPage() {
                   </div>
                   {ctx.writable ? (
                     <div className="flex items-center gap-1.5">
-                      {d.kind === "zkteco" ? null : <RotateDeviceButton id={d.id} />}
+                      {d.kind === "zkteco" ? null : <RotateDeviceButton id={d.id} kiosk={d.kind === "kiosk"} />}
                       <RemoveDeviceButton id={d.id} name={d.name} />
                     </div>
                   ) : null}
@@ -71,6 +71,7 @@ export default async function DevicesPage() {
           <CardTitle>{t("devices.howTitle")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4 text-sm">
+          <p>{t("devices.howKiosk")}</p>
           <ol className="list-decimal space-y-2 ps-5">
             <li>{t("devices.how1")}</li>
             <li>{t.rich("devices.howZk", { host: () => code(new URL(appUrl).hostname) })}</li>

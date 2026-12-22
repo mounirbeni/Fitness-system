@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { CheckCircle2Icon, XCircleIcon } from "lucide-react";
+import { CheckCircle2Icon, TabletSmartphoneIcon, XCircleIcon } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { MemberAvatar } from "@/components/app/member-avatar";
 import { LiveRefresh } from "@/components/checkin/live-refresh";
 import { CheckInStation } from "@/components/checkin/check-in-station";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getGymContext } from "@/lib/context";
 import { listTodayAttendance } from "@/server/queries";
@@ -23,7 +24,18 @@ export default async function CheckInPage() {
   const granted = log.filter((l) => l.granted).length;
   return (
     <div className="space-y-6">
-      <PageHeader title={t("nav.checkin")} description={t("checkin.subtitle")} />
+      <PageHeader
+        title={t("nav.checkin")}
+        description={t("checkin.subtitle")}
+        actions={
+          ctx.can("settings.manage") ? (
+            <Link href="/devices" className={buttonVariants({ variant: "outline", className: "h-9" })}>
+              <TabletSmartphoneIcon />
+              {t("devices.kinds.kiosk")}
+            </Link>
+          ) : null
+        }
+      />
       {live ? <LiveRefresh /> : null}
       <CheckInStation />
       <Card>
