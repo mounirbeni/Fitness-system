@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { requirePagePermission } from "@/lib/context";
 import { formatDh } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { pageParam } from "@/lib/validation";
 import { listAudit } from "@/server/queries";
 
 export async function generateMetadata() {
@@ -21,14 +22,20 @@ export default async function ActivityPage({ searchParams }: PageProps<"/activit
   const f = await getFormatter();
   const sp = await searchParams;
   const severity = typeof sp.severity === "string" ? sp.severity : "";
-  const page = Math.max(1, Number(sp.page) || 1);
+  const page = pageParam(sp.page);
   const rows = await listAudit(ctx, { severity, page });
 
+  const value = (k: string, v: unknown) => {
+    if (MONEY_KEYS.has(k) && typeof v === "number") return formatDh(v);
+    if (k === "category" && t.has(`expenses.categories.${v}`)) return t(`expenses.categories.${v}`);
+    if (k === "method" && t.has(`methods.${v}`)) return t(`methods.${v}`);
+    return String(v);
+  };
   const detail = (m: Record<string, unknown> | null) => {
     if (!m) return null;
     return Object.entries(m)
       .filter(([k, v]) => v !== null && v !== undefined && !["clientId", "receivedBy", "differenceLabel"].includes(k))
-      .map(([k, v]) => `${t.has(`auditKeys.${k}`) ? t(`auditKeys.${k}`) : k}: ${MONEY_KEYS.has(k) && typeof v === "number" ? formatDh(v) : String(v)}`)
+      .map(([k, v]) => `${t.has(`auditKeys.${k}`) ? t(`auditKeys.${k}`) : k}: ${value(k, v)}`)
       .join(" · ");
   };
 

@@ -180,7 +180,7 @@ export async function voidPaymentAction(input: { id: string; reason: string }): 
       if (!p) throw new AppError("not_found");
       if (p.voidedAt) throw new AppError("payment_already_voided");
       if (p.cashSessionId) {
-        const [s] = await tx.select({ closedAt: cashSession.closedAt }).from(cashSession).where(eq(cashSession.id, p.cashSessionId));
+        const [s] = await tx.select({ closedAt: cashSession.closedAt }).from(cashSession).where(eq(cashSession.id, p.cashSessionId)).for("update");
         // Voiding cash from a closed register would silently change a counted till.
         if (s?.closedAt) throw new AppError("payment_in_closed_register");
       }
@@ -231,9 +231,8 @@ export async function closeCashAction(_: ActionResult | null, formData: FormData
   return runAction(z.object({ countedCash: money(), closingNote: optionalText(500) }), formData, async (d) => {
     const ctx = await requireGym("cash.use", { write: true });
     const difference = await db.transaction(async (tx) => {
-      const open = await openCashSessionOf(tx, ctx.gym.id, ctx.user.id);
-      if (!open) throw new AppError("cash_closed");
-      const [s] = await tx.select().from(cashSession).where(eq(cashSession.id, open.id)).for("update");
+      const s = await openCashSessionOf(tx, ctx.gym.id, ctx.user.id);
+      if (!s) throw new AppError("cash_closed");
       const expected = await expectedCashFor(tx, s.id, s.openingFloat);
       const diff = d.countedCash - expected;
       await tx

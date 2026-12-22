@@ -76,3 +76,22 @@ export const optionalActivity = z
   .optional()
   .transform((v) => (v ? v : null))
   .pipe(z.enum(ACTIVITY_IDS).nullable());
+
+/** Page number from a query string: always a sane positive integer (junk like "1e99" or "1.5" never reaches SQL). */
+export function pageParam(v: unknown): number {
+  const n = Math.floor(Number(v));
+  return Number.isFinite(n) ? Math.min(Math.max(n, 1), 100_000) : 1;
+}
+
+/** Escapes LIKE wildcards in user input. */
+export const escapeLike = (s: string) => s.replace(/[%_\\]/g, (m) => "\\" + m);
+
+/**
+ * Digits to look for in stored phone numbers, without the Moroccan prefix, so
+ * "0612…", "+212 612…" and "00212612…" all find the same member. null = not a phone search.
+ */
+export function phoneSearchDigits(q: string): string | null {
+  if (!/^[\d\s+().-]+$/.test(q)) return null;
+  const digits = q.replace(/\D/g, "").replace(/^(?:00212|212|0)(?=\d)/, "");
+  return digits.length >= 3 ? digits : null;
+}

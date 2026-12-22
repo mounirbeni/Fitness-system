@@ -114,3 +114,20 @@ export async function getPublicLogo(slug: string) {
   if (!site?.hasLogo) return null;
   return getGymLogo(site.id);
 }
+
+/** Published landing pages of gyms in good standing, for the sitemap. */
+export async function listPublishedSites() {
+  const rows = await db
+    .select({
+      slug: gym.slug,
+      updatedAt: gymSite.updatedAt,
+      billingStatus: gym.billingStatus,
+      trialEndsAt: gym.trialEndsAt,
+      currentPeriodEnd: gym.currentPeriodEnd,
+    })
+    .from(gymSite)
+    .innerJoin(gym, eq(gym.id, gymSite.gymId))
+    .where(eq(gymSite.enabled, true))
+    .limit(5000);
+  return rows.filter((r) => isGymWritable(r)).map(({ slug, updatedAt }) => ({ slug, updatedAt }));
+}

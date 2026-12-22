@@ -52,8 +52,9 @@ export function BarChart({
         })}
         {active !== null && data[active] ? (
           <div
-            className="pointer-events-none absolute -top-2 z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-md border bg-popover px-2 py-1 text-xs shadow-sm"
-            style={{ left: `${((active + 0.5) / data.length) * 100}%` }}
+            className="pointer-events-none absolute -top-2 z-10 whitespace-nowrap rounded-md border bg-popover px-2 py-1 text-xs shadow-sm"
+            // Shifted by its own position (0% at the left edge, 100% at the right): never cut off.
+            style={{ left: `${((active + 0.5) / data.length) * 100}%`, translate: `${-((active + 0.5) / data.length) * 100}% -100%` }}
           >
             <span className="text-muted-foreground">{data[active].tooltipLabel ?? data[active].label}</span>{" "}
             <span className="font-semibold tabular">{data[active].display}</span>

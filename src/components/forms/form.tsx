@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import type { ActionResult } from "@/lib/action";
 import { formatDh } from "@/lib/money";
+import { safeAction } from "./safe-action";
 
 type FormAction<T> = (prev: ActionResult<T> | null, fd: FormData) => Promise<ActionResult<T>>;
 
@@ -28,7 +29,7 @@ export function useFormAction<T>(
   action: FormAction<T>,
   opts: { onSuccess?: (data: T | undefined) => void; successMessage?: string } = {},
 ) {
-  const [state, formAction, pending] = useActionState<ActionResult<T> | null, FormData>(action, null);
+  const [state, formAction, pending] = useActionState<ActionResult<T> | null, FormData>((prev, fd) => safeAction(() => action(prev, fd)), null);
   const errorMessage = useErrorMessage();
   const handled = useRef<ActionResult<T> | null>(null);
   const { onSuccess, successMessage } = opts;
@@ -47,7 +48,7 @@ export function useFormAction<T>(
   const fieldErrors = state && !state.ok ? (state.fieldErrors ?? {}) : {};
 
   /**
-   * `action` keeps forms working before hydration (progressive enhancement).
+   * `action` lets React queue a submission made before hydration.
    * Once hydrated, `onSubmit` dispatches manually: React then does NOT reset the
    * form, so a validation error never wipes what the user typed.
    */

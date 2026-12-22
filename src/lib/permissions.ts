@@ -31,6 +31,8 @@ export const PERMISSIONS = {
   "billing.manage": ["owner"],
   "expenses.manage": MGMT,
   "support.use": MGMT,
+  /** Download members, payments and expenses as CSV. */
+  "data.export": MGMT,
 } as const satisfies Record<string, readonly StaffRole[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

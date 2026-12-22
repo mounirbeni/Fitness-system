@@ -70,7 +70,9 @@
     "addGym": "Add a gym",
     "platformAdmin": "Platform admin",
     "site": "Landing page",
-    "support": "Support"
+    "support": "Support",
+    "expenses": "Expenses & profit",
+    "account": "My account"
   },
   "dashboard": {
     "hello": "Hello, {name}",
@@ -161,14 +163,17 @@
       "expired": "Expired",
       "debt": "With balance due",
       "frozen": "Frozen",
-      "archived": "Archived"
+      "archived": "Archived",
+      "inactive": "Absent"
     },
     "byActivity": "Activity:",
     "allActivities": "All",
     "cardTitle": "Member card",
     "cardDesc": "Always up to date: the dates follow every renewal. The QR code is for entry.",
     "cardDescNoQr": "Always up to date: the dates follow every renewal.",
-    "cardHintNoQr": "Bank-card size (CR80). Use “Print” and choose “actual size”. Reprint after a renewal."
+    "cardHintNoQr": "Bank-card size (CR80). Use “Print” and choose “actual size”. Reprint after a renewal.",
+    "joined": "Joined",
+    "inactiveHint": "Members with a running subscription who haven’t come for {n} days. A short message is often enough to bring them back."
   },
   "sale": {
     "title": "Sell a subscription",
@@ -405,7 +410,9 @@
     "remindDebt": "Remind via WhatsApp",
     "hello": "Hello {name}, this is {gym}. ",
     "debt": "Hello {name}, this is {gym}. A quick reminder: {amount} is still due on your subscription. Thanks, see you at the gym 💪",
-    "renewal": "Hello {name}, this is {gym}. Your subscription ends on {date}. Stop by the front desk to renew without interruption 💪"
+    "renewal": "Hello {name}, this is {gym}. Your subscription ends on {date}. Stop by the front desk to renew without interruption 💪",
+    "inactive": "Hello {name}, this is {gym}. We haven’t seen you at the gym for a while! Your subscription is still active, come train with us 💪",
+    "expired": "Hello {name}, this is {gym}. Your subscription ended on {date}. Stop by the front desk to get back to training 💪"
   },
   "receipt": {
     "title": "Payment receipt",
@@ -483,6 +490,15 @@
     "site": {
       "updated": "Landing page updated",
       "design_updated": "Design and colours updated"
+    },
+    "expense": {
+      "recorded": "Expense added",
+      "voided": "Expense voided"
+    },
+    "export": {
+      "members": "Member list exported",
+      "payments": "Payments exported",
+      "expenses": "Expenses exported"
     }
   },
   "auditKeys": {
@@ -511,7 +527,9 @@
     "slug": "Address",
     "oldSlug": "Previous address",
     "colors": "Colours",
-    "hero": "Banner"
+    "hero": "Banner",
+    "category": "Category",
+    "rows": "Rows"
   },
   "settings": {
     "subtitle": "Gym details and regional preferences.",
@@ -787,7 +805,11 @@
       "light": "Light",
       "dark": "Dark",
       "system": "Automatic (system)"
-    }
+    },
+    "export": "Export",
+    "show": "Show",
+    "fromDate": "From",
+    "toDate": "To"
   },
   "errors": {
     "internal": "Something went wrong. Please try again in a moment.",
@@ -829,7 +851,11 @@
     "paypal_unavailable": "PayPal isn’t responding right now. Try again in a moment.",
     "activity_in_use": "Can't remove “{activity, select, bodybuilding {Weight training} fitness {Fitness & cardio} crossfit {CrossFit / Cross-training} boxing {Boxing} kickboxing_mma {Kickboxing & MMA} martial_arts {Martial arts} yoga {Yoga} pilates {Pilates} dance {Dance & Zumba} cycling {Indoor cycling} swimming {Swimming & aqua} kids {Kids} other {{activity}}}”: an active plan still uses it. Deactivate that plan first.",
     "activity_not_offered": "Your gym doesn't offer this activity. Add it in settings first.",
-    "slug_taken": "This address is already used by another gym."
+    "slug_taken": "This address is already used by another gym.",
+    "network": "Can’t connect. Check your internet, then try again.",
+    "app_updated": "The app has been updated. Refresh the page to continue.",
+    "wrong_password": "The current password is incorrect.",
+    "date_in_future": "The date can’t be in the future."
   },
   "validation": {
     "required": "Required.",
@@ -846,7 +872,8 @@
     "password_min": "At least 8 characters.",
     "activities_required": "Pick at least one activity.",
     "slug": "Invalid address: 3 to 40 letters, digits or dashes.",
-    "instagram": "Invalid Instagram account."
+    "instagram": "Invalid Instagram account.",
+    "password_match": "The two passwords don’t match."
   },
   "themes": {
     "emerald": "Emerald",
@@ -1199,5 +1226,47 @@
     "previewHint": "Preview of your page with the settings shown.",
     "desktop": "Desktop",
     "mobile": "Mobile"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "This page doesn’t exist or has moved."
+  },
+  "account": {
+    "profile": "Profile",
+    "password": "Password",
+    "passwordDesc": "Your other devices will be signed out.",
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "Confirm the new password",
+    "change": "Change password",
+    "passwordChanged": "Password changed"
+  },
+  "expenses": {
+    "subtitle": "What the gym collects, what it spends and what is left.",
+    "income": "Collected",
+    "spent": "Spent",
+    "profit": "Profit",
+    "add": "Add an expense",
+    "addDesc": "Rent, salaries, electricity… The cash register amount isn’t changed.",
+    "added": "Expense added",
+    "category": "Category",
+    "addedBy": "Added by",
+    "byCategory": "By category",
+    "none": "No expenses this month.",
+    "voidTitle": "Void this expense?",
+    "voidDesc": "The {amount} expense will no longer count in the profit. It stays visible and the action is logged.",
+    "voided": "Expense voided",
+    "categories": {
+      "rent": "Rent",
+      "salaries": "Salaries",
+      "utilities": "Water, electricity, internet",
+      "equipment": "Equipment",
+      "maintenance": "Maintenance & repairs",
+      "cleaning": "Cleaning",
+      "marketing": "Advertising",
+      "taxes": "Taxes",
+      "supplies": "Supplies",
+      "other": "Other"
+    }
   }
 }

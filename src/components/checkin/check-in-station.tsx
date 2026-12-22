@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { MemberAvatar } from "@/components/app/member-avatar";
 import { useErrorMessage } from "@/components/forms/form";
+import { safeAction } from "@/components/forms/safe-action";
 import { formatDh } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { checkInAction, searchClientsAction, type CheckInResult, type QuickClient } from "@/server/actions/checkin";
@@ -61,7 +62,11 @@ export function CheckInStation() {
   const [query, setQuery] = useState("");
   const [found, setFound] = useState<{ q: string; items: QuickClient[] }>({ q: "", items: [] });
   // Results are tagged with their query, so stale or out-of-order responses are never shown.
-  const matches = found.q === query.trim() ? found.items : [];
+  const trimmed = query.trim();
+  const searched = found.q !== "" && found.q === trimmed;
+  const matches = searched ? found.items : [];
+  // One digit is enough: member numbers start at 1.
+  const searchable = (trimmed.length >= 2 || /^\d$/.test(trimmed)) && trimmed.length <= 40;
   const videoRef = useRef<HTMLVideoElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const lastScan = useRef<{ value: string; at: number }>({ value: "", at: 0 });
@@ -74,7 +79,7 @@ export function CheckInStation() {
       setError(null);
       start(async () => {
         try {
-          const res = await checkInAction(input);
+          const res = await safeAction(() => checkInAction(input));
           if (res.ok && res.data) {
             setResult(res.data);
             beep(res.data.granted);
@@ -173,22 +178,31 @@ export function CheckInStation() {
 
   // Debounced name/phone search. Long tokens (USB scanners type them + Enter) are handled on submit.
   useEffect(() => {
-    const q = query.trim();
-    if (q.length < 2 || q.length > 40) return;
+    if (!searchable) return;
     const id = setTimeout(async () => {
-      const res = await searchClientsAction({ q });
-      if (res.ok && res.data) setFound({ q, items: res.data });
+      const res = await safeAction(() => searchClientsAction({ q: trimmed }));
+      if (res.ok && res.data) setFound({ q: trimmed, items: res.data });
     }, 220);
     return () => clearTimeout(id);
-  }, [query]);
+  }, [trimmed, searchable]);
 
-  function onSubmitInput(e: React.FormEvent) {
+  async function onSubmitInput(e: React.FormEvent) {
     e.preventDefault();
-    const q = query.trim();
-    if (!q) return;
+    if (!trimmed) return;
     // QR tokens are long base64url strings; anything else is a search.
-    if (/^[A-Za-z0-9_-]{24,}$/.test(q)) submit({ token: q });
-    else if (matches.length === 1) submit({ clientId: matches[0].id });
+    if (/^[A-Za-z0-9_-]{24,}$/.test(trimmed)) return submit({ token: trimmed });
+    let items = matches;
+    if (!searched) {
+      // Enter pressed before the debounced search answered.
+      if (!searchable) return;
+      const res = await safeAction(() => searchClientsAction({ q: trimmed }));
+      if (!res.ok) return setError(errorMessage(res));
+      items = res.data ?? [];
+      setFound({ q: trimmed, items });
+    }
+    const exact = items.filter((m) => String(m.memberNumber) === trimmed.replace("#", ""));
+    if (items.length === 1) submit({ clientId: items[0].id });
+    else if (exact.length === 1) submit({ clientId: exact[0].id });
   }
 
   const granted = result?.granted;
@@ -271,6 +285,8 @@ export function CheckInStation() {
                 </li>
               ))}
             </ul>
+          ) : searched && searchable ? (
+            <p className="text-sm text-muted-foreground">{t("members.noResults")}</p>
           ) : null}
         </CardContent>
       </Card>

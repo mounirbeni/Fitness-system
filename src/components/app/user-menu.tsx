@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { LogOutIcon, PlusIcon, CheckIcon, ChevronsUpDownIcon, ShieldIcon } from "lucide-react";
+import { LogOutIcon, PlusIcon, UserIcon, CheckIcon, ChevronsUpDownIcon, ShieldIcon } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -40,6 +40,10 @@ export function UserMenu({ name, email, role, isPlatformAdmin }: { name: string;
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
+        <DropdownMenuItem render={<Link href="/account" />}>
+          <UserIcon />
+          {t("nav.account")}
+        </DropdownMenuItem>
         {isPlatformAdmin ? (
           <DropdownMenuItem render={<Link href="/admin" />}>
             <ShieldIcon />

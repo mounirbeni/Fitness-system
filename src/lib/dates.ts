@@ -72,6 +72,21 @@ export function periodEnd(start: string, value: number, unit: DurationUnit): str
   }
 }
 
+/** First and last day of a "YYYY-MM" month. */
+export function monthRange(month: string): { from: string; to: string } {
+  const from = `${month}-01`;
+  return { from, to: addDays(addMonthsClamped(from, 1), -1) };
+}
+
+/** "YYYY-MM" shifted by n months. */
+export function shiftMonth(month: string, n: number): string {
+  return addMonthsClamped(`${month}-01`, n).slice(0, 7);
+}
+
+export function isIsoMonth(s: string): boolean {
+  return /^20\d{2}-(0[1-9]|1[0-2])$/.test(s);
+}
+
 /** Whole days from a to b (b - a). */
 export function diffDays(a: string, b: string): number {
   return Math.round((toUtc(b).getTime() - toUtc(a).getTime()) / 86_400_000);

@@ -28,13 +28,17 @@ export async function paidForSubscription(tx: Tx, subscriptionId: string): Promi
   return Number(r.total);
 }
 
-/** The open cash register of this staff member, if any. */
+/**
+ * The open cash register of this staff member, if any. Row-locked, so a payment
+ * and the closing count can never overlap (the count would miss that payment).
+ */
 export async function openCashSessionOf(tx: Tx, gymId: string, userId: string) {
   const [s] = await tx
     .select()
     .from(cashSession)
     .where(and(eq(cashSession.gymId, gymId), eq(cashSession.openedBy, userId), isNull(cashSession.closedAt)))
-    .limit(1);
+    .limit(1)
+    .for("update");
   return s ?? null;
 }
 

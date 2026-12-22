@@ -118,7 +118,15 @@ export function PaymentDialog({
   });
   return (
     <>
-      <Button variant="outline" className="h-9" onClick={() => setOpen(true)}>
+      <Button
+        variant="outline"
+        className="h-9"
+        onClick={() => {
+          // Debts change while the page stays open (sale, payment): always start from the current one.
+          setSubId(withDue[0]?.id ?? "");
+          setOpen(true);
+        }}
+      >
         <BanknoteIcon />
         {t("payments.record")}
       </Button>

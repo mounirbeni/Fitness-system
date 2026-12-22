@@ -1,6 +1,6 @@
 import "server-only";
 import type { ActivityId } from "@/lib/activities";
-import { and, asc, desc, eq, gte, isNull, lt, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, isNull, lt, lte, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { user } from "@/db/schema/auth";
 import {
@@ -8,6 +8,7 @@ import {
   auditLog,
   cashSession,
   client,
+  expense,
   payment,
   plan,
   staffInvitation,
@@ -16,13 +17,29 @@ import {
 } from "@/db/schema/app";
 import { addDays, startOfDayUtc, todayIn } from "@/lib/dates";
 import type { GymContext } from "@/lib/context";
+import { escapeLike, pageParam, phoneSearchDigits } from "@/lib/validation";
 
 export type ClientStatus = "active" | "expiring" | "expired" | "frozen" | "upcoming" | "none" | "archived";
+
+/** SQL: amount due per member of a gym (one pass over the tables, for lists and totals). */
+const dueByClient = (gymId: string) => sql`
+  SELECT s.client_id, sum(greatest(s.price - coalesce(p.paid, 0), 0)) AS due
+  FROM subscription s
+  LEFT JOIN (
+    SELECT subscription_id, sum(amount) AS paid FROM payment
+    WHERE gym_id = ${gymId} AND voided_at IS NULL AND subscription_id IS NOT NULL
+    GROUP BY 1
+  ) p ON p.subscription_id = s.id
+  WHERE s.gym_id = ${gymId} AND s.status <> 'canceled'
+  GROUP BY 1`;
 
 /** SQL: amount still due on a subscription row (aliased `s`). */
 const dueOf = (subAlias: string) => sql.raw(`greatest(${subAlias}.price - coalesce((
   SELECT sum(p.amount) FROM payment p WHERE p.subscription_id = ${subAlias}.id AND p.voided_at IS NULL
 ), 0), 0)`);
+
+/** Members with a running subscription who haven't come for this many days need a nudge. */
+export const INACTIVE_DAYS = 14;
 
 /* -------------------------------------------------------------------------- */
 /* Members list                                                               */
@@ -41,27 +58,29 @@ export type ClientRow = {
   endDate: string | null;
   balance: number;
   lastVisit: Date | null;
+  createdAt: Date;
 };
 
 export async function listClients(
   ctx: GymContext,
-  opts: { q?: string; filter?: string; activity?: ActivityId | null; page?: number; pageSize?: number },
+  opts: { q?: string; filter?: string; activity?: ActivityId | null; page?: number; pageSize?: number; /** Every match (export). */ all?: boolean },
 ): Promise<{ rows: ClientRow[]; total: number }> {
   const today = todayIn(ctx.gym.timezone);
   const soon = addDays(today, 7);
-  const pageSize = Math.min(Math.max(opts.pageSize ?? 25, 1), 100);
-  const page = Math.max(opts.page ?? 1, 1);
+  const pageSize = opts.all ? 50_000 : Math.min(Math.max(opts.pageSize ?? 25, 1), 100);
+  const page = opts.all ? 1 : pageParam(opts.page);
   const q = (opts.q ?? "").trim().slice(0, 80);
 
-  const digits = q.replace(/[^\d+]/g, "");
-  const phoneClause = digits.length >= 3 ? sql`OR c.phone LIKE ${"%" + digits + "%"}` : sql``;
+  const phone = phoneSearchDigits(q);
+  const phoneClause = phone ? sql`OR c.phone LIKE ${"%" + phone + "%"}` : sql``;
+  const like = `%${escapeLike(q)}%`;
   const search = q
     ? sql`AND (
-        (c.first_name || ' ' || c.last_name) ILIKE ${"%" + q + "%"}
-        OR (c.last_name || ' ' || c.first_name) ILIKE ${"%" + q + "%"}
+        (c.first_name || ' ' || c.last_name) ILIKE ${like}
+        OR (c.last_name || ' ' || c.first_name) ILIKE ${like}
         ${phoneClause}
-        OR c.member_number::text = ${q}
-        OR c.national_id ILIKE ${q}
+        OR c.member_number::text = ${q.replace(/^#/, "")}
+        OR c.national_id ILIKE ${escapeLike(q)}
       )`
     : sql``;
 
@@ -79,7 +98,12 @@ export async function listClients(
     expiring: sql`AND status = 'expiring'`,
     expired: sql`AND status IN ('expired','none')`,
     frozen: sql`AND status = 'frozen'`,
-    debt: sql`AND balance > 0`,
+    debt: sql`AND id IN (SELECT client_id FROM due WHERE due > 0)`,
+    inactive: sql`AND status IN ('active','expiring') AND start_date <= ${addDays(today, -INACTIVE_DAYS)}::date
+      AND NOT EXISTS (
+        SELECT 1 FROM attendance a
+        WHERE a.client_id = rows.id AND a.granted AND a.checked_in_at >= now() - make_interval(days => ${INACTIVE_DAYS})
+      )`,
     archived: sql`AND status = 'archived'`,
   };
   const filter = filters[opts.filter ?? ""] ?? sql`AND status <> 'archived'`;
@@ -93,28 +117,40 @@ export async function listClients(
       )`
     : sql``;
 
+  // Status is needed for every member, but balances and last visits are only
+  // computed for the page shown (one grouped pass when all of them are needed).
+  const wholeGym = opts.all || opts.filter === "debt";
+  const balance = wholeGym
+    ? sql`coalesce((SELECT d.due FROM due d WHERE d.client_id = page.id), 0)`
+    : sql`coalesce((SELECT sum(${dueOf("s")}) FROM subscription s WHERE s.gym_id = ${ctx.gym.id} AND s.client_id = page.id AND s.status <> 'canceled'), 0)`;
   const base = sql`
-    WITH rows AS (
+    WITH ${wholeGym ? sql`due AS MATERIALIZED (${dueByClient(ctx.gym.id)}),` : sql``}
+    rows AS (
       SELECT c.id, c.member_number, c.first_name, c.last_name, c.phone,
-        (c.photo IS NOT NULL) AS has_photo,
+        (c.photo_updated_at IS NOT NULL) AS has_photo,
         coalesce(extract(epoch from c.photo_updated_at)::bigint, 0) AS photo_version,
         ${statusExpr} AS status,
-        cur.plan_name, cur.end_date::text AS end_date,
-        coalesce((SELECT sum(${dueOf("s")}) FROM subscription s WHERE s.client_id = c.id AND s.status <> 'canceled'), 0)::bigint AS balance,
-        (SELECT max(a.checked_in_at) FROM attendance a WHERE a.client_id = c.id AND a.granted) AS last_visit,
+        cur.plan_name, cur.start_date, cur.end_date::text AS end_date,
         c.created_at
       FROM client c
       LEFT JOIN LATERAL (
-        SELECT s.* FROM subscription s
-        WHERE s.client_id = c.id AND s.status <> 'canceled'
-        ORDER BY (s.start_date <= ${today}::date AND s.end_date >= ${today}::date) DESC, s.end_date DESC
+        SELECT s.id, s.status, s.plan_name, s.start_date, s.end_date FROM subscription s
+        WHERE s.gym_id = ${ctx.gym.id} AND s.client_id = c.id AND s.status <> 'canceled'
+        ORDER BY (s.start_date <= ${today}::date AND (s.end_date >= ${today}::date OR s.status = 'frozen')) DESC,
+          (s.status = 'active') DESC, s.end_date DESC
         LIMIT 1
       ) cur ON true
       WHERE c.gym_id = ${ctx.gym.id} ${search} ${activityClause}
+    ),
+    page AS (
+      SELECT *, count(*) OVER() AS total FROM rows WHERE true ${filter}
+      ORDER BY created_at DESC, member_number DESC
+      LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}
     )
-    SELECT *, count(*) OVER() AS total FROM rows WHERE true ${filter}
-    ORDER BY created_at DESC
-    LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}`;
+    SELECT page.*, (${balance})::bigint AS balance,
+      (SELECT max(a.checked_in_at) FROM attendance a WHERE a.client_id = page.id AND a.granted) AS last_visit
+    FROM page
+    ORDER BY created_at DESC, member_number DESC`;
 
   const res = await db.execute<Record<string, unknown>>(base);
   const rows = res.rows.map((r) => ({
@@ -130,6 +166,7 @@ export async function listClients(
     endDate: (r.end_date as string) ?? null,
     balance: Number(r.balance),
     lastVisit: r.last_visit ? new Date(r.last_visit as string) : null,
+    createdAt: new Date(r.created_at as string),
   }));
   return { rows, total: res.rows.length ? Number(res.rows[0].total) : 0 };
 }
@@ -137,6 +174,8 @@ export async function listClients(
 /* -------------------------------------------------------------------------- */
 /* Member detail                                                              */
 /* -------------------------------------------------------------------------- */
+
+const cashClosedSql = sql<boolean>`EXISTS (SELECT 1 FROM cash_session cs WHERE cs.id = "payment"."cash_session_id" AND cs.closed_at IS NOT NULL)`;
 
 export async function getClientDetail(ctx: GymContext, id: string) {
   const [c] = await db
@@ -165,7 +204,7 @@ export async function getClientDetail(ctx: GymContext, id: string) {
     .where(and(eq(client.id, id), eq(client.gymId, ctx.gym.id)));
   if (!c) return null;
 
-  const subs = await db
+  const subsQuery = db
     .select({
       id: subscription.id,
       planName: subscription.planName,
@@ -186,7 +225,7 @@ export async function getClientDetail(ctx: GymContext, id: string) {
     .where(and(eq(subscription.clientId, id), eq(subscription.gymId, ctx.gym.id)))
     .orderBy(desc(subscription.startDate), desc(subscription.createdAt));
 
-  const payments = await db
+  const paymentsQuery = db
     .select({
       id: payment.id,
       receiptNumber: payment.receiptNumber,
@@ -196,6 +235,7 @@ export async function getClientDetail(ctx: GymContext, id: string) {
       voidedAt: payment.voidedAt,
       voidReason: payment.voidReason,
       subscriptionId: payment.subscriptionId,
+      cashClosed: cashClosedSql,
       receivedByName: user.name,
     })
     .from(payment)
@@ -204,17 +244,20 @@ export async function getClientDetail(ctx: GymContext, id: string) {
     .orderBy(desc(payment.createdAt))
     .limit(50);
 
-  const visits = await db
+  const visitsQuery = db
     .select({ id: attendance.id, at: attendance.checkedInAt, granted: attendance.granted, denyReason: attendance.denyReason, method: attendance.method })
     .from(attendance)
     .where(and(eq(attendance.clientId, id), eq(attendance.gymId, ctx.gym.id)))
     .orderBy(desc(attendance.checkedInAt))
     .limit(30);
 
+  const [subs, payments, visits] = await Promise.all([subsQuery, paymentsQuery, visitsQuery]);
   const today = todayIn(ctx.gym.timezone);
   const subsWithDue = subs.map((s) => ({ ...s, paid: Number(s.paid), due: s.status === "canceled" ? 0 : Math.max(0, s.price - Number(s.paid)) }));
   const current =
-    subsWithDue.find((s) => s.status !== "canceled" && s.startDate <= today && s.endDate >= today) ??
+    subsWithDue.find((s) => s.status === "active" && s.startDate <= today && s.endDate >= today) ??
+    // A paused subscription stays current past its end date: it can still be resumed.
+    subsWithDue.find((s) => s.status === "frozen") ??
     subsWithDue.find((s) => s.status !== "canceled" && s.startDate > today) ??
     null;
 
@@ -270,7 +313,7 @@ export async function getDashboard(ctx: GymContext) {
   const gymId = ctx.gym.id;
 
   const notVoided = isNull(payment.voidedAt);
-  const [[todayRev], [monthRev], [checkins], [activeMembers], [inside]] = await Promise.all([
+  const countersQuery = Promise.all([
     db.select({ v: sql<string>`coalesce(sum(${payment.amount}),0)` }).from(payment).where(and(eq(payment.gymId, gymId), notVoided, gte(payment.createdAt, dayStart))),
     db.select({ v: sql<string>`coalesce(sum(${payment.amount}),0)` }).from(payment).where(and(eq(payment.gymId, gymId), notVoided, gte(payment.createdAt, monthStart))),
     db.select({ v: sql<number>`count(*)::int` }).from(attendance).where(and(eq(attendance.gymId, gymId), eq(attendance.granted, true), gte(attendance.checkedInAt, dayStart))),
@@ -285,51 +328,41 @@ export async function getDashboard(ctx: GymContext) {
       .where(and(eq(attendance.gymId, gymId), eq(attendance.granted, true), gte(attendance.checkedInAt, sql`now() - interval '90 minutes'`))),
   ]);
 
-  const debt = await db.execute<{ total: string; count: string }>(sql`
-    SELECT coalesce(sum(due),0) AS total, count(DISTINCT client_id) FILTER (WHERE due > 0) AS count FROM (
-      SELECT s.client_id, ${dueOf("s")} AS due FROM subscription s
-      JOIN client c ON c.id = s.client_id AND c.archived_at IS NULL
-      WHERE s.gym_id = ${gymId} AND s.status <> 'canceled'
-    ) x`);
+  const debtQuery = db.execute<{ total: string; count: string }>(sql`
+    SELECT coalesce(sum(d.due), 0) AS total, count(*) FILTER (WHERE d.due > 0) AS count
+    FROM (${dueByClient(gymId)}) d
+    JOIN client c ON c.id = d.client_id AND c.archived_at IS NULL`);
 
   // Members whose latest subscription ends within 7 days (and no renewal yet).
-  const expiring = await db.execute<Record<string, unknown>>(sql`
+  const expiringQuery = db.execute<Record<string, unknown>>(sql`
     SELECT c.id, c.first_name, c.last_name, c.phone, last.end_date::text AS end_date, last.plan_name
     FROM client c
     JOIN LATERAL (
-      SELECT s.end_date, s.plan_name FROM subscription s
-      WHERE s.client_id = c.id AND s.status <> 'canceled'
+      SELECT s.end_date, s.plan_name, s.status FROM subscription s
+      WHERE s.gym_id = ${gymId} AND s.client_id = c.id AND s.status <> 'canceled'
       ORDER BY s.end_date DESC LIMIT 1
     ) last ON true
-    WHERE c.gym_id = ${gymId} AND c.archived_at IS NULL
+    WHERE c.gym_id = ${gymId} AND c.archived_at IS NULL AND last.status = 'active'
       AND last.end_date BETWEEN ${today}::date AND ${soon}::date
     ORDER BY last.end_date ASC LIMIT 8`);
 
-  const series = await db.execute<{ day: string; total: string }>(sql`
+  const seriesQuery = db.execute<{ day: string; total: string }>(sql`
     SELECT to_char((p.created_at AT TIME ZONE ${tz})::date, 'YYYY-MM-DD') AS day, sum(p.amount) AS total
     FROM payment p
     WHERE p.gym_id = ${gymId} AND p.voided_at IS NULL AND p.created_at >= ${seriesStart.toISOString()}::timestamptz
     GROUP BY 1`);
-  const byDay = new Map(series.rows.map((r) => [r.day, Number(r.total)]));
-  const revenueSeries = Array.from({ length: 30 }, (_, i) => {
-    const d = addDays(seriesStartIso, i);
-    return { day: d, total: byDay.get(d) ?? 0 };
-  });
-
-  const hours = await db.execute<{ h: number; n: number }>(sql`
+  const hoursQuery = db.execute<{ h: number; n: number }>(sql`
     SELECT extract(hour FROM a.checked_in_at AT TIME ZONE ${tz})::int AS h, count(*)::int AS n
     FROM attendance a
-    WHERE a.gym_id = ${gymId} AND a.granted AND a.checked_in_at >= now() - interval '28 days'
+    WHERE a.gym_id = ${gymId} AND a.granted AND a.checked_in_at >= now() - interval '30 days'
     GROUP BY 1`);
-  const peakHours = Array.from({ length: 24 }, (_, h) => ({ h, n: hours.rows.find((r) => Number(r.h) === h)?.n ?? 0 }));
-
-  const openRegisters = await db
+  const openRegistersQuery = db
     .select({ id: cashSession.id, openedAt: cashSession.openedAt, name: user.name, openingFloat: cashSession.openingFloat })
     .from(cashSession)
     .innerJoin(user, eq(user.id, cashSession.openedBy))
     .where(and(eq(cashSession.gymId, gymId), isNull(cashSession.closedAt)));
 
-  const alerts = await db
+  const alertsQuery = db
     .select({ id: auditLog.id, action: auditLog.action, severity: auditLog.severity, createdAt: auditLog.createdAt, actor: user.name, metadata: auditLog.metadata })
     .from(auditLog)
     .leftJoin(user, eq(user.id, auditLog.actorId))
@@ -337,10 +370,22 @@ export async function getDashboard(ctx: GymContext) {
     .orderBy(desc(auditLog.createdAt))
     .limit(6);
 
-  const [totalMembers] = await db
+  const totalMembersQuery = db
     .select({ v: sql<number>`count(*)::int` })
     .from(client)
     .where(and(eq(client.gymId, gymId), isNull(client.archivedAt)));
+
+  // One round trip's worth of waiting instead of one per block.
+  const [[[todayRev], [monthRev], [checkins], [activeMembers], [inside]], debt, expiring, series, hours, openRegisters, alerts, [totalMembers]] =
+    await Promise.all([countersQuery, debtQuery, expiringQuery, seriesQuery, hoursQuery, openRegistersQuery, alertsQuery, totalMembersQuery]);
+
+  const byDay = new Map(series.rows.map((r) => [r.day, Number(r.total)]));
+  const revenueSeries = Array.from({ length: 30 }, (_, i) => {
+    const d = addDays(seriesStartIso, i);
+    return { day: d, total: byDay.get(d) ?? 0 };
+  });
+
+  const peakHours = Array.from({ length: 24 }, (_, h) => ({ h, n: hours.rows.find((r) => Number(r.h) === h)?.n ?? 0 }));
 
   return {
     today,
@@ -370,10 +415,20 @@ export async function getDashboard(ctx: GymContext) {
 /* Payments, cash, attendance, audit, staff                                   */
 /* -------------------------------------------------------------------------- */
 
-export async function listPayments(ctx: GymContext, opts: { from: string; to: string; mineOnly: boolean }) {
+type PaymentRange = { from: string; to: string; mineOnly: boolean };
+
+function paymentsIn(ctx: GymContext, opts: PaymentRange) {
   const tz = ctx.gym.timezone;
-  const start = startOfDayUtc(opts.from, tz);
-  const end = startOfDayUtc(addDays(opts.to, 1), tz);
+  return and(
+    eq(payment.gymId, ctx.gym.id),
+    gte(payment.createdAt, startOfDayUtc(opts.from, tz)),
+    lt(payment.createdAt, startOfDayUtc(addDays(opts.to, 1), tz)),
+    opts.mineOnly ? eq(payment.receivedBy, ctx.user.id) : undefined,
+  );
+}
+
+export async function listPayments(ctx: GymContext, opts: PaymentRange & { page?: number; pageSize?: number }) {
+  const pageSize = opts.pageSize ?? 50;
   return db
     .select({
       id: payment.id,
@@ -387,21 +442,58 @@ export async function listPayments(ctx: GymContext, opts: { from: string; to: st
       clientId: client.id,
       clientName: sql<string>`${client.firstName} || ' ' || ${client.lastName}`,
       receivedByName: user.name,
-      cashClosed: sql<boolean>`EXISTS (SELECT 1 FROM cash_session cs WHERE cs.id = "payment"."cash_session_id" AND cs.closed_at IS NOT NULL)`,
+      cashClosed: cashClosedSql,
     })
     .from(payment)
     .innerJoin(client, eq(client.id, payment.clientId))
     .leftJoin(user, eq(user.id, payment.receivedBy))
-    .where(
-      and(
-        eq(payment.gymId, ctx.gym.id),
-        gte(payment.createdAt, start),
-        lt(payment.createdAt, end),
-        opts.mineOnly ? eq(payment.receivedBy, ctx.user.id) : undefined,
-      ),
-    )
-    .orderBy(desc(payment.createdAt))
-    .limit(500);
+    .where(paymentsIn(ctx, opts))
+    .orderBy(desc(payment.createdAt), desc(payment.receiptNumber))
+    .limit(pageSize)
+    .offset((pageParam(opts.page) - 1) * pageSize);
+}
+
+/** Totals over the whole period, whatever page is displayed. */
+export async function getPaymentTotals(ctx: GymContext, opts: PaymentRange) {
+  const rows = await db
+    .select({
+      method: payment.method,
+      voided: sql<boolean>`${payment.voidedAt} IS NOT NULL`,
+      total: sql<string>`sum(${payment.amount})`,
+      count: sql<number>`count(*)::int`,
+    })
+    .from(payment)
+    .where(paymentsIn(ctx, opts))
+    .groupBy(payment.method, sql`${payment.voidedAt} IS NOT NULL`);
+  const add = (list: typeof rows) => list.reduce((a, r) => ({ total: a.total + Number(r.total), count: a.count + r.count }), { total: 0, count: 0 });
+  const valid = rows.filter((r) => !r.voided);
+  return {
+    valid: add(valid),
+    voided: add(rows.filter((r) => r.voided)),
+    byMethod: valid.map((r) => ({ method: r.method, total: Number(r.total) })).sort((a, b) => b.total - a.total),
+  };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Expenses                                                                   */
+/* -------------------------------------------------------------------------- */
+
+/** Expenses between two calendar dates (inclusive), newest first. */
+export async function listExpenses(ctx: GymContext, opts: { from: string; to: string }) {
+  return db
+    .select({
+      id: expense.id,
+      category: expense.category,
+      amount: expense.amount,
+      spentOn: expense.spentOn,
+      note: expense.note,
+      voidedAt: expense.voidedAt,
+      createdByName: user.name,
+    })
+    .from(expense)
+    .leftJoin(user, eq(user.id, expense.createdBy))
+    .where(and(eq(expense.gymId, ctx.gym.id), gte(expense.spentOn, opts.from), lte(expense.spentOn, opts.to)))
+    .orderBy(desc(expense.spentOn), desc(expense.createdAt));
 }
 
 export async function getCashOverview(ctx: GymContext) {
@@ -487,7 +579,7 @@ export async function listTodayAttendance(ctx: GymContext) {
 
 export async function listAudit(ctx: GymContext, opts: { severity?: string; page?: number }) {
   const pageSize = 50;
-  const page = Math.max(opts.page ?? 1, 1);
+  const page = pageParam(opts.page);
   const sev = opts.severity === "warning" || opts.severity === "critical" ? opts.severity : undefined;
   return db
     .select({
@@ -510,6 +602,7 @@ export async function listAudit(ctx: GymContext, opts: { severity?: string; page
 }
 
 export async function listStaff(ctx: GymContext) {
+  const monthStart = startOfDayUtc(`${todayIn(ctx.gym.timezone).slice(0, 8)}01`, ctx.gym.timezone).toISOString();
   const members = await db
     .select({
       id: staffMember.id,
@@ -520,7 +613,7 @@ export async function listStaff(ctx: GymContext) {
       active: staffMember.active,
       createdAt: staffMember.createdAt,
       lastSeen: sql<Date | null>`(SELECT max(s.updated_at) FROM session s WHERE s.user_id = "user"."id")`,
-      monthCollected: sql<string>`coalesce((SELECT sum(p.amount) FROM payment p WHERE p.gym_id = ${ctx.gym.id} AND p.received_by = "user"."id" AND p.voided_at IS NULL AND p.created_at >= date_trunc('month', now())), 0)`,
+      monthCollected: sql<string>`coalesce((SELECT sum(p.amount) FROM payment p WHERE p.gym_id = ${ctx.gym.id} AND p.received_by = "user"."id" AND p.voided_at IS NULL AND p.created_at >= ${monthStart}::timestamptz), 0)`,
     })
     .from(staffMember)
     .innerJoin(user, eq(user.id, staffMember.userId))

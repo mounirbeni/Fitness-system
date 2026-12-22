@@ -61,7 +61,7 @@ function Kpi({
           <p className={cn("text-xs font-semibold tracking-wide uppercase", featured ? "text-sidebar-foreground/60" : "text-muted-foreground")}>
             {label}
           </p>
-          <p className={cn("font-display text-4xl leading-tight font-bold tracking-tight tabular", featured && "text-white")}>{value}</p>
+          <p className={cn("font-display text-3xl leading-tight sm:text-4xl font-bold tracking-tight tabular", featured && "text-white")}>{value}</p>
           {sub ? <p className={cn("text-xs", featured ? "text-sidebar-foreground/60" : "text-muted-foreground")}>{sub}</p> : null}
         </div>
         <span
@@ -122,11 +122,11 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
 
       {welcome ? (
         <Card className="border-primary/30 bg-primary/5">
-          <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center">
+          <CardContent className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center">
             <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
               <SparklesIcon className="size-5" />
             </span>
-            <div className="flex-1">
+            <div className="min-w-60 flex-1">
               <p className="font-semibold">{t("dashboard.welcomeTitle", { gym: ctx.gym.name })}</p>
               <p className="text-sm text-muted-foreground">{t("dashboard.welcomeText")}</p>
             </div>

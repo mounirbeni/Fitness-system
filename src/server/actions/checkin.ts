@@ -1,19 +1,20 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { and, desc, eq, gte, isNull, lte, ne, sql } from "drizzle-orm";
+import { and, desc, eq, gte, isNull, lte, ne, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { attendance, client, subscription } from "@/db/schema/app";
 import { runAction, type ActionResult } from "@/lib/action";
 import { requireGym } from "@/lib/context";
-import { diffDays, inTimeWindow, timeIn, todayIn } from "@/lib/dates";
+import { pickSubscription, type SubBlock } from "@/lib/check-in";
+import { diffDays, timeIn, todayIn } from "@/lib/dates";
 import { AppError } from "@/lib/errors";
-import { idSchema } from "@/lib/validation";
+import { escapeLike, idSchema, phoneSearchDigits } from "@/lib/validation";
 
 export type CheckInResult = {
   granted: boolean;
-  reason?: "no_subscription" | "expired" | "not_started" | "frozen" | "sessions_exhausted" | "outside_hours" | "archived";
+  reason?: "no_subscription" | "expired" | "not_started" | "archived" | SubBlock;
   duplicate?: boolean;
   client: {
     id: string;
@@ -67,8 +68,8 @@ export async function checkInAction(input: { token: string } | { clientId: strin
       // Unknown QR codes of other gyms look exactly like unknown codes: no information leak.
       if (!c) throw new AppError("member_not_found");
 
-      // Current subscription: covers today and is not canceled. Prefer active over frozen.
-      const [sub] = await tx
+      // Subscriptions covering today (a paused one counts: its days are given back on resume).
+      const candidates = await tx
         .select()
         .from(subscription)
         .where(
@@ -77,12 +78,27 @@ export async function checkInAction(input: { token: string } | { clientId: strin
             eq(subscription.clientId, c.id),
             ne(subscription.status, "canceled"),
             lte(subscription.startDate, today),
-            gte(subscription.endDate, today),
+            or(gte(subscription.endDate, today), eq(subscription.status, "frozen")),
           ),
         )
         .orderBy(sql`CASE WHEN ${subscription.status} = 'active' THEN 0 ELSE 1 END`, desc(subscription.endDate))
-        .limit(1)
         .for("update");
+
+      const [recent] = await tx
+        .select({ subscriptionId: attendance.subscriptionId })
+        .from(attendance)
+        .where(
+          and(
+            eq(attendance.clientId, c.id),
+            eq(attendance.granted, true),
+            gte(attendance.checkedInAt, sql`now() - make_interval(mins => ${DUPLICATE_WINDOW_MIN})`),
+          ),
+        )
+        .orderBy(desc(attendance.checkedInAt))
+        .limit(1);
+
+      const picked = pickSubscription(candidates, now, recent?.subscriptionId ?? null);
+      const sub = picked?.sub;
 
       let reason: CheckInResult["reason"];
       if (c.archivedAt) reason = "archived";
@@ -98,33 +114,17 @@ export async function checkInAction(input: { token: string } | { clientId: strin
           .where(and(eq(subscription.clientId, c.id), ne(subscription.status, "canceled")))
           .limit(1);
         reason = future ? "not_started" : past ? "expired" : "no_subscription";
-      } else if (sub.status === "frozen") reason = "frozen";
-      else if (!inTimeWindow(now, sub.accessFrom, sub.accessTo)) reason = "outside_hours";
-      else if (sub.sessionsLimit !== null && sub.sessionsUsed >= sub.sessionsLimit) reason = "sessions_exhausted";
+      } else reason = picked.reason;
 
       const granted = !reason;
-      let duplicate = false;
+      const duplicate = granted && !!recent;
 
-      if (granted && sub) {
-        const [recent] = await tx
-          .select({ id: attendance.id })
-          .from(attendance)
-          .where(
-            and(
-              eq(attendance.clientId, c.id),
-              eq(attendance.granted, true),
-              gte(attendance.checkedInAt, sql`now() - make_interval(mins => ${DUPLICATE_WINDOW_MIN})`),
-            ),
-          )
-          .limit(1);
-        duplicate = !!recent;
-        if (!duplicate) {
-          await tx
-            .update(subscription)
-            .set({ sessionsUsed: sql`${subscription.sessionsUsed} + 1` })
-            .where(eq(subscription.id, sub.id));
-          sub.sessionsUsed += 1;
-        }
+      if (granted && sub && !duplicate) {
+        await tx
+          .update(subscription)
+          .set({ sessionsUsed: sql`${subscription.sessionsUsed} + 1` })
+          .where(eq(subscription.id, sub.id));
+        sub.sessionsUsed += 1;
       }
 
       if (!duplicate) {
@@ -166,7 +166,7 @@ export async function checkInAction(input: { token: string } | { clientId: strin
           ? {
               planName: sub.planName,
               endDate: sub.endDate,
-              daysLeft: diffDays(today, sub.endDate),
+              daysLeft: Math.max(0, diffDays(today, sub.endDate)),
               sessionsLeft: sub.sessionsLimit === null ? null : Math.max(0, sub.sessionsLimit - sub.sessionsUsed),
             }
           : undefined,
@@ -187,8 +187,9 @@ export type QuickClient = { id: string; name: string; memberNumber: number; phon
 export async function searchClientsAction(input: { q: string }): Promise<ActionResult<QuickClient[]>> {
   return runAction(z.object({ q: z.string().trim().min(1).max(60) }), input, async ({ q }) => {
     const ctx = await requireGym("checkin");
-    const digits = q.replace(/[^\d]/g, "");
-    const like = `%${q.replace(/[%_\\]/g, (m) => "\\" + m)}%`;
+    const phone = phoneSearchDigits(q);
+    const number = /^#?\d{1,6}$/.test(q) ? Number(q.replace("#", "")) : null;
+    const like = `%${escapeLike(q)}%`;
     const rows = await db
       .select({
         id: client.id,
@@ -207,11 +208,13 @@ export async function searchClientsAction(input: { q: string }): Promise<ActionR
           sql`(
             (${client.firstName} || ' ' || ${client.lastName}) ILIKE ${like}
             OR (${client.lastName} || ' ' || ${client.firstName}) ILIKE ${like}
-            ${digits.length >= 3 ? sql`OR ${client.phone} LIKE ${"%" + digits + "%"}` : sql``}
-            ${digits.length > 0 && digits.length < 7 ? sql`OR ${client.memberNumber} = ${Number(digits)}` : sql``}
+            ${phone ? sql`OR ${client.phone} LIKE ${"%" + phone + "%"}` : sql``}
+            ${number !== null ? sql`OR ${client.memberNumber} = ${number}` : sql``}
           )`,
         ),
       )
+      // An exact member number comes first.
+      .orderBy(sql`(${client.memberNumber} = ${number ?? -1}) DESC`, client.firstName, client.lastName)
       .limit(8);
     return rows.map((r) => ({
       id: r.id,

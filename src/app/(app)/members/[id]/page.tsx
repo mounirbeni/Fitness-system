@@ -60,7 +60,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
 
   const totalDays = current ? diffDays(current.startDate, current.endDate) + 1 : 0;
   const elapsed = current ? Math.min(totalDays, Math.max(0, diffDays(current.startDate, today) + 1)) : 0;
-  const daysLeft = current ? diffDays(today, current.endDate) : 0;
+  const daysLeft = current ? Math.max(0, diffDays(today, current.endDate)) : 0;
 
   const wa = whatsappLink(c.phone, t("whatsapp.hello", { name: c.firstName, gym: ctx.gym.name }));
   const waDebt =
@@ -264,7 +264,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
                   <Link href={`/print/receipt/${p.id}`} target="_blank" className="text-xs font-medium text-primary hover:underline">
                     {t("payments.receipt")}
                   </Link>
-                  {!p.voidedAt && ctx.can("payments.void") ? <VoidPaymentButton id={p.id} receiptNumber={p.receiptNumber} amount={p.amount} /> : null}
+                  {!p.voidedAt && !p.cashClosed && ctx.can("payments.void") ? <VoidPaymentButton id={p.id} receiptNumber={p.receiptNumber} amount={p.amount} /> : null}
                 </li>
               ))}
             </ul>

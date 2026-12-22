@@ -70,7 +70,9 @@
     "addGym": "Ajouter une salle",
     "platformAdmin": "Admin plateforme",
     "site": "Page vitrine",
-    "support": "Assistance"
+    "support": "Assistance",
+    "expenses": "Dépenses & bénéfice",
+    "account": "Mon compte"
   },
   "dashboard": {
     "hello": "Bonjour, {name}",
@@ -161,14 +163,17 @@
       "expired": "Expirés",
       "debt": "Avec reste dû",
       "frozen": "Gelés",
-      "archived": "Archivés"
+      "archived": "Archivés",
+      "inactive": "Absents"
     },
     "byActivity": "Activité :",
     "allActivities": "Toutes",
     "cardTitle": "Carte de membre",
     "cardDesc": "Toujours à jour : les dates suivent chaque renouvellement. Le QR code sert à l’entrée.",
     "cardDescNoQr": "Toujours à jour : les dates suivent chaque renouvellement.",
-    "cardHintNoQr": "Format carte bancaire (CR80). Utilisez « Imprimer » et choisissez « taille réelle ». Réimprimez après un renouvellement."
+    "cardHintNoQr": "Format carte bancaire (CR80). Utilisez « Imprimer » et choisissez « taille réelle ». Réimprimez après un renouvellement.",
+    "joined": "Inscrit le",
+    "inactiveHint": "Abonnés en cours qui ne sont pas venus depuis {n} jours. Un petit message suffit souvent à les faire revenir."
   },
   "sale": {
     "title": "Vendre un abonnement",
@@ -405,7 +410,9 @@
     "remindDebt": "Relancer par WhatsApp",
     "hello": "Bonjour {name}, ici {gym}. ",
     "debt": "Bonjour {name}, ici {gym}. Petit rappel : il reste {amount} à régler sur votre abonnement. Merci et à bientôt à la salle 💪",
-    "renewal": "Bonjour {name}, ici {gym}. Votre abonnement se termine le {date}. Passez à l’accueil pour le renouveler sans interruption 💪"
+    "renewal": "Bonjour {name}, ici {gym}. Votre abonnement se termine le {date}. Passez à l’accueil pour le renouveler sans interruption 💪",
+    "inactive": "Bonjour {name}, ici {gym}. Ça fait un moment qu’on ne vous a pas vu à la salle ! Votre abonnement est toujours actif, on vous attend 💪",
+    "expired": "Bonjour {name}, ici {gym}. Votre abonnement s’est terminé le {date}. Passez à l’accueil pour reprendre l’entraînement 💪"
   },
   "receipt": {
     "title": "Reçu de paiement",
@@ -483,6 +490,15 @@
     "site": {
       "updated": "Page vitrine modifiée",
       "design_updated": "Design et couleurs modifiés"
+    },
+    "expense": {
+      "recorded": "Dépense ajoutée",
+      "voided": "Dépense annulée"
+    },
+    "export": {
+      "members": "Liste des membres exportée",
+      "payments": "Paiements exportés",
+      "expenses": "Dépenses exportées"
     }
   },
   "auditKeys": {
@@ -511,7 +527,9 @@
     "slug": "Adresse",
     "oldSlug": "Ancienne adresse",
     "colors": "Couleurs",
-    "hero": "Bandeau"
+    "hero": "Bandeau",
+    "category": "Catégorie",
+    "rows": "Lignes"
   },
   "settings": {
     "subtitle": "Informations de la salle et préférences régionales.",
@@ -787,7 +805,11 @@
       "light": "Clair",
       "dark": "Sombre",
       "system": "Automatique (système)"
-    }
+    },
+    "export": "Exporter",
+    "show": "Afficher",
+    "fromDate": "Du",
+    "toDate": "Au"
   },
   "errors": {
     "internal": "Une erreur inattendue est survenue. Réessayez dans un instant.",
@@ -829,7 +851,11 @@
     "paypal_unavailable": "PayPal ne répond pas pour le moment. Réessayez dans un instant.",
     "activity_in_use": "Impossible de retirer « {activity, select, bodybuilding {Musculation} fitness {Fitness & cardio} crossfit {CrossFit / Cross-training} boxing {Boxe} kickboxing_mma {Kickboxing & MMA} martial_arts {Arts martiaux} yoga {Yoga} pilates {Pilates} dance {Danse & Zumba} cycling {Spinning / RPM} swimming {Natation & aquagym} kids {Enfants} other {{activity}}} » : une formule active l'utilise encore. Désactivez-la d'abord.",
     "activity_not_offered": "Cette activité n'est pas proposée par votre salle. Ajoutez-la dans les paramètres.",
-    "slug_taken": "Cette adresse est déjà prise par une autre salle."
+    "slug_taken": "Cette adresse est déjà prise par une autre salle.",
+    "network": "Connexion impossible. Vérifiez votre Internet puis réessayez.",
+    "app_updated": "L’application a été mise à jour. Actualisez la page pour continuer.",
+    "wrong_password": "Le mot de passe actuel est incorrect.",
+    "date_in_future": "La date ne peut pas être dans le futur."
   },
   "validation": {
     "required": "Champ obligatoire.",
@@ -846,7 +872,8 @@
     "password_min": "8 caractères minimum.",
     "activities_required": "Choisissez au moins une activité.",
     "slug": "Adresse invalide : 3 à 40 lettres, chiffres ou tirets.",
-    "instagram": "Compte Instagram invalide."
+    "instagram": "Compte Instagram invalide.",
+    "password_match": "Les deux mots de passe ne correspondent pas."
   },
   "themes": {
     "emerald": "Émeraude",
@@ -1199,5 +1226,47 @@
     "previewHint": "Aperçu de votre page avec les réglages ci-contre.",
     "desktop": "Ordinateur",
     "mobile": "Mobile"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "text": "Cette page n’existe pas ou a été déplacée."
+  },
+  "account": {
+    "profile": "Profil",
+    "password": "Mot de passe",
+    "passwordDesc": "Vos autres appareils seront déconnectés.",
+    "current": "Mot de passe actuel",
+    "new": "Nouveau mot de passe",
+    "confirm": "Confirmez le nouveau mot de passe",
+    "change": "Changer le mot de passe",
+    "passwordChanged": "Mot de passe modifié"
+  },
+  "expenses": {
+    "subtitle": "Ce que la salle encaisse, ce qu’elle dépense et ce qu’il reste.",
+    "income": "Encaissé",
+    "spent": "Dépensé",
+    "profit": "Bénéfice",
+    "add": "Ajouter une dépense",
+    "addDesc": "Loyer, salaires, électricité… Le montant de la caisse n’est pas modifié.",
+    "added": "Dépense ajoutée",
+    "category": "Catégorie",
+    "addedBy": "Ajoutée par",
+    "byCategory": "Par catégorie",
+    "none": "Aucune dépense ce mois-ci.",
+    "voidTitle": "Annuler cette dépense ?",
+    "voidDesc": "La dépense de {amount} ne comptera plus dans le bénéfice. Elle reste visible et l’annulation est journalisée.",
+    "voided": "Dépense annulée",
+    "categories": {
+      "rent": "Loyer",
+      "salaries": "Salaires",
+      "utilities": "Eau, électricité, Internet",
+      "equipment": "Matériel",
+      "maintenance": "Entretien & réparations",
+      "cleaning": "Nettoyage",
+      "marketing": "Publicité",
+      "taxes": "Impôts & taxes",
+      "supplies": "Fournitures",
+      "other": "Autre"
+    }
   }
 }
