@@ -5,13 +5,14 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { APIError } from "better-auth/api";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
+import { appUrl, auth } from "@/lib/auth";
 import { runAction, type ActionResult } from "@/lib/action";
 import { AppError } from "@/lib/errors";
 import { clearRateLimit, hitRateLimit, requestIp } from "@/lib/rate-limit";
 import { requireUser } from "@/lib/session";
 import { safeRedirectPath } from "@/lib/safe-redirect";
 import { ACTIVE_GYM_COOKIE } from "@/lib/context";
+import { mailEnabled, sendAccountMail } from "@/lib/mail";
 import { LOCALE_COOKIE, isLocale } from "@/i18n/config";
 
 function mapAuthError(e: unknown): never {
@@ -49,6 +50,8 @@ export async function signUpAction(_: ActionResult | null, formData: FormData): 
     } catch (e) {
       mapAuthError(e);
     }
+    // For new gyms; invited staff join one that is already set up.
+    if (!next.startsWith("/invite/")) await sendAccountMail("welcome", d, `${appUrl}/onboarding`);
   });
   if (res.ok) redirect(next);
   return res;
@@ -81,6 +84,51 @@ export async function signInAction(_: ActionResult | null, formData: FormData): 
   });
   if (res.ok) redirect(next);
   return res;
+}
+
+const forgotSchema = z.object({ email: z.email("v:email").trim().toLowerCase().max(254) });
+
+/** Emails a reset link. The answer is the same whether or not the account exists. */
+export async function forgotPasswordAction(_: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  return runAction(forgotSchema, formData, async (d) => {
+    if (!mailEnabled) throw new AppError("mail_unavailable");
+    await hitRateLimit("forgot-password", await requestIp(), { max: 10, windowSec: 900 });
+    await auth.api.requestPasswordReset({ body: { email: d.email }, headers: await headers() });
+  });
+}
+
+const resetSchema = z
+  .object({
+    token: z.string().min(1).max(200),
+    newPassword: z.string().min(8, "v:password_min").max(128),
+    confirmPassword: z.string().max(128),
+  })
+  .refine((d) => d.newPassword === d.confirmPassword, { message: "v:password_match", path: ["confirmPassword"] });
+
+/** Sets a new password from an emailed link and signs every device out. */
+export async function resetPasswordAction(_: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  const res = await runAction(resetSchema, formData, async (d) => {
+    await hitRateLimit("reset-password", await requestIp(), { max: 10, windowSec: 900 });
+    try {
+      await auth.api.resetPassword({ body: { token: d.token, newPassword: d.newPassword }, headers: await headers() });
+    } catch (e) {
+      if (e instanceof APIError && (e.body as { code?: string } | undefined)?.code === "INVALID_TOKEN") throw new AppError("reset_link_invalid");
+      mapAuthError(e);
+    }
+  });
+  if (res.ok) redirect("/sign-in?reset=1");
+  return res;
+}
+
+/** Sends the verification email again to the signed-in user. */
+export async function resendVerificationAction(_: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  return runAction(z.object({}), formData, async () => {
+    const user = await requireUser();
+    if (!mailEnabled) throw new AppError("mail_unavailable");
+    if (user.emailVerified) return;
+    await hitRateLimit("resend-verification", user.id, { max: 2, windowSec: 900 });
+    await auth.api.sendVerificationEmail({ body: { email: user.email }, headers: await headers() });
+  });
 }
 
 const nameSchema = z.object({ name: z.string().trim().min(2, "v:name").max(80) });

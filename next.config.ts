@@ -50,7 +50,7 @@ const nextConfig: NextConfig = {
       "*.css": { loaders: ["@tailwindcss/turbopack"] },
     },
   },
-  serverExternalPackages: ["ws", "@neondatabase/serverless"],
+  serverExternalPackages: ["ws", "@neondatabase/serverless", "nodemailer"],
   experimental: {
     serverActions: { bodySizeLimit: "2mb" },
   },

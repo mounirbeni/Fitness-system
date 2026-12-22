@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { SignInForm } from "@/components/auth/auth-forms";
+import { mailEnabled } from "@/lib/mail";
 import { getSession } from "@/lib/session";
 import { safeRedirectPath } from "@/lib/safe-redirect";
 
@@ -20,7 +21,12 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
         <h1 className="font-display text-5xl leading-none font-extrabold tracking-tight uppercase">{t("auth.welcomeBack")}</h1>
         <p className="text-sm text-muted-foreground">{t("auth.signInSubtitle")}</p>
       </div>
-      <SignInForm next={next} />
+      {sp.reset === "1" ? (
+        <p role="status" className="rounded-lg border bg-muted/40 p-4 text-sm">
+          {t("auth.resetDone")}
+        </p>
+      ) : null}
+      <SignInForm next={next} canReset={mailEnabled} />
     </div>
   );
 }

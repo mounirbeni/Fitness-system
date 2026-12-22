@@ -4,6 +4,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { db } from "@/db";
 import * as schema from "@/db/schema/auth";
+import { mailEnabled, sendAccountMail } from "./mail";
 
 /**
  * Public base URL. Production sets BETTER_AUTH_URL explicitly; Vercel preview
@@ -54,7 +55,23 @@ export const auth = betterAuth({
     minPasswordLength: 8,
     maxPasswordLength: 128,
     autoSignIn: true,
+    ...(mailEnabled && {
+      // Links are built here, never from the address given by the caller.
+      sendResetPassword: ({ user, token }: { user: { name: string; email: string }; token: string }) =>
+        sendAccountMail("reset", user, `${appUrl}/reset-password?token=${encodeURIComponent(token)}`),
+    }),
+    resetPasswordTokenExpiresIn: 60 * 60, // 1 hour
+    revokeSessionsOnPasswordReset: true,
   },
+  // Verifying is encouraged, not required: accounts created before it keep working.
+  emailVerification: mailEnabled
+    ? {
+        sendOnSignUp: true,
+        expiresIn: 60 * 60 * 24, // 1 day
+        sendVerificationEmail: ({ user, token }) =>
+          sendAccountMail("verify", user, `${appUrl}/api/auth/verify-email?token=${encodeURIComponent(token)}&callbackURL=${encodeURIComponent("/verify-email")}`),
+      }
+    : undefined,
   user: {
     additionalFields: {
       // Never accepted from client input — only set by server scripts.
@@ -75,6 +92,8 @@ export const auth = betterAuth({
       "/sign-in/email": { window: 60, max: 5 },
       "/sign-up/email": { window: 300, max: 5 },
       "/change-password": { window: 60, max: 5 },
+      "/request-password-reset": { window: 300, max: 5 },
+      "/send-verification-email": { window: 300, max: 5 },
     },
   },
   advanced: {

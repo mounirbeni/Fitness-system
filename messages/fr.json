@@ -27,7 +27,27 @@
       "p3t": "Dettes sous contrôle",
       "p3": "Paiements partiels, reste à payer et relance WhatsApp en un clic.",
       "footer": "Vos données restent isolées, chiffrées en transit et journalisées."
-    }
+    },
+    "forgot": "Mot de passe oublié ?",
+    "forgotTitle": "Mot de passe oublié",
+    "forgotSubtitle": "Saisissez votre adresse e-mail : nous vous enverrons un lien pour en choisir un nouveau.",
+    "sendLink": "Envoyer le lien",
+    "backToSignIn": "Retour à la connexion",
+    "forgotSent": "Si un compte existe avec cette adresse, vous recevrez un lien dans quelques minutes. Pensez à vérifier vos spams.",
+    "resetTitle": "Nouveau mot de passe",
+    "resetSubtitle": "Tous vos appareils seront déconnectés.",
+    "newPassword": "Nouveau mot de passe",
+    "confirmPassword": "Confirmez le nouveau mot de passe",
+    "resetSubmit": "Enregistrer le mot de passe",
+    "newLink": "Demander un nouveau lien",
+    "resetDone": "Votre mot de passe a été modifié. Connectez-vous avec le nouveau.",
+    "verifyTitle": "Vérification de l’e-mail",
+    "verifiedTitle": "E-mail vérifié",
+    "verifiedText": "Merci, votre adresse e-mail est confirmée.",
+    "verifyFailedTitle": "Lien invalide",
+    "verifyFailedText": "Ce lien est invalide ou a expiré. Vous pouvez en demander un nouveau depuis votre compte.",
+    "verifyAgain": "Aller à mon compte",
+    "continue": "Continuer"
   },
   "onboarding": {
     "title": "Créons votre salle",
@@ -898,7 +918,9 @@
     "out_of_stock": "Stock insuffisant : {name} (reste {stock}).",
     "product_unavailable": "Ce produit n’est plus disponible.",
     "device_serial_taken": "Ce numéro de série est déjà enregistré.",
-    "device_limit": "Nombre maximal de lecteurs atteint."
+    "device_limit": "Nombre maximal de lecteurs atteint.",
+    "mail_unavailable": "Les e-mails ne sont pas disponibles pour le moment.",
+    "reset_link_invalid": "Ce lien est invalide ou a expiré. Demandez-en un nouveau."
   },
   "validation": {
     "required": "Champ obligatoire.",
@@ -1289,7 +1311,11 @@
     "new": "Nouveau mot de passe",
     "confirm": "Confirmez le nouveau mot de passe",
     "change": "Changer le mot de passe",
-    "passwordChanged": "Mot de passe modifié"
+    "passwordChanged": "Mot de passe modifié",
+    "verify": "Vérifiez votre adresse e-mail",
+    "verifyDesc": "{email} n’est pas encore vérifiée. Elle vous permet de récupérer votre compte si vous oubliez votre mot de passe.",
+    "verifySend": "Envoyer l’e-mail de vérification",
+    "verifySent": "E-mail envoyé. Vérifiez votre boîte de réception et vos spams."
   },
   "expenses": {
     "subtitle": "Ce que la salle encaisse, ce qu’elle dépense et ce qu’il reste.",
@@ -1492,5 +1518,33 @@
     "notLinked": "Cet écran n’est pas relié",
     "notLinkedHint": "Ajoutez un écran depuis la page « Visage & empreinte », puis ouvrez son adresse ici.",
     "readOnly": "Enregistrement suspendu. Merci de contacter la salle"
+  },
+  "emails": {
+    "hello": "Bonjour {name},",
+    "helloPlain": "Bonjour,",
+    "verify": {
+      "subject": "Vérifiez votre adresse e-mail – MBNFit",
+      "title": "Vérifiez votre adresse e-mail",
+      "text": "Confirmez que cette adresse est bien la vôtre pour finaliser votre compte MBNFit.",
+      "button": "Vérifier mon adresse",
+      "note": "Ce lien est valable 24 heures. Si vous n’avez pas créé de compte, ignorez cet e-mail."
+    },
+    "reset": {
+      "subject": "Réinitialisez votre mot de passe – MBNFit",
+      "title": "Choisissez un nouveau mot de passe",
+      "text": "Nous avons reçu une demande de réinitialisation du mot de passe de votre compte MBNFit.",
+      "button": "Choisir un nouveau mot de passe",
+      "note": "Ce lien est valable 1 heure et ne sert qu’une fois. Si vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail : votre mot de passe ne changera pas."
+    },
+    "welcome": {
+      "subject": "Bienvenue sur MBNFit",
+      "title": "Bienvenue sur MBNFit !",
+      "text": "Votre compte est prêt. Pour commencer :",
+      "step1": "Créez vos formules et vos tarifs",
+      "step2": "Ajoutez vos premiers membres",
+      "step3": "Ouvrez votre caisse et enregistrez les entrées",
+      "button": "Ouvrir MBNFit",
+      "note": "Besoin d’aide ? Écrivez-nous depuis la page Support de l’application."
+    }
   }
 }

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Field, SubmitButton, useFormAction } from "@/components/forms/form";
-import { changePasswordAction, updateAccountAction } from "@/server/actions/auth";
+import { changePasswordAction, resendVerificationAction, updateAccountAction } from "@/server/actions/auth";
 
 export function AccountNameForm({ name }: { name: string }) {
   const t = useTranslations();
@@ -14,6 +14,16 @@ export function AccountNameForm({ name }: { name: string }) {
       <SubmitButton pending={pending} className="justify-self-start">
         {t("common.save")}
       </SubmitButton>
+    </form>
+  );
+}
+
+export function ResendVerificationForm() {
+  const t = useTranslations();
+  const { formProps, pending } = useFormAction(resendVerificationAction, { successMessage: t("account.verifySent") });
+  return (
+    <form {...formProps}>
+      <SubmitButton pending={pending}>{t("account.verifySend")}</SubmitButton>
     </form>
   );
 }

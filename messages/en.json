@@ -27,7 +27,27 @@
       "p3t": "Debts under control",
       "p3": "Partial payments, balance due and one-click WhatsApp reminders.",
       "footer": "Your data stays isolated, encrypted in transit and fully logged."
-    }
+    },
+    "forgot": "Forgot your password?",
+    "forgotTitle": "Forgot password",
+    "forgotSubtitle": "Enter your email address and we’ll send you a link to choose a new one.",
+    "sendLink": "Send the link",
+    "backToSignIn": "Back to sign in",
+    "forgotSent": "If an account exists with this address, you’ll receive a link within a few minutes. Check your spam folder too.",
+    "resetTitle": "New password",
+    "resetSubtitle": "All your devices will be signed out.",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm the new password",
+    "resetSubmit": "Save the new password",
+    "newLink": "Request a new link",
+    "resetDone": "Your password has been changed. Sign in with the new one.",
+    "verifyTitle": "Email verification",
+    "verifiedTitle": "Email verified",
+    "verifiedText": "Thank you, your email address is confirmed.",
+    "verifyFailedTitle": "Invalid link",
+    "verifyFailedText": "This link is invalid or has expired. You can request a new one from your account.",
+    "verifyAgain": "Go to my account",
+    "continue": "Continue"
   },
   "onboarding": {
     "title": "Let’s set up your gym",
@@ -898,7 +918,9 @@
     "out_of_stock": "Not enough stock: {name} ({stock} left).",
     "product_unavailable": "This product is no longer available.",
     "device_serial_taken": "This serial number is already registered.",
-    "device_limit": "Maximum number of devices reached."
+    "device_limit": "Maximum number of devices reached.",
+    "mail_unavailable": "Emails aren’t available right now.",
+    "reset_link_invalid": "This link is invalid or has expired. Request a new one."
   },
   "validation": {
     "required": "Required.",
@@ -1289,7 +1311,11 @@
     "new": "New password",
     "confirm": "Confirm the new password",
     "change": "Change password",
-    "passwordChanged": "Password changed"
+    "passwordChanged": "Password changed",
+    "verify": "Verify your email address",
+    "verifyDesc": "{email} isn’t verified yet. It lets you recover your account if you forget your password.",
+    "verifySend": "Send the verification email",
+    "verifySent": "Email sent. Check your inbox and spam folder."
   },
   "expenses": {
     "subtitle": "What the gym collects, what it spends and what is left.",
@@ -1492,5 +1518,33 @@
     "notLinked": "This screen isn’t connected",
     "notLinkedHint": "Add a screen from the “Face & fingerprint” page, then open its address here.",
     "readOnly": "Check-in is paused. Please contact the gym"
+  },
+  "emails": {
+    "hello": "Hello {name},",
+    "helloPlain": "Hello,",
+    "verify": {
+      "subject": "Verify your email address – MBNFit",
+      "title": "Verify your email address",
+      "text": "Confirm that this address is yours to finish setting up your MBNFit account.",
+      "button": "Verify my address",
+      "note": "This link is valid for 24 hours. If you didn’t create an account, ignore this email."
+    },
+    "reset": {
+      "subject": "Reset your password – MBNFit",
+      "title": "Choose a new password",
+      "text": "We received a request to reset the password of your MBNFit account.",
+      "button": "Choose a new password",
+      "note": "This link is valid for 1 hour and works once. If you didn’t ask for it, ignore this email: your password won’t change."
+    },
+    "welcome": {
+      "subject": "Welcome to MBNFit",
+      "title": "Welcome to MBNFit!",
+      "text": "Your account is ready. To get started:",
+      "step1": "Create your plans and prices",
+      "step2": "Add your first members",
+      "step3": "Open your register and check members in",
+      "button": "Open MBNFit",
+      "note": "Need help? Write to us from the Support page of the app."
+    }
   }
 }
