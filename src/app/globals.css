@@ -240,8 +240,50 @@
     animation-range: entry 0% entry 55%;
   }
 }
+/* ── Cinematic gym behind the sign-in pages (components/auth/cinematic-gym.tsx) ── */
+.cine { container-type: size; }
+/* Covers the frame at the photo's own ratio; --pan (0 left, 1 right) says which part is seen. */
+.cine-camera {
+  --w: max(100cqw, 177.7cqh);
+  position: absolute; top: 50%; left: 0; width: var(--w); aspect-ratio: 1672 / 941;
+  transform: translate(calc((100cqw - var(--w)) * 0.78), -50%) scale(1.04);
+  animation: cine-open 5s cubic-bezier(0.16, 0.8, 0.24, 1) both, cine-drift 26s ease-in-out 5s infinite alternate;
+}
+@keyframes cine-open {
+  from { transform: translate(calc((100cqw - var(--w)) * 0.6), -50%) scale(1.22); }
+  to { transform: translate(calc((100cqw - var(--w)) * 0.78), -50%) scale(1.04); }
+}
+@keyframes cine-drift {
+  from { transform: translate(calc((100cqw - var(--w)) * 0.78), -50%) scale(1.04); }
+  to { transform: translate(calc((100cqw - var(--w)) * 0.62), -51%) scale(1.15); }
+}
+.cine-neon { mix-blend-mode: screen; animation: cine-ignite 2.2s linear 0.5s both, cine-breathe 7s ease-in-out 2.7s infinite; }
+/* Slower than three flashes a second, for photosensitive visitors. */
+@keyframes cine-ignite { 0% { opacity: 0; } 8% { opacity: 0.75; } 22% { opacity: 0.08; } 48% { opacity: 0.6; } 58% { opacity: 0.25; } 100% { opacity: 1; } }
+@keyframes cine-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+/* Dodge brightens what already shines and leaves the shadows black. */
+.cine-glint {
+  position: absolute; inset: 0 auto 0 0; width: 26%; mix-blend-mode: color-dodge;
+  background: linear-gradient(100deg, transparent, rgb(255 225 215 / 0.2) 50%, transparent);
+  animation: cine-glint 9s ease-in-out 2.5s infinite both;
+}
+@keyframes cine-glint { 0% { transform: translateX(130%); opacity: 0; } 10% { opacity: 1; } 38% { opacity: 1; } 45%, 100% { transform: translateX(385%); opacity: 0; } }
+.cine-haze {
+  position: absolute; left: 20%; top: 30%; width: 60%; height: 55%;
+  background: radial-gradient(closest-side, rgb(255 70 55 / 0.17), transparent);
+  animation: cine-haze 15s ease-in-out infinite alternate;
+}
+.cine-haze-2 { left: 48%; top: 8%; background: radial-gradient(closest-side, rgb(255 255 255 / 0.09), transparent); animation-duration: 21s; animation-direction: alternate-reverse; }
+@keyframes cine-haze { from { transform: translate(-14%, 6%) scale(0.9); opacity: 0.5; } to { transform: translate(16%, -8%) scale(1.2); opacity: 1; } }
+.cine-dust { position: absolute; border-radius: 50%; background: rgb(255 205 190); opacity: 0; animation: cine-dust 14s linear infinite; }
+@keyframes cine-dust { 0% { transform: translate(0, 40px); opacity: 0; } 25% { opacity: 0.55; } 70% { opacity: 0.3; } 100% { transform: translate(34px, -110px); opacity: 0; } }
+.cine-fade { position: absolute; inset: 0; background: #050505; animation: cine-fade 1.8s ease-out both; pointer-events: none; }
+@keyframes cine-fade { from { opacity: 1; } to { opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float, .rise, .tilt-in, .pop-in, .glow-drift, .light-ring, .light-ring circle, .horizon, .reveal { animation: none !important; }
+  .cine-camera, .cine-neon { animation: none !important; }
+  .cine-glint, .cine-haze, .cine-dust, .cine-fade { display: none; }
 }
 details > summary { list-style: none; }
 details > summary::-webkit-details-marker { display: none; }
