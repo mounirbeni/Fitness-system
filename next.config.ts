@@ -43,6 +43,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // 90 is for the landing and sign-in photos.
+  images: { qualities: [75, 90] },
   turbopack: {
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"] },

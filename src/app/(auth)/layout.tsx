@@ -6,6 +6,7 @@ import { Logo } from "@/components/brand/logo";
 import { LocaleSwitcher } from "@/components/app/locale-switcher";
 import { ThemeToggle } from "@/components/app/theme-toggle";
 import athletePhoto from "@/assets/photos/athlete.jpg";
+import athleteWidePhoto from "@/assets/photos/athlete-wide.jpg";
 
 export default async function AuthLayout({ children }: LayoutProps<"/">) {
   const t = await getTranslations();
@@ -17,8 +18,9 @@ export default async function AuthLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="grid min-h-svh lg:grid-cols-[1.05fr_1fr]">
       <aside className="relative hidden overflow-hidden bg-neutral-950 p-10 text-white lg:flex lg:flex-col">
-        <Image src={athletePhoto} alt="" fill sizes="(min-width: 1024px) max(100vw, 180vh), 1px" className="object-cover object-[78%_50%]" />
+        <Image src={athletePhoto} alt="" fill quality={90} sizes="(min-width: 1024px) max(52vw, 80vh), 1px" className="object-cover object-top" />
         <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/65 to-transparent" />
+        <div aria-hidden className="absolute top-0 left-0 h-32 w-72 bg-[radial-gradient(closest-side,rgb(10_10_10/0.95),rgb(10_10_10/0.7)_60%,transparent)]" />
         <div aria-hidden className="bg-grid absolute inset-0" />
         <div aria-hidden className="glow-red absolute -bottom-40 -left-32 size-[560px] opacity-50" />
         <div aria-hidden className="stripes absolute inset-y-0 right-0 w-24 opacity-60" />
@@ -47,7 +49,7 @@ export default async function AuthLayout({ children }: LayoutProps<"/">) {
         {/* Phones and tablets: the photo becomes a banner that holds the top bar. */}
         <div className="relative -mx-6 -mt-6 h-60 overflow-hidden bg-neutral-950 sm:-mx-10 sm:-mt-10 sm:h-80 lg:hidden">
           <div aria-hidden className="absolute inset-x-0 top-14 bottom-0">
-            <Image src={athletePhoto} alt="" fill sizes="(min-width: 1024px) 1px, 100vw" className="object-cover object-[80%_5%]" />
+            <Image src={athleteWidePhoto} alt="" fill quality={90} sizes="(min-width: 1024px) 1px, 100vw" className="object-cover object-top" />
             <div className="absolute inset-0 bg-gradient-to-b from-neutral-950 to-transparent to-25%" />
           </div>
           <div className="relative flex items-center justify-between px-6 py-4 max-[359px]:px-3 sm:px-10">

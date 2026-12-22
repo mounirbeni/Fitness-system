@@ -250,7 +250,7 @@ export default async function LandingPage() {
         <section className="relative -mt-16 overflow-hidden bg-neutral-950 pt-16 text-white">
           {/* Phones: a band behind the app preview, so the wide photo is not blown up. Desktop: the full background. */}
           <div aria-hidden className="absolute inset-x-0 bottom-0 h-[32rem] lg:top-0 lg:h-auto">
-            <Image src={dumbbellsPhoto} alt="" fill preload sizes="(min-width: 1024px) max(100vw, 1500px), 750px" className="object-cover object-[78%_50%] opacity-80 lg:object-[70%_50%]" />
+            <Image src={dumbbellsPhoto} alt="" fill quality={90} preload sizes="(min-width: 1024px) max(100vw, 1770px), 910px" className="object-cover object-[92%_50%] opacity-90 lg:object-right" />
             <div className="absolute inset-0 bg-gradient-to-b from-neutral-950 to-transparent to-60% lg:bg-gradient-to-r lg:via-neutral-950/50 lg:to-neutral-950/10 lg:to-100%" />
           </div>
           <div aria-hidden className="bg-grid absolute inset-0" />
@@ -349,10 +349,9 @@ export default async function LandingPage() {
           <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-6">
             {/* Blind cash — large dark */}
             <article className="reveal relative overflow-hidden rounded-3xl bg-neutral-950 p-7 text-white ring-1 ring-white/10 md:col-span-2 lg:col-span-4">
-              {/* Phones: photo on top like the other cards. Desktop: behind the text. */}
-              <div aria-hidden className="relative -mx-7 -mt-7 mb-6 aspect-[16/10] md:aspect-[21/9] lg:absolute lg:inset-0 lg:m-0 lg:aspect-auto">
-                <Image src={paymentPhoto} alt="" fill placeholder="blur" sizes="(min-width: 1024px) 800px, 100vw" className="object-cover object-[50%_65%] lg:object-bottom" />
-                <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 to-transparent to-40% lg:bg-gradient-to-b lg:from-25% lg:via-neutral-950/70 lg:via-50% lg:to-100%" />
+              <div aria-hidden className="relative -mx-7 -mt-7 mb-6 aspect-[16/10] md:aspect-[16/9]">
+                <Image src={paymentPhoto} alt="" fill quality={90} placeholder="blur" sizes="(min-width: 1024px) 740px, 100vw" className="object-cover object-[50%_70%]" />
+                <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 to-transparent to-25%" />
               </div>
               <div aria-hidden className="stripes absolute inset-0" />
               <div className="relative grid gap-8 sm:grid-cols-2">
@@ -381,7 +380,8 @@ export default async function LandingPage() {
 
             {/* QR */}
             <article className="reveal flex flex-col overflow-hidden rounded-3xl border bg-card p-7 lg:col-span-2">
-              <CardPhoto src={receptionPhoto} />
+              {/* Fills the height left by the taller card beside it. */}
+              <CardPhoto src={receptionPhoto} grow />
               <FeatureIcon icon={QrCodeIcon} />
               <h3 className="mt-3 font-display text-2xl font-bold uppercase">{t("landing.pillars.checkin.title")}</h3>
               <p className="mt-2 text-muted-foreground">{t("landing.pillars.checkin.text")}</p>
@@ -589,7 +589,7 @@ export default async function LandingPage() {
           <div className="reveal relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-red-600 text-white">
             <div aria-hidden className="stripes absolute inset-0" />
             <div className="relative h-56 sm:h-72 lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-3/5">
-              <Image src={friendsPhoto} alt="" fill placeholder="blur" sizes="(min-width: 1024px) 800px, 100vw" className="object-cover object-[50%_30%]" />
+              <Image src={friendsPhoto} alt="" fill quality={90} placeholder="blur" sizes="(min-width: 1024px) 800px, 100vw" className="object-cover object-[100%_20%]" />
               <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-red-600 to-transparent to-50% lg:bg-gradient-to-r lg:to-45%" />
             </div>
             <div className="relative space-y-8 px-6 pt-6 pb-10 sm:px-14 sm:pb-14 lg:max-w-[52%] lg:py-20">
@@ -638,10 +638,18 @@ export default async function LandingPage() {
 }
 
 /** Decorative photo across the top of a feature card (the card text says it all, so no alt). */
-function CardPhoto({ src }: { src: StaticImageData }) {
+function CardPhoto({ src, grow }: { src: StaticImageData; grow?: boolean }) {
   return (
-    <div className="relative -mx-7 -mt-7 mb-6 aspect-[16/10] overflow-hidden">
-      <Image src={src} alt="" fill placeholder="blur" sizes="(min-width: 1024px) 370px, (min-width: 768px) 50vw, 100vw" className="object-cover" />
+    <div className={cn("relative -mx-7 -mt-7 mb-6 aspect-[16/10] overflow-hidden", grow && "lg:aspect-auto lg:min-h-56 lg:flex-1")}>
+      <Image
+        src={src}
+        alt=""
+        fill
+        quality={90}
+        placeholder="blur"
+        sizes="(min-width: 1024px) 480px, (min-width: 768px) 50vw, 100vw"
+        className={cn("object-cover object-top", grow && "object-[60%_0%]")}
+      />
     </div>
   );
 }
