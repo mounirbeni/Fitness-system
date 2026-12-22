@@ -19,7 +19,7 @@ import {
   SITE_SECTIONS,
   type SiteDesign,
   type SiteSection,
-} from "@/lib/site-design";
+} from "@/lib/site-design-options";
 import { siteFont } from "@/lib/site-fonts";
 import { cn } from "@/lib/utils";
 import { saveDesignAction } from "@/server/actions/site";

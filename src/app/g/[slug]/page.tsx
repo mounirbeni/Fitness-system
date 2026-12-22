@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { ArrowRightIcon, AtSignIcon, ClockIcon, EyeIcon, MailIcon, MapPinIcon, MessageCircleIcon, PhoneIcon, RepeatIcon } from "lucide-react";
 import { ActivityIcon } from "@/components/activities/activity-icon";
 import { GymThemeStyle } from "@/components/app/gym-theme-style";
-import { parseBrand } from "@/lib/gym-colors";
+import { parseBrand } from "@/lib/brand-schema";
 import { parseDesign, type SiteDesign } from "@/lib/site-design";
 import { siteFont } from "@/lib/site-fonts";
 import { LocaleSwitcher } from "@/components/app/locale-switcher";

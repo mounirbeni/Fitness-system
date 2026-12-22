@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { contrast, hexToOklch, oklchToHex, WHITE } from "@/lib/color";
-import { BRAND_PALETTES, brandCss, brandEntries, brandMode, parseBrand } from "@/lib/gym-colors";
+import { parseBrand } from "@/lib/brand-schema";
+import { BRAND_PALETTES, brandCss, brandEntries, brandMode } from "@/lib/gym-colors";
 
 const parse = (s: string) => {
   const m = /oklch\(([\d.]+) ([\d.]+) ([\d.]+)/.exec(s);

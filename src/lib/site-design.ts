@@ -4,18 +4,9 @@
  * well-built page, whatever the combination.
  */
 import { z } from "zod";
+import { HERO_BACKDROPS, HERO_LAYOUTS, SITE_CORNERS, SITE_FONTS, SITE_SECTIONS, type SiteDesign } from "./site-design-options";
 
-export const HERO_LAYOUTS = ["impact", "split", "light"] as const;
-export const HERO_BACKDROPS = ["glow", "mesh", "stripes", "plain"] as const;
-export const SITE_FONTS = ["athletic", "modern", "elegant"] as const;
-export const SITE_CORNERS = ["sharp", "soft", "round"] as const;
-export const SITE_SECTIONS = ["about", "highlights", "plans", "contact"] as const;
-
-export type HeroLayout = (typeof HERO_LAYOUTS)[number];
-export type HeroBackdrop = (typeof HERO_BACKDROPS)[number];
-export type SiteFont = (typeof SITE_FONTS)[number];
-export type SiteCorners = (typeof SITE_CORNERS)[number];
-export type SiteSection = (typeof SITE_SECTIONS)[number];
+export * from "./site-design-options";
 
 const short = (max: number) => z.string().trim().max(max, "v:too_big");
 
@@ -36,8 +27,6 @@ export const designSchema = z.object({
     .transform((s) => [...new Set(s)]),
   highlights: z.array(highlightSchema).max(4).default([]),
 });
-
-export type SiteDesign = z.infer<typeof designSchema>;
 
 export const DEFAULT_DESIGN: SiteDesign = designSchema.parse({});
 

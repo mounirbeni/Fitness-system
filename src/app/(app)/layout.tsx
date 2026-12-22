@@ -8,10 +8,14 @@ import { MobileNav } from "@/components/app/mobile-nav";
 import { GymSwitcher, UserMenu } from "@/components/app/user-menu";
 import { LocaleSwitcher } from "@/components/app/locale-switcher";
 import { ThemeToggle } from "@/components/app/theme-toggle";
+import { ClientMessages } from "@/i18n/client-messages";
 import { getGymContext, getMyGyms } from "@/lib/context";
 import { GymThemeStyle } from "@/components/app/gym-theme-style";
 import { ImportantBanner, NotificationBell, type BellItem } from "@/components/support/notifications";
 import { getNotifications } from "@/server/queries/support";
+
+/** Texts of the shell and of the forms found on most pages. */
+const CLIENT_NAMESPACES = ["auth", "errors", "nav", "notifications", "roles", "status", "validation"];
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const ctx = await getGymContext();
@@ -52,65 +56,67 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     ctx.gym.billingStatus === "trialing" ? daysUntil(ctx.gym.trialEndsAt) : null;
 
   return (
-    <div className="min-h-svh bg-muted/30 lg:grid lg:grid-cols-[260px_1fr]">
-      <GymThemeStyle theme={ctx.gym.theme} brand={ctx.gym.brand} />
-      <aside className="sticky top-0 hidden h-svh flex-col gap-6 overflow-y-auto bg-sidebar p-4 text-sidebar-foreground lg:flex">
-        <Link href="/dashboard" className="px-2 pt-1">
-          <Logo light />
-        </Link>
-        {switcher}
-        <Nav items={items} />
-        <div className="mt-auto flex flex-wrap items-center gap-2">
-          <LocaleSwitcher dark />
-          <ThemeToggle dark />
-        </div>
-      </aside>
+    <ClientMessages namespaces={CLIENT_NAMESPACES}>
+      <div className="min-h-svh bg-muted/30 lg:grid lg:grid-cols-[260px_1fr]">
+        <GymThemeStyle theme={ctx.gym.theme} brand={ctx.gym.brand} />
+        <aside className="sticky top-0 hidden h-svh flex-col gap-6 overflow-y-auto bg-sidebar p-4 text-sidebar-foreground lg:flex">
+          <Link href="/dashboard" className="px-2 pt-1">
+            <Logo light />
+          </Link>
+          {switcher}
+          <Nav items={items} />
+          <div className="mt-auto flex flex-wrap items-center gap-2">
+            <LocaleSwitcher dark />
+            <ThemeToggle dark />
+          </div>
+        </aside>
 
-      <div className="flex min-w-0 flex-col">
-        {!ctx.writable ? (
-          <div className="flex items-center justify-center gap-2 bg-destructive px-4 py-2 text-center text-sm font-medium text-white">
-            <LockIcon className="size-4" />
-            {t("billing.readOnlyBanner")}
-            {ctx.can("billing.manage") ? (
-              <Link href="/billing" className="underline underline-offset-2">
-                {t("billing.reactivate")}
-              </Link>
-            ) : null}
-          </div>
-        ) : trialDaysLeft !== null && trialDaysLeft <= 14 ? (
-          <div className="flex items-center justify-center gap-2 border-b bg-amber-50 px-4 py-1.5 text-center text-xs font-medium text-amber-900">
-            <ClockIcon className="size-3.5" />
-            {t("billing.trialBanner", { days: trialDaysLeft })}
-            {ctx.can("billing.manage") ? (
-              <Link href="/billing" className="underline underline-offset-2">
-                {t("billing.subscribe")}
-              </Link>
-            ) : null}
-          </div>
-        ) : null}
-
-        <ImportantBanner items={bellItems} />
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/85 px-3 sm:gap-3 backdrop-blur supports-backdrop-filter:bg-background/70 sm:px-6">
-          <MobileNav items={items} header={switcher} />
-          <div className="lg:hidden">
-            <Logo />
-          </div>
-          <div className="ms-auto flex items-center gap-1 sm:gap-2">
-            <div className="flex items-center gap-2 max-[359px]:hidden lg:hidden">
-              <ThemeToggle className="max-sm:hidden" />
-              <LocaleSwitcher />
+        <div className="flex min-w-0 flex-col">
+          {!ctx.writable ? (
+            <div className="flex items-center justify-center gap-2 bg-destructive px-4 py-2 text-center text-sm font-medium text-white">
+              <LockIcon className="size-4" />
+              {t("billing.readOnlyBanner")}
+              {ctx.can("billing.manage") ? (
+                <Link href="/billing" className="underline underline-offset-2">
+                  {t("billing.reactivate")}
+                </Link>
+              ) : null}
             </div>
-            <NotificationBell items={bellItems} replies={notif.replies} canSupport={ctx.can("support.use")} />
-            <UserMenu
-              name={ctx.user.name}
-              email={ctx.user.email}
-              role={ctx.role}
-              isPlatformAdmin={ctx.user.platformRole === "admin"}
-            />
-          </div>
-        </header>
-        <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+          ) : trialDaysLeft !== null && trialDaysLeft <= 14 ? (
+            <div className="flex items-center justify-center gap-2 border-b bg-amber-50 px-4 py-1.5 text-center text-xs font-medium text-amber-900">
+              <ClockIcon className="size-3.5" />
+              {t("billing.trialBanner", { days: trialDaysLeft })}
+              {ctx.can("billing.manage") ? (
+                <Link href="/billing" className="underline underline-offset-2">
+                  {t("billing.subscribe")}
+                </Link>
+              ) : null}
+            </div>
+          ) : null}
+
+          <ImportantBanner items={bellItems} />
+          <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/85 px-3 sm:gap-3 backdrop-blur supports-backdrop-filter:bg-background/70 sm:px-6">
+            <MobileNav items={items} header={switcher} />
+            <div className="lg:hidden">
+              <Logo />
+            </div>
+            <div className="ms-auto flex items-center gap-1 sm:gap-2">
+              <div className="flex items-center gap-2 max-[359px]:hidden lg:hidden">
+                <ThemeToggle className="max-sm:hidden" />
+                <LocaleSwitcher />
+              </div>
+              <NotificationBell items={bellItems} replies={notif.replies} canSupport={ctx.can("support.use")} />
+              <UserMenu
+                name={ctx.user.name}
+                email={ctx.user.email}
+                role={ctx.role}
+                isPlatformAdmin={ctx.user.platformRole === "admin"}
+              />
+            </div>
+          </header>
+          <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+        </div>
       </div>
-    </div>
+    </ClientMessages>
   );
 }

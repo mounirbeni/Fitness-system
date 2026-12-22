@@ -33,12 +33,11 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
   const { id } = await params;
   if (!UUID.test(id)) notFound();
   const ctx = await getGymContext();
-  const detail = await getClientDetail(ctx, id);
+  const [detail, plans] = await Promise.all([getClientDetail(ctx, id), ctx.can("subscriptions.sell") ? listPlans(ctx, { activeOnly: true }) : []]);
   if (!detail) notFound();
   const t = await getTranslations();
   const f = await getFormatter();
   const { client: c, current, subscriptions, payments, visits, balance, today } = detail;
-  const plans = ctx.can("subscriptions.sell") ? await listPlans(ctx, { activeOnly: true }) : [];
   const name = `${c.firstName} ${c.lastName}`;
   const day = (iso: string) => f.dateTime(new Date(`${iso}T12:00:00Z`), { day: "numeric", month: "short", year: "numeric" });
 

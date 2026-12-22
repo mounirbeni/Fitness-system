@@ -100,12 +100,12 @@ export async function checkInTx(tx: Tx, gym: Pick<Gym, "id" | "timezone">, entry
     const [future] = await tx
       .select({ id: subscription.id })
       .from(subscription)
-      .where(and(eq(subscription.clientId, c.id), ne(subscription.status, "canceled"), gte(subscription.startDate, today)))
+      .where(and(eq(subscription.gymId, gym.id), eq(subscription.clientId, c.id), ne(subscription.status, "canceled"), gte(subscription.startDate, today)))
       .limit(1);
     const [past] = await tx
       .select({ id: subscription.id })
       .from(subscription)
-      .where(and(eq(subscription.clientId, c.id), ne(subscription.status, "canceled")))
+      .where(and(eq(subscription.gymId, gym.id), eq(subscription.clientId, c.id), ne(subscription.status, "canceled")))
       .limit(1);
     reason = future ? "not_started" : past ? "expired" : "no_subscription";
   } else reason = picked.reason;
@@ -163,7 +163,7 @@ export async function checkInTx(tx: Tx, gym: Pick<Gym, "id" | "timezone">, entry
       ), 0), 0)), 0)`,
     })
     .from(subscription)
-    .where(and(eq(subscription.clientId, c.id), ne(subscription.status, "canceled"), isNull(subscription.canceledAt)));
+    .where(and(eq(subscription.gymId, gym.id), eq(subscription.clientId, c.id), ne(subscription.status, "canceled"), isNull(subscription.canceledAt)));
 
   const res: CheckInResult = {
     granted,

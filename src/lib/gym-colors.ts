@@ -10,27 +10,9 @@
  * Inputs are validated hex strings and outputs are numbers formatted by `css()`, so the
  * generated CSS can be inlined in a <style> tag safely.
  */
-import { z } from "zod";
-import { contrast, css, hexToOklch, HEX_RE, readableOn, toGamut, WHITE, withContrast, type Oklch } from "./color";
+import { contrast, css, hexToOklch, readableOn, toGamut, WHITE, withContrast, type Oklch } from "./color";
 
 export type Brand = { primary: string; secondary: string | null; base: string | null };
-
-const hex = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .regex(HEX_RE, "v:invalid");
-
-export const brandSchema = z.object({
-  primary: hex,
-  secondary: hex.nullable().default(null),
-  base: hex.nullable().default(null),
-});
-
-export function parseBrand(v: unknown): Brand | null {
-  const r = brandSchema.safeParse(v);
-  return r.success ? r.data : null;
-}
 
 /** Ready-made combinations shown as quick picks (1, 2 or 3 colours). */
 export const BRAND_PALETTES: { id: string; brand: Brand }[] = [

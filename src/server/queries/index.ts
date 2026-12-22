@@ -22,16 +22,16 @@ import { escapeLike, pageParam, phoneSearchDigits } from "@/lib/validation";
 
 export type ClientStatus = "active" | "expiring" | "expired" | "frozen" | "upcoming" | "none" | "archived";
 
-/** SQL: amount due per member of a gym (one pass over the tables, for lists and totals). */
+/** SQL: amount due per member who owes something (one pass over the tables, for lists and totals). */
 const dueByClient = (gymId: string) => sql`
-  SELECT s.client_id, sum(greatest(s.price - coalesce(p.paid, 0), 0)) AS due
+  SELECT s.client_id, sum(s.price - coalesce(p.paid, 0)) AS due
   FROM subscription s
   LEFT JOIN (
     SELECT subscription_id, sum(amount) AS paid FROM payment
     WHERE gym_id = ${gymId} AND voided_at IS NULL AND subscription_id IS NOT NULL
     GROUP BY 1
   ) p ON p.subscription_id = s.id
-  WHERE s.gym_id = ${gymId} AND s.status <> 'canceled'
+  WHERE s.gym_id = ${gymId} AND s.status <> 'canceled' AND s.price > coalesce(p.paid, 0)
   GROUP BY 1`;
 
 /** SQL: amount still due on a subscription row (aliased `s`). */
@@ -99,15 +99,26 @@ export async function listClients(
     expiring: sql`AND status = 'expiring'`,
     expired: sql`AND status IN ('expired','none')`,
     frozen: sql`AND status = 'frozen'`,
-    debt: sql`AND id IN (SELECT client_id FROM due WHERE due > 0)`,
     inactive: sql`AND status IN ('active','expiring') AND start_date <= ${addDays(today, -INACTIVE_DAYS)}::date
       AND NOT EXISTS (
         SELECT 1 FROM attendance a
         WHERE a.client_id = rows.id AND a.granted AND a.checked_in_at >= now() - make_interval(days => ${INACTIVE_DAYS})
       )`,
-    archived: sql`AND status = 'archived'`,
   };
-  const filter = filters[opts.filter ?? ""] ?? sql`AND status <> 'archived'`;
+  // Filters on the status itself need it for many members; the others can pick the page first.
+  const statusFilter = opts.filter && opts.filter !== "debt" && opts.filter !== "archived" ? filters[opts.filter] : undefined;
+
+  // Cheap first pass: only these members can end up with the wanted status.
+  const running = sql`SELECT s.client_id FROM subscription s WHERE s.gym_id = ${ctx.gym.id} AND s.status = 'active' AND s.end_date >= ${today}::date`;
+  const candidates: Record<string, ReturnType<typeof sql>> = {
+    active: sql`AND c.id IN (${running})`,
+    expiring: sql`AND c.id IN (${running})`,
+    inactive: sql`AND c.id IN (${running})`,
+    expired: sql`AND c.id NOT IN (${running})`,
+    frozen: sql`AND c.id IN (SELECT s.client_id FROM subscription s WHERE s.gym_id = ${ctx.gym.id} AND s.status = 'frozen')`,
+    debt: sql`AND c.id IN (SELECT client_id FROM due)`,
+  };
+  const archived = opts.filter === "archived" ? sql`AND c.archived_at IS NOT NULL` : statusFilter || opts.filter !== "debt" ? sql`AND c.archived_at IS NULL` : sql``;
 
   // Members with a current or upcoming subscription in this activity.
   const activityClause = opts.activity
@@ -124,16 +135,24 @@ export async function listClients(
   const balance = wholeGym
     ? sql`coalesce((SELECT d.due FROM due d WHERE d.client_id = page.id), 0)`
     : sql`coalesce((SELECT sum(${dueOf("s")}) FROM subscription s WHERE s.gym_id = ${ctx.gym.id} AND s.client_id = page.id AND s.status <> 'canceled'), 0)`;
+  const pageOf = sql`ORDER BY created_at DESC, member_number DESC LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}`;
   const base = sql`
     WITH ${wholeGym ? sql`due AS MATERIALIZED (${dueByClient(ctx.gym.id)}),` : sql``}
+    members AS (
+      SELECT c.id, c.member_number, c.first_name, c.last_name, c.phone, c.photo_updated_at, c.archived_at, c.created_at
+        ${statusFilter ? sql`` : sql`, count(*) OVER() AS total`}
+      FROM client c
+      WHERE c.gym_id = ${ctx.gym.id} ${archived} ${candidates[opts.filter ?? ""] ?? sql``} ${search} ${activityClause}
+      ${statusFilter ? sql`` : pageOf}
+    ),
     rows AS (
       SELECT c.id, c.member_number, c.first_name, c.last_name, c.phone,
         (c.photo_updated_at IS NOT NULL) AS has_photo,
         coalesce(extract(epoch from c.photo_updated_at)::bigint, 0) AS photo_version,
         ${statusExpr} AS status,
         cur.plan_name, cur.start_date, cur.end_date::text AS end_date,
-        c.created_at
-      FROM client c
+        c.created_at ${statusFilter ? sql`` : sql`, c.total`}
+      FROM members c
       LEFT JOIN LATERAL (
         SELECT s.id, s.status, s.plan_name, s.start_date, s.end_date FROM subscription s
         WHERE s.gym_id = ${ctx.gym.id} AND s.client_id = c.id AND s.status <> 'canceled'
@@ -141,13 +160,8 @@ export async function listClients(
           (s.status = 'active') DESC, s.end_date DESC
         LIMIT 1
       ) cur ON true
-      WHERE c.gym_id = ${ctx.gym.id} ${search} ${activityClause}
     ),
-    page AS (
-      SELECT *, count(*) OVER() AS total FROM rows WHERE true ${filter}
-      ORDER BY created_at DESC, member_number DESC
-      LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}
-    )
+    page AS (${statusFilter ? sql`SELECT *, count(*) OVER() AS total FROM rows WHERE true ${statusFilter} ${pageOf}` : sql`SELECT * FROM rows`})
     SELECT page.*, (${balance})::bigint AS balance,
       (SELECT max(a.checked_in_at) FROM attendance a WHERE a.client_id = page.id AND a.granted) AS last_visit
     FROM page
@@ -291,7 +305,10 @@ export async function listPlans(ctx: GymContext, opts: { activeOnly?: boolean } 
       accessFrom: plan.accessFrom,
       accessTo: plan.accessTo,
       active: plan.active,
-      soldCount: sql<number>`(SELECT count(*)::int FROM subscription s WHERE s.plan_id = "plan"."id" AND s.status <> 'canceled')`,
+      // Only the plans page shows it (pickers of active plans don't).
+      soldCount: opts.activeOnly
+        ? sql<number>`0`
+        : sql<number>`(SELECT count(*)::int FROM subscription s WHERE s.plan_id = "plan"."id" AND s.status <> 'canceled')`,
     })
     .from(plan)
     .where(and(eq(plan.gymId, ctx.gym.id), opts.activeOnly ? eq(plan.active, true) : undefined))
@@ -343,16 +360,16 @@ export async function getDashboard(ctx: GymContext) {
 
   // Members whose latest subscription ends within 7 days (and no renewal yet).
   const expiringQuery = db.execute<Record<string, unknown>>(sql`
-    SELECT c.id, c.first_name, c.last_name, c.phone, last.end_date::text AS end_date, last.plan_name
-    FROM client c
-    JOIN LATERAL (
-      SELECT s.end_date, s.plan_name, s.status FROM subscription s
-      WHERE s.gym_id = ${gymId} AND s.client_id = c.id AND s.status <> 'canceled'
-      ORDER BY s.end_date DESC LIMIT 1
-    ) last ON true
-    WHERE c.gym_id = ${gymId} AND c.archived_at IS NULL AND last.status = 'active'
-      AND last.end_date BETWEEN ${today}::date AND ${soon}::date
-    ORDER BY last.end_date ASC LIMIT 8`);
+    SELECT c.id, c.first_name, c.last_name, c.phone, s.end_date::text AS end_date, s.plan_name
+    FROM subscription s
+    JOIN client c ON c.id = s.client_id AND c.archived_at IS NULL
+    WHERE s.gym_id = ${gymId} AND s.status = 'active' AND s.end_date BETWEEN ${today}::date AND ${soon}::date
+      AND NOT EXISTS (
+        SELECT 1 FROM subscription n
+        WHERE n.gym_id = ${gymId} AND n.client_id = s.client_id AND n.status <> 'canceled'
+          AND (n.end_date > s.end_date OR (n.end_date = s.end_date AND n.id > s.id))
+      )
+    ORDER BY s.end_date ASC, c.id LIMIT 8`);
 
   const seriesQuery = db.execute<{ day: string; total: string }>(sql`
     SELECT to_char((p.created_at AT TIME ZONE ${tz})::date, 'YYYY-MM-DD') AS day, sum(p.amount) AS total
@@ -510,53 +527,53 @@ export async function listExpenses(ctx: GymContext, opts: { from: string; to: st
 }
 
 export async function getCashOverview(ctx: GymContext) {
+  const [current, history] = await Promise.all([openRegister(ctx), registerHistory(ctx)]);
+  return { current, history: history.map((h) => ({ ...h, liveCash: Number(h.liveCash) })) };
+}
+
+/** The register this person has open, with what it should contain. */
+async function openRegister(ctx: GymContext) {
   const [mine] = await db
     .select()
     .from(cashSession)
     .where(and(eq(cashSession.gymId, ctx.gym.id), eq(cashSession.openedBy, ctx.user.id), isNull(cashSession.closedAt)));
 
-  let current: null | {
-    id: string;
-    openedAt: Date;
-    openingFloat: number;
-    cashIn: number;
-    count: number;
-    expected: number;
-    byMethod: { method: string; total: number }[];
-  } = null;
+  if (!mine) return null;
 
-  if (mine) {
-    const [cash] = await db
+  const [[cash], [shopCash], { rows: methods }] = await Promise.all([
+    db
       .select({ total: sql<string>`coalesce(sum(${payment.amount}),0)`, count: sql<number>`count(*)::int` })
       .from(payment)
-      .where(and(eq(payment.cashSessionId, mine.id), isNull(payment.voidedAt)));
-    const [shopCash] = await db
+      .where(and(eq(payment.cashSessionId, mine.id), isNull(payment.voidedAt))),
+    db
       .select({ total: sql<string>`coalesce(sum(${productSale.amount}),0)`, count: sql<number>`count(*)::int` })
       .from(productSale)
-      .where(and(eq(productSale.cashSessionId, mine.id), isNull(productSale.voidedAt)));
-    const cashIn = Number(cash.total) + Number(shopCash.total);
+      .where(and(eq(productSale.cashSessionId, mine.id), isNull(productSale.voidedAt))),
     // Non-cash payments taken by this person since the register opened (informational).
-    const { rows: methods } = await db.execute<{ method: string; total: string }>(sql`
+    db.execute<{ method: string; total: string }>(sql`
       SELECT method, sum(amount) AS total FROM (
         SELECT gym_id, received_by, voided_at, created_at, method, amount FROM payment
         UNION ALL
         SELECT gym_id, received_by, voided_at, created_at, method, amount FROM product_sale
       ) x
       WHERE gym_id = ${ctx.gym.id} AND received_by = ${ctx.user.id} AND voided_at IS NULL AND created_at >= ${mine.openedAt.toISOString()}::timestamptz
-      GROUP BY method`);
-    current = {
-      id: mine.id,
-      openedAt: mine.openedAt,
-      openingFloat: mine.openingFloat,
-      cashIn,
-      count: cash.count + shopCash.count,
-      expected: mine.openingFloat + cashIn,
-      byMethod: methods.map((m) => ({ method: m.method, total: Number(m.total) })),
-    };
-  }
+      GROUP BY method`),
+  ]);
+  const cashIn = Number(cash.total) + Number(shopCash.total);
+  return {
+    id: mine.id,
+    openedAt: mine.openedAt,
+    openingFloat: mine.openingFloat,
+    cashIn,
+    count: cash.count + shopCash.count,
+    expected: mine.openingFloat + cashIn,
+    byMethod: methods.map((m) => ({ method: m.method, total: Number(m.total) })),
+  };
+}
 
+async function registerHistory(ctx: GymContext) {
   const opener = sql`(SELECT u.name FROM "user" u WHERE u.id = "cash_session"."opened_by")`;
-  const history = await db
+  return db
     .select({
       id: cashSession.id,
       openedAt: cashSession.openedAt,
@@ -574,8 +591,6 @@ export async function getCashOverview(ctx: GymContext) {
     .where(and(eq(cashSession.gymId, ctx.gym.id), ctx.can("cash.readAll") ? undefined : eq(cashSession.openedBy, ctx.user.id)))
     .orderBy(desc(cashSession.openedAt))
     .limit(60);
-
-  return { current, history: history.map((h) => ({ ...h, liveCash: Number(h.liveCash) })) };
 }
 
 export async function listTodayAttendance(ctx: GymContext) {
@@ -625,7 +640,7 @@ export async function listAudit(ctx: GymContext, opts: { severity?: string; page
 
 export async function listStaff(ctx: GymContext) {
   const monthStart = startOfDayUtc(`${todayIn(ctx.gym.timezone).slice(0, 8)}01`, ctx.gym.timezone).toISOString();
-  const members = await db
+  const membersQuery = db
     .select({
       id: staffMember.id,
       userId: user.id,
@@ -643,11 +658,13 @@ export async function listStaff(ctx: GymContext) {
     .where(eq(staffMember.gymId, ctx.gym.id))
     .orderBy(asc(staffMember.createdAt));
 
-  const invitations = await db
+  const invitationsQuery = db
     .select({ id: staffInvitation.id, email: staffInvitation.email, role: staffInvitation.role, expiresAt: staffInvitation.expiresAt, createdAt: staffInvitation.createdAt })
     .from(staffInvitation)
     .where(and(eq(staffInvitation.gymId, ctx.gym.id), eq(staffInvitation.status, "pending"), gte(staffInvitation.expiresAt, new Date())))
     .orderBy(desc(staffInvitation.createdAt));
+
+  const [members, invitations] = await Promise.all([membersQuery, invitationsQuery]);
 
   return { members: members.map((m) => ({ ...m, monthCollected: Number(m.monthCollected) })), invitations };
 }

@@ -2,11 +2,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { ShieldCheckIcon, WalletIcon, QrCodeIcon } from "lucide-react";
+import { ClientMessages } from "@/i18n/client-messages";
 import { Logo } from "@/components/brand/logo";
 import { LocaleSwitcher } from "@/components/app/locale-switcher";
 import { ThemeToggle } from "@/components/app/theme-toggle";
 import athletePhoto from "@/assets/photos/athlete.jpg";
 import athleteWidePhoto from "@/assets/photos/athlete-wide.jpg";
+
+const CLIENT_NAMESPACES = ["auth", "errors", "validation"];
 
 export default async function AuthLayout({ children }: LayoutProps<"/">) {
   const t = await getTranslations();
@@ -68,7 +71,9 @@ export default async function AuthLayout({ children }: LayoutProps<"/">) {
             <LocaleSwitcher />
           </div>
         </div>
-        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">{children}</div>
+        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">
+          <ClientMessages namespaces={CLIENT_NAMESPACES}>{children}</ClientMessages>
+        </div>
       </main>
     </div>
   );

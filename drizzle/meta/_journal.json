@@ -99,6 +99,13 @@
       "when": 1797956819150,
       "tag": "0013_classes_shop_devices_quotes",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797967845988,
+      "tag": "0014_performance_indexes",
+      "breakpoints": true
     }
   ]
 }

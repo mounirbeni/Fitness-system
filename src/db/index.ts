@@ -39,7 +39,8 @@ type Db = ReturnType<typeof createDb>;
 const globalForDb = globalThis as unknown as { __db?: Db };
 
 export const db: Db = globalForDb.__db ?? createDb();
-if (process.env.NODE_ENV !== "production") globalForDb.__db = db;
+// One pool per server process, even when several bundles include this module.
+globalForDb.__db = db;
 
 export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 export type DbOrTx = Db | Tx;

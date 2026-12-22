@@ -1,5 +1,6 @@
 import { themeCss, type GymThemeId } from "@/lib/themes";
-import { brandCss, parseBrand } from "@/lib/gym-colors";
+import { parseBrand } from "@/lib/brand-schema";
+import { brandCss } from "@/lib/gym-colors";
 
 /** CSS for a gym: its custom colours when it chose some, else its preset theme. */
 export function gymColorsCss(theme: GymThemeId, brand: unknown): string {

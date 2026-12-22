@@ -12,7 +12,7 @@ import { AppError } from "@/lib/errors";
 import { decodeImage, MAX_LOGO_BYTES } from "@/lib/photo";
 import { instagramHandle, isValidSlug, normalizeSlug } from "@/lib/site";
 import { optionalPhone, optionalText } from "@/lib/validation";
-import { brandSchema } from "@/lib/gym-colors";
+import { brandSchema } from "@/lib/brand-schema";
 import { designSchema } from "@/lib/site-design";
 
 const siteSchema = z.object({

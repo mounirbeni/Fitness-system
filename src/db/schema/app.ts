@@ -268,6 +268,7 @@ export const subscription = pgTable(
   (t) => [
     index("subscription_gym_client_idx").on(t.gymId, t.clientId),
     index("subscription_gym_end_idx").on(t.gymId, t.endDate),
+    index("subscription_plan_idx").on(t.planId),
     check("subscription_price_nonneg", sql`${t.price} >= 0`),
     check("subscription_discount_nonneg", sql`${t.discount} >= 0`),
     check("subscription_dates", sql`${t.endDate} >= ${t.startDate}`),
@@ -335,6 +336,7 @@ export const payment = pgTable(
     uniqueIndex("payment_gym_receipt_uidx").on(t.gymId, t.receiptNumber),
     index("payment_gym_created_idx").on(t.gymId, t.createdAt),
     index("payment_subscription_idx").on(t.subscriptionId),
+    index("payment_client_idx").on(t.clientId, t.createdAt),
     index("payment_cash_session_idx").on(t.cashSessionId),
     check("payment_amount_pos", sql`${t.amount} > 0`),
     check("payment_cash_needs_session", sql`${t.method} <> 'cash' OR ${t.cashSessionId} IS NOT NULL`),

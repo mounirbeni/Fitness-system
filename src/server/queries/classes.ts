@@ -52,7 +52,7 @@ export async function listRoster(ctx: GymContext, classId: string, heldOn: strin
       memberNumber: client.memberNumber,
       hasPhoto: sql<boolean>`${client.photo} IS NOT NULL`,
       photoVersion: sql<number>`coalesce(extract(epoch from ${client.photoUpdatedAt})::bigint, 0)`,
-      validSub: sql<boolean>`EXISTS (SELECT 1 FROM subscription s WHERE s.client_id = "client"."id" AND s.status = 'active' AND ${heldOn}::date BETWEEN s.start_date AND s.end_date)`,
+      validSub: sql<boolean>`EXISTS (SELECT 1 FROM subscription s WHERE s.gym_id = ${ctx.gym.id} AND s.client_id = "client"."id" AND s.status = 'active' AND ${heldOn}::date BETWEEN s.start_date AND s.end_date)`,
     })
     .from(classBooking)
     .innerJoin(client, eq(client.id, classBooking.clientId))
