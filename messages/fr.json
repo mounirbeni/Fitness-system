@@ -1398,8 +1398,11 @@
     "kind": "Type",
     "kinds": {
       "kiosk": "Écran d’entrée en libre-service (tablette)",
-      "zkteco": "ZKTeco (ADMS)",
+      "zkteco": "ZKTeco / eSSL (ADMS)",
       "hikvision": "Hikvision",
+      "dahua": "Dahua",
+      "anviz": "Anviz (CrossChex Cloud)",
+      "akuvox": "Akuvox",
       "other": "Autre (API)"
     },
     "serial": "Numéro de série",
@@ -1418,14 +1421,29 @@
     "removed": "Lecteur supprimé",
     "howTitle": "Comment relier l’appareil ?",
     "how1": "Enregistrez le visage ou l’empreinte du membre dans l’appareil, avec son n° de membre MBNFit comme identifiant.",
-    "howZk": "ZKTeco : dans les réglages du serveur cloud (ADMS), saisissez <host></host>, port 443, et activez HTTPS.",
+    "howZk": "ZKTeco : dans les réglages du serveur cloud (ADMS), saisissez <host></host>, port 443, et activez HTTPS. Si un type de connexion est proposé, choisissez la présence (T&A PUSH) et non le contrôle d’accès.",
     "howHik": "Hikvision : dans HTTP Listening, saisissez l’adresse de connexion affichée à l’ajout du lecteur.",
     "howOther": "Autre système : envoyez un POST à l’adresse de connexion, au format <example></example>. La réponse contient granted à true ou false.",
     "limit": "C’est l’appareil qui ouvre la porte. MBNFit enregistre l’entrée et l’affiche en rouge sur la page « Accueil & entrées » si l’abonnement est expiré, mais ne verrouille pas la porte lui-même.",
     "privacy": "Les visages et empreintes restent dans votre appareil. MBNFit ne les demande pas et ignore toute photo jointe : rien de biométrique n’est stocké.",
     "howKiosk": "Écran d’entrée en libre-service : posez une tablette ou un téléphone à l’entrée, ajoutez-le ici, puis scannez le code affiché avec sa caméra. Le membre montre son QR code à l’écran et son entrée s’enregistre sans personne à l’accueil. L’écran enregistre l’entrée mais n’ouvre pas la porte.",
     "kioskOpenHint": "Scannez ce code avec la caméra de la tablette, ou ouvrez-y l’adresse. Ce code n’est pas une carte de membre.",
-    "kioskOpen": "Ouvrir l’écran sur cet appareil"
+    "kioskOpen": "Ouvrir l’écran sur cet appareil",
+    "howDahua": "Dahua : dans le réglage d’envoi automatique par HTTP, saisissez l’adresse de connexion, si votre appareil propose cette option.",
+    "howAnviz": "Anviz : reliez l’appareil à CrossChex Cloud, puis saisissez l’adresse de connexion dans le réglage Webhook. Il faut parfois demander son activation à Anviz.",
+    "howAkuvox": "Akuvox : dans Setting puis Action URL, collez l’adresse de connexion telle quelle dans le champ « Valid Face Recognition » uniquement.",
+    "finder": {
+      "title": "Mon appareil est-il compatible ?",
+      "label": "Marque ou modèle de l’appareil",
+      "ph": "Ex. : K40, DS-K1T343 ou Dahua",
+      "documented": "Connexion documentée par le fabricant",
+      "check": "Dépend de la version : vérifiez que le menu de l’appareil propose la connexion",
+      "none": "Aucune connexion directe connue : fonctionne seulement avec le logiciel du fabricant",
+      "choose": "Type à choisir : {kind}",
+      "anyModel": "Modèle non répertorié",
+      "unknown": "Ce modèle n’est pas dans la liste. Cherchez ADMS, Cloud Server, HTTP Listening ou Webhook dans les réglages de l’appareil : si l’un d’eux existe, la connexion est peut-être possible.",
+      "note": "Liste établie d’après la documentation des fabricants et des sources techniques, sans essai sur les appareils eux-mêmes. Testez l’appareil avant de l’acheter ou de compter dessus."
+    }
   },
   "quote": {
     "title": "Demander un tarif",

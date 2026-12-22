@@ -3,6 +3,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { ScanFaceIcon } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { AddDeviceDialog, RemoveDeviceButton, RotateDeviceButton } from "@/components/devices/device-client";
+import { DeviceFinder } from "@/components/devices/device-finder";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { db } from "@/db";
 import { accessDevice } from "@/db/schema/app";
@@ -68,6 +69,14 @@ export default async function DevicesPage() {
       </Card>
       <Card>
         <CardHeader>
+          <CardTitle>{t("devices.finder.title")}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <DeviceFinder />
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
           <CardTitle>{t("devices.howTitle")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4 text-sm">
@@ -76,6 +85,9 @@ export default async function DevicesPage() {
             <li>{t("devices.how1")}</li>
             <li>{t.rich("devices.howZk", { host: () => code(new URL(appUrl).hostname) })}</li>
             <li>{t("devices.howHik")}</li>
+            <li>{t("devices.howDahua")}</li>
+            <li>{t("devices.howAnviz")}</li>
+            <li>{t("devices.howAkuvox")}</li>
             <li>{t.rich("devices.howOther", { example: () => code('{"member": 12, "method": "face"}') })}</li>
           </ol>
           <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-amber-900">{t("devices.limit")}</p>

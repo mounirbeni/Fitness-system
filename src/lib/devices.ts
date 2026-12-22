@@ -45,6 +45,43 @@ export function parseHikEvent(json: unknown, now = new Date()): DeviceEntry | nu
   return { member, method, at: Number.isNaN(at.getTime()) ? now : at };
 }
 
+const record = (v: unknown): Record<string, unknown> | null => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
+const records = (v: unknown) => (Array.isArray(v) ? v : [v]).map(record).filter((r) => r !== null);
+
+/** Dahua "open door method" codes. Anything else (card, password…) is recorded as "device". */
+const DAHUA_METHODS: Record<number, EntryMethod> = { 6: "fingerprint", 15: "face" };
+
+/** Dahua AccessControl events. The details sit in the event itself or under Data, depending on the firmware. */
+export function parseDahuaEvents(json: unknown, now = new Date()): DeviceEntry[] {
+  return records(record(json)?.Events).flatMap((e) => {
+    const code = e.Code ?? record(e.EventBaseInfo)?.Code;
+    const d = record(e.Data) ?? e;
+    const member = memberNumberOf(d.UserID);
+    // A missing status means the door was opened; 0 means refused.
+    if (code !== "AccessControl" || !member || (d.Status !== undefined && Number(d.Status) !== 1)) return [];
+    return [{ member, method: DAHUA_METHODS[Number(d.Method)] ?? "device", at: now }];
+  });
+}
+
+/** Anviz CrossChex Cloud webhook: check_time is in UTC, workno is the employee ID. */
+export function parseAnvizRecords(json: unknown): DeviceEntry[] {
+  return records(record(json)?.records).flatMap((r) => {
+    const member = memberNumberOf(record(r.employee)?.workno);
+    const stamp = typeof r.check_time === "string" ? r.check_time.trim().replace(" ", "T") : "";
+    const at = new Date(/(?:Z|[+-]\d{2}:?\d{2})$/.test(stamp) ? stamp : `${stamp}Z`);
+    return member && !Number.isNaN(at.getTime()) ? [{ member, method: "device" as const, at }] : [];
+  });
+}
+
+/** Entry carried by the address itself (Akuvox action URL, simple controllers): ?member=12&type=Face */
+export function parseQueryEntry(q: URLSearchParams, now = new Date()): DeviceEntry | null {
+  const member = memberNumberOf(q.get("member"));
+  const type = (q.get("type") ?? q.get("method") ?? "").toLowerCase();
+  // Akuvox sends "Null" for a stranger.
+  if (!member || type === "null") return null;
+  return { member, method: type.includes("face") ? "face" : type.includes("finger") ? "fingerprint" : "device", at: now };
+}
+
 /** Terminals with a wrong clock or a backlog from before they were connected must not rewrite history. */
 export function entryTime(at: Date, connectedAt: Date, now = new Date()): Date | null {
   if (at < connectedAt) return null;

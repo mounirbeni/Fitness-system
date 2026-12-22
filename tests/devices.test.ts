@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { entryTime, memberNumberOf, parseHikEvent, parseZkAttlog } from "@/lib/devices";
+import { findModels, MODEL_GROUPS } from "@/lib/device-models";
+import { entryTime, memberNumberOf, parseAnvizRecords, parseDahuaEvents, parseHikEvent, parseQueryEntry, parseZkAttlog } from "@/lib/devices";
 
 const TZ = "Africa/Casablanca";
 const now = new Date("2026-06-15T12:00:00Z");
@@ -46,6 +47,60 @@ describe("Hikvision event", () => {
   });
   it("falls back to the time of reception", () => {
     expect(parseHikEvent({ ...event(75), dateTime: "nope" }, now)?.at).toEqual(now);
+  });
+});
+
+describe("Dahua event", () => {
+  it("reads both layouts and the opening method", () => {
+    const flat = { Events: [{ EventBaseInfo: { Code: "AccessControl" }, UserID: "12", Method: 15, Status: 1 }] };
+    const nested = { Events: [{ Code: "AccessControl", Data: { UserID: "7", Method: 6 } }, { Code: "AccessControl", Data: { UserID: "8", Method: 1, Status: 1 } }] };
+    expect(parseDahuaEvents(flat, now)).toEqual([{ member: 12, method: "face", at: now }]);
+    expect(parseDahuaEvents(nested, now).map((e) => [e.member, e.method])).toEqual([[7, "fingerprint"], [8, "device"]]);
+  });
+  it("ignores refusals, other events and junk", () => {
+    const refused = { Events: [{ Code: "AccessControl", Data: { UserID: "12", Method: 15, Status: 0 } }] };
+    for (const v of [refused, { Events: [{ Code: "VideoMotion", Data: { UserID: "12" } }] }, { Events: [null, 3] }, {}, null, "x", []]) expect(parseDahuaEvents(v, now)).toEqual([]);
+  });
+});
+
+describe("Anviz webhook", () => {
+  it("reads UTC times with or without a zone", () => {
+    const r = parseAnvizRecords({ records: [{ check_time: "2026-06-15 11:00:00", employee: { workno: "12" } }, { check_time: "2026-06-15T11:30:00+00:00", employee: { workno: "7" } }] });
+    expect(r.map((e) => [e.member, e.at.toISOString()])).toEqual([[12, "2026-06-15T11:00:00.000Z"], [7, "2026-06-15T11:30:00.000Z"]]);
+  });
+  it("skips broken records", () => {
+    for (const v of [null, {}, { records: "x" }, { records: [{ check_time: "nope", employee: { workno: "1" } }, { check_time: "2026-06-15 11:00:00" }] }]) expect(parseAnvizRecords(v)).toEqual([]);
+  });
+});
+
+describe("entry in the address", () => {
+  const read = (q: string) => parseQueryEntry(new URLSearchParams(q), now);
+  it("reads the member and the method", () => {
+    expect(read("member=12&type=Face")).toEqual({ member: 12, method: "face", at: now });
+    expect(read("member=12&type=Fingerprint")?.method).toBe("fingerprint");
+    expect(read("member=12")?.method).toBe("device");
+  });
+  it("ignores strangers and unreplaced variables", () => {
+    for (const q of ["member=12&type=Null", "member=&type=Face", "member=$userid&type=$unlocktype", ""]) expect(read(q)).toBeNull();
+  });
+});
+
+describe("model search", () => {
+  const top = (q: string) => findModels(q)[0];
+  it("recognises what is printed on the device", () => {
+    expect(top("DS-K1T343MFWX")).toMatchObject({ brand: "Hikvision", model: "DS-K1T343", level: "documented" });
+    expect(top("dhi-asi7213s-w")).toMatchObject({ brand: "Dahua", kind: "dahua" });
+    expect(top("zkteco k40")).toMatchObject({ kind: "zkteco", model: "K40" });
+    expect(top("uface800 plus")).toMatchObject({ model: "uFace800 Plus" });
+  });
+  it("never promises an unknown model", () => {
+    expect(findModels("Hikvision ZZ999")).toEqual([{ brand: "Hikvision", model: null, kind: "hikvision", level: "check" }]);
+    expect(findModels("Anviz")[0].level).toBe("check");
+    expect(top("Suprema FaceStation F2")).toMatchObject({ kind: null, level: "none" });
+    for (const q of ["", "x", "Nokia 3310", "!!!"]) expect(findModels(q)).toEqual([]);
+  });
+  it("finds every listed model by its own name", () => {
+    for (const g of MODEL_GROUPS) for (const m of g.models) expect(findModels(`${g.brand} ${m}`).some((x) => x.model === m), `${g.brand} ${m}`).toBe(true);
   });
 });
 

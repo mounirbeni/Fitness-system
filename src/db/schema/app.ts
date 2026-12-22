@@ -57,7 +57,7 @@ export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 export const ENTRY_METHODS = ["qr", "manual", "face", "fingerprint", "device"] as const;
 export type EntryMethod = (typeof ENTRY_METHODS)[number];
 
-export const DEVICE_KINDS = ["kiosk", "zkteco", "hikvision", "other"] as const;
+export const DEVICE_KINDS = ["kiosk", "zkteco", "hikvision", "dahua", "anviz", "akuvox", "other"] as const;
 export type DeviceKind = (typeof DEVICE_KINDS)[number];
 
 export const DURATION_UNITS = ["day", "week", "month", "year"] as const;

@@ -28,7 +28,11 @@ const schema = z
   .refine((d) => d.kind !== "zkteco" || /^[\w-]{4,40}$/.test(d.serial ?? ""), { message: "v:invalid", path: ["serial"] });
 
 /** The address holds the secret; only its hash is stored, so it is returned once. */
-const address = (kind: DeviceKind, token: string) => `${appUrl}/${kind === "kiosk" ? "kiosk" : "api/access"}/${token}`;
+const address = (kind: DeviceKind, token: string) => {
+  if (kind === "kiosk") return `${appUrl}/kiosk/${token}`;
+  // Akuvox replaces the $variables before opening the address.
+  return `${appUrl}/api/access/${token}${kind === "akuvox" ? "?member=$userid&type=$unlocktype" : ""}`;
+};
 
 /** `url` is null for ZKTeco: those terminals identify themselves by serial number. */
 export async function addDeviceAction(_: ActionResult<{ url: string | null }> | null, formData: FormData): Promise<ActionResult<{ url: string | null }>> {

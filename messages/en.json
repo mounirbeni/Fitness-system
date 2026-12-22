@@ -1398,8 +1398,11 @@
     "kind": "Type",
     "kinds": {
       "kiosk": "Self check-in screen (tablet)",
-      "zkteco": "ZKTeco (ADMS)",
+      "zkteco": "ZKTeco / eSSL (ADMS)",
       "hikvision": "Hikvision",
+      "dahua": "Dahua",
+      "anviz": "Anviz (CrossChex Cloud)",
+      "akuvox": "Akuvox",
       "other": "Other (API)"
     },
     "serial": "Serial number",
@@ -1418,14 +1421,29 @@
     "removed": "Device removed",
     "howTitle": "How do I connect the device?",
     "how1": "Enrol the member’s face or fingerprint on the device, using their MBNFit member number as the ID.",
-    "howZk": "ZKTeco: in the cloud server (ADMS) settings, enter <host></host>, port 443, and turn on HTTPS.",
+    "howZk": "ZKTeco: in the cloud server (ADMS) settings, enter <host></host>, port 443, and turn on HTTPS. If there is a connection type, choose attendance (T&A PUSH), not access control.",
     "howHik": "Hikvision: under HTTP Listening, enter the connection address shown when you add the device.",
     "howOther": "Other system: send a POST to the connection address as <example></example>. The response contains granted, true or false.",
     "limit": "The device opens the door. MBNFit records the entry and shows it in red on the Front desk page if the membership has expired, but doesn’t lock the door itself.",
     "privacy": "Faces and fingerprints stay in your device. MBNFit doesn’t ask for them and ignores any attached photo: nothing biometric is stored.",
     "howKiosk": "Self check-in screen: place a tablet or phone at the entrance, add it here, then scan the code shown with its camera. Members show their QR code to the screen and their entry is recorded with nobody at the desk. The screen records the entry but doesn’t open the door.",
     "kioskOpenHint": "Scan this code with the tablet’s camera, or open the address on it. This code is not a member card.",
-    "kioskOpen": "Open the screen on this device"
+    "kioskOpen": "Open the screen on this device",
+    "howDahua": "Dahua: in the automatic HTTP upload setting, enter the connection address, if your device has this option.",
+    "howAnviz": "Anviz: link the device to CrossChex Cloud, then enter the connection address in the Webhook setting. You may need to ask Anviz to enable it.",
+    "howAkuvox": "Akuvox: under Setting then Action URL, paste the connection address as is in the “Valid Face Recognition” field only.",
+    "finder": {
+      "title": "Is my device compatible?",
+      "label": "Device brand or model",
+      "ph": "E.g. K40, DS-K1T343 or Dahua",
+      "documented": "Connection documented by the manufacturer",
+      "check": "Depends on the version: check that the device menu offers the connection",
+      "none": "No known direct connection: works only with the maker’s own software",
+      "choose": "Type to choose: {kind}",
+      "anyModel": "Unlisted model",
+      "unknown": "This model isn’t in the list. Look for ADMS, Cloud Server, HTTP Listening or Webhook in the device settings: if one is there, it may be possible to connect it.",
+      "note": "List based on manufacturers’ documentation and technical sources, not tried on the devices themselves. Test the device before buying it or relying on it."
+    }
   },
   "quote": {
     "title": "Request a quote",
