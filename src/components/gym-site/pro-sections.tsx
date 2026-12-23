@@ -1,7 +1,6 @@
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { MarsIcon, RepeatIcon, VenusIcon } from "lucide-react";
 import { BodyMap } from "./body-map";
-import { CountUp } from "./count-up";
 import { MachineExplorer } from "./machine-explorer";
 import { ActivityIcon } from "@/components/activities/activity-icon";
 import { buttonVariants } from "@/components/ui/button";
@@ -71,50 +70,21 @@ function BigPrice({ cents, locale, className }: { cents: number; locale: string;
   );
 }
 
-/** The outlined name of the gym drifting behind the hero while there is no cover photo. */
-export function HeroName({ name }: { name: string }) {
+/** The figures the owner filled in, as one quiet line under the machines title. */
+async function Facts({ facts }: { facts: PublicSite["facts"] }) {
+  const t = await getTranslations();
+  const items = [
+    ...(facts.machines ? [{ value: String(facts.machines), label: t("site.public.pro.statMachines") }] : []),
+    ...(facts.area ? [{ value: `${facts.area} ${t("site.public.pro.m2")}`, label: t("site.public.pro.statArea") }] : []),
+    ...(facts.since ? [{ value: String(facts.since), label: t("site.public.pro.statSince") }] : []),
+  ];
+  if (!items.length) return null;
   return (
-    <div aria-hidden dir="ltr" className="absolute inset-x-0 top-[4%] -z-10 overflow-hidden select-none">
-      <div className="ghost-name flex w-max font-display leading-none font-extrabold uppercase">
-        {[0, 1].map((k) => (
-          <span key={k} className="flex shrink-0">
-            {[0, 1].map((i) => (
-              <span key={i} className="pe-[0.35em] whitespace-nowrap">
-                {name}
-              </span>
-            ))}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/** The figures worth showing off: what the owner filled in, then the best price. */
-export async function HeroStats({ site, packages }: { site: PublicSite; packages: Plan[] }) {
-  const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
-  const perMonth = (p: Plan) => (p.price as number) / (planMonths(p) as number);
-  const best = packages.filter((p) => p.price !== null).sort((a, b) => perMonth(a) - perMonth(b))[0];
-  const { machines, area, since } = site.facts;
-  const unit = formatDhIn(locale, 0).split("\u00a0").pop();
-  const stats = [
-    ...(machines ? [{ value: machines, label: t("site.public.pro.statMachines") }] : []),
-    ...(area ? [{ value: area, unit: t("site.public.pro.m2"), label: t("site.public.pro.statArea") }] : []),
-    ...(since ? [{ value: since, plain: true, label: t("site.public.pro.statSince") }] : []),
-    ...(best ? [{ value: Math.round(perMonth(best) / 100), unit, label: t("site.public.pro.statBest", { plan: packageName(t, best) }) }] : []),
-    ...(site.separateHalls ? [{ value: 2, label: t("site.public.pro.statHalls") }] : []),
-  ].slice(0, 4) as { value: number; unit?: string; plain?: boolean; label: string }[];
-  return (
-    <dl className="grid grid-cols-2 items-start gap-x-6 gap-y-7 max-sm:w-full sm:flex sm:flex-wrap sm:gap-x-14">
-      {stats.map((s) => (
-        <div key={s.label} className="flex flex-col-reverse justify-end gap-2">
-          <dt className="max-w-44 text-sm text-white/80">{s.label}</dt>
-          <dd className="flex items-baseline gap-2 font-display text-6xl leading-[0.85] font-extrabold tabular sm:text-8xl">
-            <span className="num-fire num-dark">
-              <CountUp value={s.value} plain={s.plain} />
-            </span>
-            {s.unit ? <span className="text-xl font-bold sm:text-3xl">{s.unit}</span> : null}
-          </dd>
+    <dl className="mt-8 flex flex-wrap gap-x-8 gap-y-3">
+      {items.map((x) => (
+        <div key={x.label} className="flex flex-row-reverse items-baseline gap-2">
+          <dt className="text-sm text-white/70">{x.label}</dt>
+          <dd className="font-display text-2xl font-bold tabular">{x.value}</dd>
         </div>
       ))}
     </dl>
@@ -193,6 +163,7 @@ export async function Machines({ site, card, chip, titleClass, url }: { site: Pu
         {site.facts.rare ? (site.city ? t("site.public.pro.rareTitleCity", { city: site.city }) : t("site.public.pro.rareTitle")) : t("site.public.pro.machinesTitle")}
       </h2>
       {site.facts.rare ? <p className="mt-5 max-w-2xl text-lg text-white/75">{t("site.public.pro.rareText", { gym: site.name })}</p> : null}
+      <Facts facts={site.facts} />
     </>
   );
   return (

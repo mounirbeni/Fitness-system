@@ -21,7 +21,7 @@ import { localizeDesign, localizeTexts } from "@/lib/site-i18n";
 import { getSession } from "@/lib/session";
 import { hoursLines, mapsUrl, SLUG_RE, socialLinks } from "@/lib/site";
 import { CallbackForm } from "@/components/gym-site/callback-form";
-import { AboutPhoto, ActivityCards, firstPhoto, Halls, HeroName, HeroPhoto, HeroStats, machinePhotos, Machines, packageName, Packages, Timetable } from "@/components/gym-site/pro-sections";
+import { AboutPhoto, ActivityCards, firstPhoto, Halls, HeroPhoto, machinePhotos, Machines, packageName, Packages, Timetable } from "@/components/gym-site/pro-sections";
 import { standardPackages } from "@/lib/plan-value";
 import { SocialButtons } from "@/components/gym-site/social-buttons";
 import { cn } from "@/lib/utils";
@@ -141,6 +141,7 @@ export default async function GymSitePage({ params, searchParams }: Props) {
   // Extra sections of premium gyms, built from their own data.
   const showActivities = site.premium && site.activities.length > 1;
   const heroPhoto = firstPhoto(site, "hero");
+  const heroCentered = site.premium && !heroPhoto;
   const aboutPhoto = firstPhoto(site, "general");
   const showMachines = site.premium && (site.facts.rare || machinePhotos(site).length > 0);
   const extras = [showActivities, site.separateHalls].filter(Boolean).length;
@@ -472,19 +473,26 @@ export default async function GymSitePage({ params, searchParams }: Props) {
       <main id="top">
         {design.hero === "impact" ? (
           <section className="relative isolate overflow-hidden bg-sidebar text-white">
-            {heroPhoto ? <HeroPhoto src={photoUrl(heroPhoto.id)} /> : backdrop}
-            {site.premium && !heroPhoto ? <HeroName name={site.name} /> : null}
-            <div className={cn("mx-auto flex min-h-[64svh] max-w-6xl flex-col justify-end px-4 pt-20 pb-14 sm:px-6 sm:pb-20", site.premium && "min-h-[88svh]")}>
+            {heroPhoto ? <HeroPhoto src={photoUrl(heroPhoto.id)} /> : site.premium ? <div aria-hidden className="hero-light absolute inset-0 -z-10" /> : backdrop}
+            <div className={cn("mx-auto flex min-h-[64svh] max-w-6xl flex-col justify-end px-4 pt-20 pb-14 sm:px-6 sm:pb-20", site.premium && "min-h-[calc(100svh-4rem)]", heroCentered && "items-center justify-center pt-14 text-center")}>
               {logo ? <GymMark site={site} logo={logo} className="pop-in mb-8 size-24 rounded-3xl p-3 shadow-2xl shadow-black/40 sm:size-28" /> : null}
               <div className="rise mb-4 [--d:0.2s]">{cityPill(true)}</div>
-              <h1 className={cn("rise max-w-4xl font-display [--d:0.3s] leading-[0.92] font-extrabold tracking-tight", heroSize, upper)}>{name}</h1>
-              {site.tagline ? <p className="rise mt-5 max-w-2xl [--d:0.45s] text-lg text-white/80 sm:text-xl"><bdi dir={textDir}>{site.tagline}</bdi></p> : null}
-              <div className="rise mt-8 [--d:0.6s]">{heroButtons(true)}</div>
               {site.premium ? (
-                <div className="rise mt-12 flex flex-wrap items-end justify-between gap-6 border-t border-white/20 pt-6 [--d:0.75s]">
-                  <HeroStats site={site} packages={packages} />
-                  <SocialButtons links={socials} onDark />
-                </div>
+                // One word per line, as wide as the screen allows.
+                <h1 className={cn("rise font-display [--d:0.3s] font-extrabold tracking-tight", upper)} style={{ lineHeight: baseLocale(locale) === "ar" ? 1 : 0.9, fontSize: `min(13rem, 25svh, ${Math.round((baseLocale(locale) !== "ar" && design.font === "athletic" ? 205 : 138) / Math.max(6, ...site.name.split(/\s+/).map((w) => w.length)))}vw)` }}>
+                  {site.name.split(/\s+/).map((w, i) => (
+                    <span key={i} className="block">
+                      {w}{" "}
+                    </span>
+                  ))}
+                </h1>
+              ) : (
+                <h1 className={cn("rise max-w-4xl font-display [--d:0.3s] leading-[0.92] font-extrabold tracking-tight", heroSize, upper)}>{name}</h1>
+              )}
+              {site.tagline ? <p className="rise mt-5 max-w-2xl [--d:0.45s] text-lg text-white/80 sm:text-xl"><bdi dir={textDir}>{site.tagline}</bdi></p> : null}
+              <div className={cn("rise mt-8 [--d:0.6s]", heroCentered && "[&>div]:justify-center")}>{heroButtons(true)}</div>
+              {site.premium ? (
+                <SocialButtons links={socials} onDark className="rise mt-8 [--d:0.75s]" />
               ) : (
                 <div className="rise mt-10 [--d:0.75s]">{activityChips(true)}</div>
               )}

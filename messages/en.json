@@ -1104,7 +1104,6 @@
         "hallWomenDesc": "A space reserved for women.",
         "pricePerMonth": "{price} / month",
         "dayPass": "Day pass: one session, no membership",
-        "statHalls": "separate halls, men and women",
         "statMachines": "machines",
         "whatsapp": "WhatsApp",
         "highlightsTitle": "What sets {gym} apart",
@@ -1115,8 +1114,7 @@
         "rareText": "{gym} is equipped with machines most gyms in the city don’t have.",
         "statArea": "of floor space",
         "m2": "m²",
-        "statSince": "opening year",
-        "statBest": "per month on the {plan} plan"
+        "statSince": "opening year"
       }
     },
     "separateHalls": "Separate halls for men and women",
@@ -1210,7 +1208,7 @@
     },
     "facts": {
       "title": "Your gym in figures",
-      "hint": "Shown large on the page. Leave empty what you don’t want to show.",
+      "hint": "Shown in the machines section. Leave empty what you don’t want to show.",
       "machines": "Number of machines",
       "area": "Floor area (m²)",
       "since": "Opening year",

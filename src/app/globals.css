@@ -254,12 +254,12 @@
   animation: num-glint 6s ease-in-out 1.5s infinite;
 }
 .dark .num-fire { --a: color-mix(in oklch, var(--primary) 70%, white); --b: var(--primary); }
-.num-dark, .num-on-dark .num-fire, .dark .num-on-dark .num-fire { --a: white; --b: color-mix(in oklch, var(--primary) 75%, white); }
+.num-on-dark .num-fire, .dark .num-on-dark .num-fire { --a: white; --b: color-mix(in oklch, var(--primary) 75%, white); }
 @keyframes num-glint { 0%, 60% { background-position: 100% 0, 0 0; } 100% { background-position: 0% 0, 0 0; } }
 .num-outline { color: transparent; -webkit-text-stroke: 2px var(--primary); transition: color 0.4s; }
 .group:hover .num-outline { color: var(--primary); }
-.ghost-name { font-size: clamp(7rem, 24vw, 21rem); color: transparent; -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.13); animation: ghost-drift 60s linear infinite; }
-@keyframes ghost-drift { to { transform: translateX(-50%); } }
+/* Hero without a photo: a single warm light behind the name. */
+.hero-light { background: radial-gradient(75% 48% at 50% 46%, color-mix(in oklch, var(--primary) 62%, transparent), color-mix(in oklch, var(--primary) 18%, transparent) 55%, transparent 100%), #0a0a0a; }
 /* Muscle map */
 .body-map polygon { fill: rgb(255 255 255 / 0.13); transition: fill 0.3s; }
 /* The invisible outline makes narrow muscles easy to touch. */
@@ -311,7 +311,7 @@
 @keyframes cine-fade { from { opacity: 1; } to { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-float, .rise, .tilt-in, .pop-in, .glow-drift, .light-ring, .light-ring circle, .horizon, .reveal, .hero-zoom, .pop-card, .num-fire, .ghost-name, .muscle-turn polygon { animation: none !important; }
+  .animate-float, .rise, .tilt-in, .pop-in, .glow-drift, .light-ring, .light-ring circle, .horizon, .reveal, .hero-zoom, .pop-card, .num-fire, .muscle-turn polygon { animation: none !important; }
   .cine-camera, .cine-neon { animation: none !important; }
   .cine-glint, .cine-haze, .cine-dust, .cine-fade { display: none; }
 }
