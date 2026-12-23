@@ -1636,7 +1636,7 @@
     "removed": "Lecteur supprimé",
     "howTitle": "Comment relier l’appareil ?",
     "how1": "Enregistrez le visage ou l’empreinte du membre dans l’appareil, avec son n° de membre MBNFit comme identifiant.",
-    "howZk": "ZKTeco : dans les réglages du serveur cloud (ADMS), saisissez <host></host>, port 443, et activez HTTPS. Si un type de connexion est proposé, choisissez la présence (T&A PUSH) et non le contrôle d’accès.",
+    "howZk": "ZKTeco : dans les réglages du serveur cloud (ADMS), saisissez <host></host>, port 443, et activez HTTPS. Si un type de connexion est proposé, préférez la présence (T&A PUSH) ; le contrôle d’accès (A&C PUSH) est aussi accepté.",
     "howHik": "Hikvision : dans HTTP Listening, saisissez l’adresse de connexion affichée à l’ajout du lecteur.",
     "howOther": "Autre système : envoyez un POST à l’adresse de connexion, au format <example></example>. La réponse contient granted à true ou false.",
     "limit": "Avec un appareil facial ou à empreinte, c’est l’appareil qui ouvre la porte : MBNFit enregistre l’entrée et l’affiche en rouge sur la page « Accueil & entrées » si l’abonnement est expiré, mais ne peut pas empêcher cet appareil d’ouvrir. Seul un contrôleur qui attend la réponse de MBNFit peut refuser l’entrée.",

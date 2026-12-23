@@ -1,5 +1,6 @@
-import { parseZkAttlog } from "@/lib/devices";
+import { parseZkAttlog, parseZkEvents } from "@/lib/devices";
 import { reportRequestError } from "@/lib/error-report";
+import { sha256 } from "@/lib/tokens";
 import { findDevice, recordDeviceEntry } from "@/server/devices";
 
 /**
@@ -8,6 +9,10 @@ import { findDevice, recordDeviceEntry } from "@/server/devices";
  *   POST /iclock/cdata?SN=…&table=…    attendance logs
  *   GET  /iclock/getrequest?SN=…       asks for commands (we have none)
  *   POST /iclock/devicecmd?SN=…        command results
+ * Access-control terminals (DeviceType=acc) add a registration and name their tables differently:
+ *   POST /iclock/registry?SN=…         wants a registration code, always the same for a terminal
+ *   GET  /iclock/push?SN=…             settings
+ *   POST /iclock/cdata?table=rtlog     live events; table=tabledata&tablename=transaction: stored ones
  */
 const text = (body: string, status = 200) => new Response(body, { status, headers: { "Content-Type": "text/plain" } });
 
@@ -30,6 +35,22 @@ const settings = (serial: string) =>
     "",
   ].join("\n");
 
+const accessSettings = (serial: string) =>
+  [
+    "ServerVersion=3.1.2",
+    "ServerName=MBNFit",
+    "PushVersion=3.1.2",
+    "ErrorDelay=60",
+    "RequestDelay=30",
+    "TransTimes=00:00;14:05",
+    "TransInterval=1",
+    "TransTables=Transaction",
+    "Realtime=1",
+    `SessionID=${sha256(`zk-session:${serial}`).slice(0, 32)}`,
+    "TimeoutSec=10",
+    "",
+  ].join("\n");
+
 async function handle(req: Request, path: string[]) {
   const url = new URL(req.url);
   const serial = (url.searchParams.get("SN") ?? "").trim();
@@ -38,16 +59,25 @@ async function handle(req: Request, path: string[]) {
   if (!found) return text("ERROR", 403);
 
   const command = path.join("/").replace(/\.aspx$/, "");
+  if (command === "registry") return text(`RegistryCode=${sha256(`zk-registry:${serial}`).slice(0, 32)}`);
+  if (command === "push") return text(accessSettings(serial));
   if (command !== "cdata") return text("OK");
-  if (req.method === "GET") return text(settings(serial));
-  if (url.searchParams.get("table")?.toUpperCase() !== "ATTLOG") return text("OK");
+  // "OK" sends an access-control terminal on to its registration.
+  if (req.method === "GET") return text(url.searchParams.get("DeviceType")?.toLowerCase() === "acc" ? "OK" : settings(serial));
+  const table = url.searchParams.get("table")?.toLowerCase();
+  const tableName = url.searchParams.get("tablename")?.toLowerCase() ?? "";
+  const stored = table === "tabledata" && tableName === "transaction";
+  if (table === "tabledata" && !stored) return text(/^\w{1,30}$/.test(tableName) ? `${tableName}=${url.searchParams.get("count")?.match(/^\d{1,6}$/)?.[0] ?? 0}` : "OK");
+  if (table !== "attlog" && table !== "rtlog" && !stored) return text("OK");
   // Refused, not acknowledged: the terminal keeps the logs and sends them again once the gym is active.
   if (!found.writable) return text("ERROR", 403);
   if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY) return text("ERROR", 413);
 
-  const entries = parseZkAttlog(await req.text(), found.gym.timezone);
+  const body = await req.text();
+  const entries = (table === "attlog" ? parseZkAttlog : parseZkEvents)(body, found.gym.timezone);
   for (const e of entries) await recordDeviceEntry(found, e);
-  return text(`OK: ${entries.length}`);
+  if (stored) return text(`transaction=${body.split(/\r?\n/).filter((l) => l.trim()).length}`);
+  return text(table === "rtlog" ? "OK" : `OK: ${entries.length}`);
 }
 
 async function guarded(req: Request, ctx: RouteContext<"/iclock/[...path]">) {

@@ -29,6 +29,37 @@ export function parseZkAttlog(body: string, timeZone: string): DeviceEntry[] {
   });
 }
 
+/** ZKTeco access-control events that mean "verified, door opened". Refusals, alarms and unknown codes are ignored. */
+const ZK_PASS = new Set(["0", "1", "2", "3", "14", "15", "16", "17", "18", "19"]);
+
+/** The packed time of ZKTeco transactions: seconds since 2000 in a calendar where every month has 31 days. */
+function unpackZkTime(v: string): string {
+  if (!/^\d{1,10}$/.test(v)) return "";
+  const s = Number(v);
+  const days = Math.floor(s / 86_400);
+  const two = (x: number) => String(x).padStart(2, "0");
+  return `${2000 + Math.floor(days / 372)}-${two((Math.floor(days / 31) % 12) + 1)}-${two((days % 31) + 1)} ${two(Math.floor(s / 3600) % 24)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`;
+}
+
+/**
+ * ZKTeco access-control push: one event per line, tab-separated "key=value" fields.
+ * Live events (rtlog):  time=YYYY-MM-DD HH:MM:SS  pin=12  event=0  verifytype=15 …
+ * Stored ones (transaction): pin=12  verified=15  eventtype=0  time_second=<packed time> …
+ */
+export function parseZkEvents(body: string, timeZone: string): DeviceEntry[] {
+  return body.split(/\r?\n/).flatMap((line) => {
+    const f = new Map(
+      line
+        .replace(/^\s*transaction\s+/i, "")
+        .split("\t")
+        .map((p) => [p.slice(0, p.indexOf("=")).trim().toLowerCase(), p.slice(p.indexOf("=") + 1).trim()] as const),
+    );
+    if (!ZK_PASS.has(f.get("event") ?? f.get("eventtype") ?? "")) return [];
+    const stamp = f.get("time") ?? unpackZkTime(f.get("time_second") ?? "");
+    return parseZkAttlog([f.get("pin") ?? "", stamp, "", f.get("verifytype") ?? f.get("verified") ?? ""].join("\t"), timeZone);
+  });
+}
+
 /** Hikvision access events (major 5) that mean "verified": card, fingerprint, face. Failures are ignored. */
 const HIK_PASS: Record<number, EntryMethod> = { 1: "device", 38: "fingerprint", 75: "face" };
 

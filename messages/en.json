@@ -1636,7 +1636,7 @@
     "removed": "Device removed",
     "howTitle": "How do I connect the device?",
     "how1": "Enrol the member’s face or fingerprint on the device, using their MBNFit member number as the ID.",
-    "howZk": "ZKTeco: in the cloud server (ADMS) settings, enter <host></host>, port 443, and turn on HTTPS. If there is a connection type, choose attendance (T&A PUSH), not access control.",
+    "howZk": "ZKTeco: in the cloud server (ADMS) settings, enter <host></host>, port 443, and turn on HTTPS. If there is a connection type, prefer attendance (T&A PUSH); access control (A&C PUSH) is accepted too.",
     "howHik": "Hikvision: under HTTP Listening, enter the connection address shown when you add the device.",
     "howOther": "Other system: send a POST to the connection address as <example></example>. The response contains granted, true or false.",
     "limit": "With a face or fingerprint device, it’s the device that opens the door: MBNFit records the entry and shows it in red on the Front desk page if the membership has expired, but can’t stop that device from opening. Only a controller that waits for MBNFit’s answer can refuse entry.",

@@ -23,7 +23,7 @@ export const MODEL_GROUPS: readonly ModelGroup[] = [
     ),
   },
   {
-    // Same list, access-control devices: they must be switched to attendance ("T&A") push.
+    // Same list, access-control devices: attendance ("T&A") push or access-control push, both understood.
     brand: "ZKTeco",
     kind: "zkteco",
     level: "check",

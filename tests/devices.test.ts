@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { findModels, MODEL_GROUPS } from "@/lib/device-models";
-import { entryTime, memberNumberOf, parseAnvizRecords, parseDahuaEvents, parseHikEvent, parseQueryEntry, parseZkAttlog } from "@/lib/devices";
+import { entryTime, memberNumberOf, parseAnvizRecords, parseDahuaEvents, parseHikEvent, parseQueryEntry, parseZkAttlog, parseZkEvents } from "@/lib/devices";
 
 const TZ = "Africa/Casablanca";
 const now = new Date("2026-06-15T12:00:00Z");
@@ -25,6 +25,23 @@ describe("ZKTeco attendance log", () => {
   });
   it("skips broken lines without losing the others", () => {
     expect(parseZkAttlog("\ngarbage\n0\t2026-06-15 10:00:00\n5\t2026-13-40 10:00:00\n5\t2026-06-15 25:00:00\n5\t2026-06-15 10:00:00", TZ)).toHaveLength(1);
+  });
+});
+
+describe("ZKTeco access-control events", () => {
+  const local = (d: Date) => d.toLocaleString("sv-SE", { timeZone: TZ });
+  const live = (pin: string, event: number, verify = 15) => `time=2026-06-15 18:30:05\tpin=${pin}\tcardno=0\teventaddr=1\tevent=${event}\tinoutstatus=0\tverifytype=${verify}\tindex=21`;
+  it("reads live events in the terminal's local time", () => {
+    const r = parseZkEvents([live("12", 0), live("7", 14, 1), live("8", 0, 4)].join("\r\n"), TZ);
+    expect(r.map((e) => [e.member, e.method, local(e.at)])).toEqual([[12, "face", "2026-06-15 18:30:05"], [7, "fingerprint", "2026-06-15 18:30:05"], [8, "device", "2026-06-15 18:30:05"]]);
+  });
+  it("reads stored transactions with their packed time", () => {
+    const packed = ((26 * 12 + 5) * 31 + 14) * 86_400 + 18 * 3600 + 30 * 60 + 5;
+    const r = parseZkEvents(`transaction cardno=0\tpin=12\tverified=15\tdooraddr=1\teventtype=0\tinoutstate=0\ttime_second=${packed}\tindex=3`, TZ);
+    expect(r.map((e) => [e.member, e.method, local(e.at)])).toEqual([[12, "face", "2026-06-15 18:30:05"]]);
+  });
+  it("ignores refusals, strangers, alarms and junk", () => {
+    expect(parseZkEvents([live("12", 23), live("12", 27), live("12", 29), live("0", 0), live("", 0), live("0", 200), "garbage", "", "pin=12\tevent=0", "pin=12\teventtype=0\ttime_second=x"].join("\n"), TZ)).toEqual([]);
   });
 });
 
