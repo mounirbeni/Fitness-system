@@ -1,0 +1,1 @@
+ALTER TABLE "gym_site" ADD COLUMN "translations" jsonb;

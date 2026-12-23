@@ -1,13 +1,16 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import QRCode from "qrcode";
-import { EyeIcon, ExternalLinkIcon, GlobeIcon, ImagesIcon, PaletteIcon, SparklesIcon } from "lucide-react";
+import { EyeIcon, ExternalLinkIcon, GlobeIcon, ImagesIcon, LanguagesIcon, PaletteIcon, SparklesIcon } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
 import { CopyLinkButton } from "@/components/site/copy-link";
 import { SiteForm } from "@/components/site/site-form";
 import { PhotoManager } from "@/components/site/photo-manager";
+import { TranslationEditor } from "@/components/site/translation-editor";
+import { LOCALES } from "@/i18n/config";
+import { parseTranslations } from "@/lib/site-i18n";
 import { DesignEditor } from "@/components/site/design-editor";
 import { parseBrand } from "@/lib/brand-schema";
 import { BRAND_PALETTES } from "@/lib/gym-colors";
@@ -26,6 +29,8 @@ export default async function SitePage() {
   const ctx = await requirePagePermission("settings.manage");
   const t = await getTranslations();
   const [site, photos] = await Promise.all([getSiteSettings(ctx), ctx.gym.premium ? listGymPhotos(ctx.gym.id) : null]);
+  const design = parseDesign(site.design);
+  const originals = { city: ctx.gym.city, address: ctx.gym.address, tagline: site.tagline, about: site.about, hours: site.hours, cta: design.cta, highlights: design.highlights };
   const url = `${appUrl}/${ctx.gym.slug}`;
   const qr = await QRCode.toString(url, { type: "svg", margin: 0, errorCorrectionLevel: "M" });
   const live = site.enabled && ctx.writable;
@@ -119,6 +124,22 @@ export default async function SitePage() {
         </div>
       </div>
 
+      {ctx.gym.premium ? (
+        <Card id="translations" className="mt-6 scroll-mt-20">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <LanguagesIcon className="size-4" />
+              {t("site.translations.title")}
+            </CardTitle>
+            <CardDescription>{t("site.translations.desc")}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {/* Remounted when the original texts change, so that no field is left behind. */}
+            <TranslationEditor key={JSON.stringify(originals)} originals={originals} translations={parseTranslations(site.translations)} locales={LOCALES.filter((l) => l !== ctx.gym.locale)} />
+          </CardContent>
+        </Card>
+      ) : null}
+
       {photos ? (
         <Card id="photos" className="mt-6 scroll-mt-20">
           <CardHeader>
@@ -143,7 +164,7 @@ export default async function SitePage() {
           <CardDescription>{t("design.subtitle")}</CardDescription>
         </CardHeader>
         <CardContent>
-          <DesignEditor slug={ctx.gym.slug} initialBrand={initialBrand} initialDesign={parseDesign(site.design)} />
+          <DesignEditor slug={ctx.gym.slug} initialBrand={initialBrand} initialDesign={design} />
         </CardContent>
       </Card>
     </div>

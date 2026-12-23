@@ -1,10 +1,11 @@
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { MarsIcon, RepeatIcon, VenusIcon } from "lucide-react";
 import { ActivityIcon } from "@/components/activities/activity-icon";
 import { buttonVariants } from "@/components/ui/button";
+import { baseLocale } from "@/i18n/config";
 import type { ActivityId } from "@/lib/activities";
 import { MACHINE_ZONES, type PhotoZone } from "@/lib/gym-photos";
-import { formatDh } from "@/lib/money";
+import { formatDhIn } from "@/lib/money";
 import { planMonths, planSaving } from "@/lib/plan-value";
 import { cn } from "@/lib/utils";
 import type { PublicSite } from "@/server/queries/site";
@@ -29,6 +30,13 @@ export function HeroPhoto({ src }: { src: string }) {
 
 type Shape = { card: string; btn: string; chip: string };
 type Plan = PublicSite["plans"][number];
+type T = Awaited<ReturnType<typeof getTranslations>>;
+
+/** Packages are named by their length: the owner's plan names exist in one language only. */
+export function packageName(t: T, p: Plan) {
+  const months = planMonths(p);
+  return months === 12 ? t("plans.durationLabel.year", { n: 1 }) : t("plans.durationLabel.month", { n: months ?? 1 });
+}
 
 /** Price of one unlimited month of an activity, the figure people compare. */
 function monthlyPrice(site: PublicSite, activity: ActivityId) {
@@ -51,7 +59,8 @@ const tile = "reveal group relative isolate flex overflow-hidden bg-neutral-900 
 
 /** Figures taken from the gym's own data. */
 export async function HeroStats({ site, packages }: { site: PublicSite; packages: Plan[] }) {
-  const t = await getTranslations();
+  const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
+  const formatDh = (cents: number) => formatDhIn(locale, cents);
   const monthly = packages.find((p) => planMonths(p) === 1)?.price;
   const machines = site.photos.filter((p) => (MACHINE_ZONES as readonly string[]).includes(p.zone)).length;
   const stats = [
@@ -74,7 +83,8 @@ export async function HeroStats({ site, packages }: { site: PublicSite; packages
 }
 
 export async function ActivityCards({ site, card, url }: { site: PublicSite; card: string; url: PhotoUrl }) {
-  const t = await getTranslations();
+  const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
+  const formatDh = (cents: number) => formatDhIn(locale, cents);
   return (
     <div className={cn("grid gap-3 sm:grid-cols-2 sm:gap-4", site.activities.length > 2 && "lg:grid-cols-3")}>
       {site.activities.map((a) => {
@@ -134,16 +144,17 @@ export const machinePhotos = (site: PublicSite) => MACHINE_ZONES.flatMap((z) => 
 export async function Machines({ site, card, chip, url }: { site: PublicSite; card: string; chip: string; url: PhotoUrl }) {
   const t = await getTranslations();
   const zone = (z: PhotoZone) => t(`site.photos.zones.${z}`);
+  const name = (p: PublicSite["photos"][number]) => (p.label ? t(`site.photos.machines.${p.label}`) : zone(p.zone));
   return (
     <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
       {machinePhotos(site).map((p) => (
         <figure key={p.id} className={cn(tile, "aspect-[4/5] sm:aspect-[4/3]", card)}>
-          <OwnPhoto src={url(p.id)} alt={p.label ?? zone(p.zone)} />
+          <OwnPhoto src={url(p.id)} alt={name(p)} />
           <Shade />
           <figcaption className="mt-auto grid justify-items-start gap-2 p-4 sm:p-5">
             {p.label ? <span className={cn("bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground", chip)}>{zone(p.zone)}</span> : null}
             <span className="font-display text-xl leading-tight font-extrabold sm:text-2xl">
-              <bdi>{p.label ?? zone(p.zone)}</bdi>
+              {name(p)}
             </span>
           </figcaption>
         </figure>
@@ -154,11 +165,12 @@ export async function Machines({ site, card, chip, url }: { site: PublicSite; ca
 
 /** 1, 3, 6 months and 1 year side by side with what they save; the day pass stays discreet. */
 export async function Packages({ site, packages, dayPass, shape, wa }: { site: PublicSite; packages: Plan[]; dayPass: Plan | null; shape: Shape; wa: (plan: string) => string | null }) {
-  const t = await getTranslations();
+  const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
+  const formatDh = (cents: number) => formatDhIn(locale, cents);
   const savings = new Map(packages.map((p) => [p.id, planSaving(p, site.plans)]));
   const best = Math.max(0, ...[...savings.values()].map((v) => v ?? 0));
   const link = (p: Plan) => {
-    const href = wa(p.name);
+    const href = wa(packageName(t, p));
     return href ? { href, target: "_blank", rel: "noopener noreferrer" } : { href: "#contact" };
   };
   return (
@@ -171,7 +183,7 @@ export async function Packages({ site, packages, dayPass, shape, wa }: { site: P
           return (
             <article key={p.id} className={cn("reveal flex flex-col border bg-card p-6 shadow-xs", shape.card, top && "border-primary ring-1 ring-primary")}>
               <div className="flex min-h-7 items-start justify-between gap-2">
-                <h3 className="text-xl font-semibold">{months === 12 ? t("plans.durationLabel.year", { n: 1 }) : t("plans.durationLabel.month", { n: months })}</h3>
+                <h3 className="text-xl font-semibold">{packageName(t, p)}</h3>
                 {saving ? <span className={cn("shrink-0 bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground", shape.chip)}>{t("site.public.pro.save", { amount: formatDh(saving) })}</span> : null}
               </div>
               <p className="mt-5 font-display text-5xl font-extrabold tracking-tight tabular">
@@ -209,8 +221,11 @@ export function AboutPhoto({ src, card }: { src: string; card: string }) {
   );
 }
 
-export async function Timetable({ classes, card }: { classes: PublicSite["classes"]; card: string }) {
-  const [t, f] = await Promise.all([getTranslations(), getFormatter()]);
+export async function Timetable({ site, card }: { site: PublicSite; card: string }) {
+  const [t, f, locale] = await Promise.all([getTranslations(), getFormatter(), getLocale()]);
+  const classes = site.classes;
+  // Class names are written in the language of the gym; elsewhere the activity says the same.
+  const name = (c: PublicSite["classes"][number]) => (c.activity && baseLocale(locale) !== site.locale ? t(`activities.${c.activity}`) : c.name);
   const days = [1, 2, 3, 4, 5, 6, 7].map((d) => ({ d, list: classes.filter((c) => c.weekday === d) })).filter((x) => x.list.length);
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -225,7 +240,7 @@ export async function Timetable({ classes, card }: { classes: PublicSite["classe
                   {c.startTime}
                 </bdi>
                 <span>
-                  {c.name}
+                  {name(c)}
                   <span className="block text-xs text-muted-foreground">{t("site.public.pro.minutes", { n: c.durationMin })}</span>
                 </span>
               </li>

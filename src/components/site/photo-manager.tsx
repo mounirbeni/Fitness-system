@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { Field, NativeSelect } from "@/components/forms/form";
 import { useCall } from "@/components/forms/use-call";
 import { Button } from "@/components/ui/button";
-import { MAX_GYM_PHOTOS, PHOTO_ZONES, type PhotoZone } from "@/lib/gym-photos";
+import { MACHINES, MAX_GYM_PHOTOS, PHOTO_ZONES, type PhotoZone } from "@/lib/gym-photos";
 import { addGymPhotoAction, deleteGymPhotoAction } from "@/server/actions/site";
 
 /** ~600 KB once decoded (server limit), as a base64 data URL. */
@@ -54,7 +54,7 @@ export function PhotoManager({ photos }: { photos: { id: string; zone: PhotoZone
       toast.error(t("errors.photo_invalid"));
       return;
     }
-    call(() => addGymPhotoAction({ zone, label, photo }), {
+    call(() => addGymPhotoAction({ zone, label: label || undefined, photo }), {
       success: t("common.saved"),
       key: "add",
       onSuccess: () => {
@@ -68,7 +68,10 @@ export function PhotoManager({ photos }: { photos: { id: string; zone: PhotoZone
     <div className="grid gap-6">
       <div className="grid items-end gap-4 sm:grid-cols-[1fr_1fr_auto]">
         <Field label={t("site.photos.zone")} name="photoZone">
-          <NativeSelect id="f-photoZone" value={zone} onChange={(e) => setZone(e.target.value as PhotoZone)}>
+          <NativeSelect id="f-photoZone" value={zone} onChange={(e) => {
+              setZone(e.target.value as PhotoZone);
+              setLabel("");
+            }}>
             {PHOTO_ZONES.map((z) => (
               <option key={z} value={z}>
                 {t(`site.photos.zones.${z}`)}
@@ -77,14 +80,14 @@ export function PhotoManager({ photos }: { photos: { id: string; zone: PhotoZone
           </NativeSelect>
         </Field>
         <Field label={t("site.photos.label")} name="photoLabel">
-          <input
-            id="f-photoLabel"
-            value={label}
-            onChange={(e) => setLabel(e.target.value)}
-            maxLength={60}
-            placeholder={t("site.photos.labelPh")}
-            className="h-9 w-full rounded-lg border bg-transparent px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-          />
+          <NativeSelect id="f-photoLabel" value={label} disabled={!MACHINES[zone]} onChange={(e) => setLabel(e.target.value)}>
+            <option value="">{t("site.photos.noLabel")}</option>
+            {MACHINES[zone]?.map((m) => (
+              <option key={m} value={m}>
+                {t(`site.photos.machines.${m}`)}
+              </option>
+            ))}
+          </NativeSelect>
         </Field>
         <Button type="button" disabled={pending || photos.length >= MAX_GYM_PHOTOS} onClick={() => input.current?.click()}>
           <ImagePlusIcon />
@@ -109,7 +112,7 @@ export function PhotoManager({ photos }: { photos: { id: string; zone: PhotoZone
               <img src={`/api/gym/photo/${p.id}`} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
               <div className="flex items-center justify-between gap-2 p-2 text-xs">
                 <span className="min-w-0">
-                  <span className="block truncate font-medium">{p.label ?? t(`site.photos.zones.${p.zone}`)}</span>
+                  <span className="block truncate font-medium">{p.label ? t(`site.photos.machines.${p.label}`) : t(`site.photos.zones.${p.zone}`)}</span>
                   {p.label ? <span className="block truncate text-muted-foreground">{t(`site.photos.zones.${p.zone}`)}</span> : null}
                 </span>
                 <Button

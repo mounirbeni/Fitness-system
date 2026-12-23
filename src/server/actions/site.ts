@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { and, count, eq, ne } from "drizzle-orm";
+import { and, count, eq, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { gym, gymPhoto, gymSite } from "@/db/schema/app";
@@ -11,7 +11,9 @@ import { requireGym } from "@/lib/context";
 import { AppError } from "@/lib/errors";
 import { decodeImage, MAX_LOGO_BYTES } from "@/lib/photo";
 import { facebookPath, instagramHandle, isValidSlug, normalizeSlug, tiktokHandle } from "@/lib/site";
-import { MAX_GYM_PHOTO_BYTES, MAX_GYM_PHOTOS, PHOTO_ZONES } from "@/lib/gym-photos";
+import { siteTranslationSchema } from "@/lib/site-i18n";
+import { isLocale } from "@/i18n/config";
+import { MACHINES, MAX_GYM_PHOTO_BYTES, MAX_GYM_PHOTOS, PHOTO_ZONES } from "@/lib/gym-photos";
 import { idSchema, optionalPhone, optionalText } from "@/lib/validation";
 import { brandSchema } from "@/lib/brand-schema";
 import { designSchema } from "@/lib/site-design";
@@ -159,7 +161,7 @@ export async function saveDesignAction(input: { brand: unknown; design: unknown 
   });
 }
 
-const photoSchema = z.object({ zone: z.enum(PHOTO_ZONES), label: optionalText(60), photo: z.string().max(820_000) });
+const photoSchema = z.object({ zone: z.enum(PHOTO_ZONES), label: z.enum(Object.values(MACHINES).flat() as [string, ...string[]]).optional(), photo: z.string().max(820_000) });
 
 /** Adds a photo of the gym or of a machine to the landing page (premium gyms). */
 export async function addGymPhotoAction(input: { zone: string; label?: string; photo: string }): Promise<ActionResult> {
@@ -187,6 +189,27 @@ export async function deleteGymPhotoAction(input: { id: string }): Promise<Actio
       const [row] = await tx.delete(gymPhoto).where(and(eq(gymPhoto.id, d.id), eq(gymPhoto.gymId, ctx.gym.id))).returning({ zone: gymPhoto.zone });
       if (!row) throw new AppError("not_found");
       await audit(tx, { gymId: ctx.gym.id, actorId: ctx.user.id, action: "site.photo_removed", entityType: "gym_photo", entityId: d.id, metadata: { zone: row.zone } });
+    });
+    revalidatePath("/site");
+    revalidatePath(`/g/${ctx.gym.slug}`);
+  });
+}
+
+const translationInput = z.object({ locale: z.string().refine(isLocale), texts: siteTranslationSchema });
+
+/** The texts of the landing page in one of the other languages (premium gyms). */
+export async function saveTranslationAction(input: { locale: string; texts: unknown }): Promise<ActionResult> {
+  return runAction(translationInput, input, async (d) => {
+    const ctx = await requireGym("settings.manage", { write: true });
+    if (!ctx.gym.premium) throw new AppError("forbidden");
+    // Merged in the database so that saving two languages at once loses neither.
+    const patch = sql`${JSON.stringify({ [d.locale]: d.texts })}::jsonb`;
+    await db.transaction(async (tx) => {
+      await tx
+        .insert(gymSite)
+        .values({ gymId: ctx.gym.id, translations: patch })
+        .onConflictDoUpdate({ target: gymSite.gymId, set: { translations: sql`coalesce(${gymSite.translations}, '{}'::jsonb) || ${patch}` } });
+      await audit(tx, { gymId: ctx.gym.id, actorId: ctx.user.id, action: "site.translated", entityType: "gym", entityId: ctx.gym.id, metadata: { locale: d.locale } });
     });
     revalidatePath("/site");
     revalidatePath(`/g/${ctx.gym.slug}`);

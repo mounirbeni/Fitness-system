@@ -4,6 +4,7 @@ import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { gym, gymClass, gymPhoto, gymSite, plan } from "@/db/schema/app";
 import { isGymWritable } from "@/lib/billing-state";
+import { parseTranslations } from "@/lib/site-i18n";
 import type { GymContext } from "@/lib/context";
 
 const hasLogo = sql<boolean>`${gymSite.logo} IS NOT NULL`;
@@ -24,13 +25,14 @@ export async function getSiteSettings(ctx: GymContext) {
       showPrices: gymSite.showPrices,
       separateHalls: gymSite.separateHalls,
       design: gymSite.design,
+      translations: gymSite.translations,
       hasLogo,
       logoVersion,
     })
     .from(gymSite)
     .where(eq(gymSite.gymId, ctx.gym.id));
   return (
-    row ?? { enabled: false, tagline: null, about: null, hours: null, whatsapp: null, instagram: null, facebook: null, tiktok: null, showPrices: true, separateHalls: false, design: null, hasLogo: false, logoVersion: 0 }
+    row ?? { enabled: false, tagline: null, about: null, hours: null, whatsapp: null, instagram: null, facebook: null, tiktok: null, showPrices: true, separateHalls: false, design: null, translations: null, hasLogo: false, logoVersion: 0 }
   );
 }
 
@@ -73,6 +75,7 @@ export const getPublicSite = cache(async (slug: string, draft = false) => {
       phone: gym.phone,
       email: gym.email,
       theme: gym.theme,
+      locale: gym.locale,
       brand: gym.brand,
       premium: gym.premium,
       activities: gym.activities,
@@ -90,6 +93,7 @@ export const getPublicSite = cache(async (slug: string, draft = false) => {
       showPrices: gymSite.showPrices,
       separateHalls: gymSite.separateHalls,
       design: gymSite.design,
+      translations: gymSite.translations,
       hasLogo,
       logoVersion,
     })
@@ -129,7 +133,7 @@ export const getPublicSite = cache(async (slug: string, draft = false) => {
 
   // Billing fields are only used for the check above; never hand them to the page.
   const site = { ...row, billingStatus: undefined, trialEndsAt: undefined, currentPeriodEnd: undefined };
-  return { ...site, classes, photos, separateHalls: row.premium && !!row.separateHalls, enabled: !!row.enabled, showPrices, hasLogo: !!row.hasLogo, plans: plans.map((p) => (showPrices ? p : { ...p, price: null })) };
+  return { ...site, translations: row.premium ? parseTranslations(row.translations) : {}, classes, photos, separateHalls: row.premium && !!row.separateHalls, enabled: !!row.enabled, showPrices, hasLogo: !!row.hasLogo, plans: plans.map((p) => (showPrices ? p : { ...p, price: null })) };
 });
 
 export type PublicSite = NonNullable<Awaited<ReturnType<typeof getPublicSite>>>;

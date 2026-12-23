@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowRightIcon, AtSignIcon, ClockIcon, EyeIcon, MailIcon, MapPinIcon, MessageCircleIcon, PhoneIcon, RepeatIcon } from "lucide-react";
 import { ActivityIcon } from "@/components/activities/activity-icon";
 import { GymThemeStyle } from "@/components/app/gym-theme-style";
@@ -15,11 +15,13 @@ import { buttonVariants } from "@/components/ui/button";
 import { groupPlansByActivity } from "@/lib/activities";
 import { appUrl } from "@/lib/auth";
 import { getMyGyms } from "@/lib/context";
-import { formatDh } from "@/lib/money";
+import { baseLocale, dirOf } from "@/i18n/config";
+import { formatDhIn } from "@/lib/money";
+import { localizeDesign, localizeTexts } from "@/lib/site-i18n";
 import { getSession } from "@/lib/session";
 import { hoursLines, mapsUrl, SLUG_RE, socialLinks } from "@/lib/site";
 import { CallbackForm } from "@/components/gym-site/callback-form";
-import { AboutPhoto, ActivityCards, firstPhoto, Halls, HeroPhoto, HeroStats, machinePhotos, Machines, Packages, Timetable } from "@/components/gym-site/pro-sections";
+import { AboutPhoto, ActivityCards, firstPhoto, Halls, HeroPhoto, HeroStats, machinePhotos, Machines, packageName, Packages, Timetable } from "@/components/gym-site/pro-sections";
 import { standardPackages } from "@/lib/plan-value";
 import { SocialButtons } from "@/components/gym-site/social-buttons";
 import { cn } from "@/lib/utils";
@@ -81,8 +83,9 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const slug = (await params).slug.toLowerCase();
   const r = await load(slug, (await searchParams).preview === "1");
   if (!r) return { title: "404", robots: { index: false } };
-  const { site, draft } = r;
-  const t = await getTranslations();
+  const { draft } = r;
+  const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
+  const site = localizeTexts(r.site, r.site.translations, locale);
   const title = site.city ? `${site.name} — ${site.city}` : site.name;
   const description = site.tagline ?? site.about?.slice(0, 160) ?? t("site.public.metaDefault", { gym: site.name });
   const logo = !draft && site.hasLogo ? `${appUrl}/g/${site.slug}/logo?v=${site.logoVersion}` : undefined;
@@ -101,10 +104,15 @@ export default async function GymSitePage({ params, searchParams }: Props) {
   const sp = await searchParams;
   const r = await load(slug, sp.preview === "1");
   if (!r) notFound();
-  const { site, draft } = r;
-  const t = await getTranslations();
+  const { draft } = r;
+  const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
+  const site = localizeTexts(r.site, r.site.translations, locale);
+  const formatDh = (cents: number) => formatDhIn(site.premium ? locale : "fr", cents);
+  // A translated text follows its language even when it starts with a Latin name.
+  const textDir = site.translations[baseLocale(locale)] ? dirOf(locale) : "auto";
+  const waLabel = site.premium ? t("site.public.pro.whatsapp") : "WhatsApp";
   const override = previewOverride(sp.d, r.staff);
-  const design = override?.design ?? parseDesign(site.design);
+  const design = localizeDesign(override?.design ?? parseDesign(site.design), site.translations, locale);
   const brand = override?.brand ?? site.brand;
   const embedded = sp.embed === "1" && r.staff;
 
@@ -190,7 +198,7 @@ export default async function GymSitePage({ params, searchParams }: Props) {
           })}
         >
           <MessageCircleIcon />
-          WhatsApp
+          {waLabel}
         </a>
       ) : null}
     </div>
@@ -244,7 +252,7 @@ export default async function GymSitePage({ params, searchParams }: Props) {
             <div>
               {sectionTitle(t("site.public.messageKicker"), t("site.public.messageTitle", { gym: site.name }))}
               <p className="max-w-3xl text-lg leading-relaxed whitespace-pre-line text-muted-foreground sm:text-xl">
-                <bdi>{site.about ?? t("site.public.aboutFallback", { gym: site.name })}</bdi>
+                <bdi dir={textDir}>{site.about ?? t("site.public.aboutFallback", { gym: site.name })}</bdi>
               </p>
             </div>
             {aboutPhoto ? <AboutPhoto src={photoUrl(aboutPhoto.id)} card={card} /> : null}
@@ -255,7 +263,7 @@ export default async function GymSitePage({ params, searchParams }: Props) {
       return (
         <section key={s} id="highlights" className={cn("scroll-mt-20 border-b", band)}>
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-            {sectionTitle(t("site.public.highlightsKicker"), t("site.public.highlightsTitle", { gym: site.name }))}
+            {sectionTitle(t("site.public.highlightsKicker"), t(site.premium ? "site.public.pro.highlightsTitle" : "site.public.highlightsTitle", { gym: site.name }))}
             <div className={cn("grid gap-4 sm:grid-cols-2", design.highlights.length === 3 && "lg:grid-cols-3", design.highlights.length === 4 && "lg:grid-cols-4")}>
               {design.highlights.map((h, k) => (
                 <article key={k} className={cn("reveal relative overflow-hidden border bg-card p-6", card)}>
@@ -264,8 +272,8 @@ export default async function GymSitePage({ params, searchParams }: Props) {
                     className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary to-[var(--brand-2,var(--primary))]"
                   />
                   <p className="text-brand-2 font-display text-3xl font-extrabold tabular">{String(k + 1).padStart(2, "0")}</p>
-                  <h3 className="mt-3 text-lg font-semibold"><bdi>{h.title}</bdi></h3>
-                  {h.text ? <p className="mt-2 text-sm leading-relaxed text-muted-foreground"><bdi>{h.text}</bdi></p> : null}
+                  <h3 className="mt-3 text-lg font-semibold"><bdi dir={textDir}>{h.title}</bdi></h3>
+                  {h.text ? <p className="mt-2 text-sm leading-relaxed text-muted-foreground"><bdi dir={textDir}>{h.text}</bdi></p> : null}
                 </article>
               ))}
             </div>
@@ -335,7 +343,7 @@ export default async function GymSitePage({ params, searchParams }: Props) {
               <div className={cn("reveal relative overflow-hidden border bg-card p-6 sm:p-8", card, hours.length && "md:row-span-2")}>
                 <h3 className="text-xl font-semibold">{t("site.public.pro.joinTitle")}</h3>
                 <p className="mt-1 mb-6 text-sm text-muted-foreground">{t("site.public.pro.joinDesc")}</p>
-                <CallbackForm slug={site.slug} gym={site.name} plans={(packages.length ? packages : site.plans).map((p) => ({ id: p.id, name: p.name }))} draft={draft} btn={btn} />
+                <CallbackForm slug={site.slug} gym={site.name} plans={packages.length ? packages.map((p) => ({ id: p.id, name: packageName(t, p) })) : site.plans.map((p) => ({ id: p.id, name: p.name }))} draft={draft} btn={btn} />
               </div>
             ) : null}
             {hours.length ? (
@@ -378,7 +386,7 @@ export default async function GymSitePage({ params, searchParams }: Props) {
               {wa ? (
                 <a href={wa} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 hover:text-primary">
                   <MessageCircleIcon className="size-4 shrink-0 text-primary" />
-                  WhatsApp
+                  {waLabel}
                 </a>
               ) : null}
               {site.premium && socials.length ? (
@@ -463,7 +471,7 @@ export default async function GymSitePage({ params, searchParams }: Props) {
               {logo ? <GymMark site={site} logo={logo} className="pop-in mb-8 size-24 rounded-3xl p-3 shadow-2xl shadow-black/40 sm:size-28" /> : null}
               <div className="rise mb-4 [--d:0.2s]">{cityPill(true)}</div>
               <h1 className={cn("rise max-w-4xl font-display [--d:0.3s] leading-[0.92] font-extrabold tracking-tight", heroSize, upper)}>{name}</h1>
-              {site.tagline ? <p className="rise mt-5 max-w-2xl [--d:0.45s] text-lg text-white/80 sm:text-xl"><bdi>{site.tagline}</bdi></p> : null}
+              {site.tagline ? <p className="rise mt-5 max-w-2xl [--d:0.45s] text-lg text-white/80 sm:text-xl"><bdi dir={textDir}>{site.tagline}</bdi></p> : null}
               <div className="rise mt-8 [--d:0.6s]">{heroButtons(true)}</div>
               {site.premium ? (
                 <div className="rise mt-12 flex flex-wrap items-end justify-between gap-6 border-t border-white/20 pt-6 [--d:0.75s]">
@@ -482,7 +490,7 @@ export default async function GymSitePage({ params, searchParams }: Props) {
               <div className="space-y-6">
                 <div className="rise [--d:0.1s]">{cityPill(true)}</div>
                 <h1 className={cn("rise font-display [--d:0.2s] leading-[0.92] font-extrabold tracking-tight", heroSize, upper)}>{name}</h1>
-                {site.tagline ? <p className="rise max-w-xl [--d:0.35s] text-lg text-white/80 sm:text-xl"><bdi>{site.tagline}</bdi></p> : null}
+                {site.tagline ? <p className="rise max-w-xl [--d:0.35s] text-lg text-white/80 sm:text-xl"><bdi dir={textDir}>{site.tagline}</bdi></p> : null}
                 <div className="rise [--d:0.5s]">{heroButtons(true)}</div>
               </div>
               <div className={cn("tilt-in relative isolate overflow-hidden p-8 shadow-2xl shadow-black/40 [--d:0.3s] sm:p-10", card === "rounded-md" ? "rounded-lg" : "rounded-[2rem]")}>
@@ -503,7 +511,7 @@ export default async function GymSitePage({ params, searchParams }: Props) {
               <div className="rise [--d:0.15s]">{cityPill(false)}</div>
               <h1 className={cn("rise max-w-4xl font-display [--d:0.25s] leading-[0.92] font-extrabold tracking-tight", heroSize, upper)}>{name}</h1>
               <span aria-hidden className="rise h-1.5 w-28 [--d:0.35s] rounded-full bg-gradient-to-r from-primary to-[var(--brand-2,var(--primary))]" />
-              {site.tagline ? <p className="rise max-w-2xl [--d:0.45s] text-lg text-muted-foreground sm:text-xl"><bdi>{site.tagline}</bdi></p> : null}
+              {site.tagline ? <p className="rise max-w-2xl [--d:0.45s] text-lg text-muted-foreground sm:text-xl"><bdi dir={textDir}>{site.tagline}</bdi></p> : null}
               <div className="rise [--d:0.55s]">{heroButtons(false)}</div>
               <div className="rise [--d:0.7s]">{activityChips(false)}</div>
             </div>
@@ -540,7 +548,7 @@ export default async function GymSitePage({ params, searchParams }: Props) {
             <section key="timetable" id="planning" className="scroll-mt-20 border-b">
               <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
                 {sectionTitle(t("site.public.pro.timetableKicker"), t("site.public.pro.timetableTitle"))}
-                <Timetable classes={site.classes} card={card} />
+                <Timetable site={site} card={card} />
               </div>
             </section>
           ) : null,
@@ -567,7 +575,7 @@ export default async function GymSitePage({ params, searchParams }: Props) {
           href={wa}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="WhatsApp"
+          aria-label={waLabel}
           className="fixed end-4 bottom-4 z-50 grid size-14 place-items-center rounded-full bg-[#25D366] text-white shadow-lg shadow-black/25 transition-transform hover:scale-105 sm:hidden"
         >
           <MessageCircleIcon className="size-6" />

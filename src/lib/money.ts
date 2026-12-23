@@ -43,3 +43,6 @@ export function formatDh(cents: number, opts: { sign?: boolean } = {}): string {
   const prefix = cents < 0 ? "\u200E−" : opts.sign && cents > 0 ? "\u200E+" : "";
   return `${prefix}${group(whole)}${frac ? `,${String(frac).padStart(2, "0")}` : ""}${NBSP}DH`;
 }
+
+/** Same, with the currency written in the visitor's language. */
+export const formatDhIn = (locale: string, cents: number) => (locale.startsWith("ar") ? formatDh(cents).replace("DH", "درهم") : formatDh(cents));
