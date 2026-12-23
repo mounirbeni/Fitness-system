@@ -84,6 +84,13 @@ export default async function DevicesPage() {
           <ol className="list-decimal space-y-2 ps-5">
             <li>{t("devices.how1")}</li>
             <li>{t.rich("devices.howZk", { host: () => code(new URL(appUrl).hostname) })}</li>
+            <li className="space-y-1">
+              <p>{t("devices.bridge")}</p>
+              <p>{t("devices.bridgeHow")}</p>
+              <a href="/mbnfit-bridge.exe" download className="inline-block py-1 font-medium text-primary underline underline-offset-4">
+                {t("devices.bridgeGet")}
+              </a>
+            </li>
             <li>{t("devices.howHik")}</li>
             <li>{t("devices.howDahua")}</li>
             <li>{t("devices.howAnviz")}</li>

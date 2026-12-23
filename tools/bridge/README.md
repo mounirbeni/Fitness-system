@@ -1,0 +1,13 @@
+# MBNFit bridge
+
+A program for a Windows PC of the gym, for ZKTeco terminals that cannot reach MBNFit over HTTPS. See `main.go`.
+The page "devices" offers `public/mbnfit-bridge.exe`. After a change, build it again:
+
+    GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o ../../public/mbnfit-bridge.exe .
+
+Optional files next to the program:
+
+- `mbnfit-bridge.txt`: one terminal per line, `address [comm key]`, for a terminal with a comm key or on another network.
+- `mbnfit-bridge.json`: written by the program, the last entry sent per terminal.
+
+Tried against a simulated terminal only (TCP and UDP, the three record layouts, comm key), not yet on real hardware.
