@@ -195,7 +195,11 @@ func (t *terminal) serial() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	_, v, _ := strings.Cut(cString(data), "=")
+	v := cString(data)
+	// "~SerialNumber=ABC123", or the number alone.
+	if _, after, ok := strings.Cut(v, "="); ok {
+		v = after
+	}
 	if v = strings.Trim(v, "= "); cmd != cmdAckOK || !serialRe.MatchString(v) {
 		return "", errors.New("numéro de série illisible")
 	}
