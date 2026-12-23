@@ -50,28 +50,38 @@ export function MachineExplorer({ machines, card, chip }: { machines: Machine[];
           ))}
         </div>
         <div aria-live="polite" className="grid grid-cols-2 gap-3 sm:gap-4">
-          {shown.map((m, i) => (
-            <figure
-              key={`${pick}-${m.id}`}
-              // The first picture is the big one; an odd one out at the end takes the full width too.
-              className={cn("pop-card group relative isolate flex overflow-hidden bg-neutral-900", card, i === 0 || (shown.length % 2 === 0 && i === shown.length - 1) ? "col-span-2 aspect-[16/10]" : "aspect-[4/5] sm:aspect-[4/3]")}
-              style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={m.src} alt={m.name} loading="lazy" decoding="async" className="absolute inset-0 -z-20 size-full object-cover transition-transform duration-700 group-hover:scale-105" />
-              <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
-              {m.rare ? (
-                <span className={cn("absolute start-3 top-3 inline-flex items-center gap-1.5 bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground", chip)}>
-                  <GemIcon className="size-3.5" />
-                  {t("site.photos.rareBadge")}
-                </span>
-              ) : null}
-              <figcaption className="mt-auto grid justify-items-start gap-0.5 p-4 sm:p-6">
-                <span className={cn("font-display leading-tight font-extrabold", i === 0 ? "text-3xl sm:text-5xl" : "text-xl sm:text-3xl")}>{m.name}</span>
-                {m.model ? <bdi className="text-sm text-white/80">{m.model}</bdi> : null}
-              </figcaption>
-            </figure>
-          ))}
+          {shown.map((m, i) => {
+            // All: a big first picture, and an odd one out at the end takes the full width too.
+            // One muscle: tall pictures, so that no machine is cut off.
+            const all = pick === "all";
+            const wide = all ? i === 0 || (shown.length % 2 === 0 && i === shown.length - 1) : i === 0 && shown.length % 2 === 1;
+            return (
+              <figure
+                key={`${pick}-${m.id}`}
+                className={cn(
+                  "pop-card group relative isolate flex overflow-hidden bg-neutral-900",
+                  card,
+                  wide && "col-span-2",
+                  all ? (wide ? "aspect-[16/10]" : "aspect-[4/5] sm:aspect-[4/3]") : wide ? "aspect-[4/5] sm:aspect-square" : "aspect-[3/4]",
+                )}
+                style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={m.src} alt={m.name} loading="lazy" decoding="async" className="absolute inset-0 -z-20 size-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
+                {m.rare ? (
+                  <span className={cn("absolute start-3 top-3 inline-flex items-center gap-1.5 bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground", chip)}>
+                    <GemIcon className="size-3.5" />
+                    {t("site.photos.rareBadge")}
+                  </span>
+                ) : null}
+                <figcaption className="mt-auto grid justify-items-start gap-0.5 p-4 sm:p-6">
+                  <span className={cn("font-display leading-tight font-extrabold", wide && i === 0 ? "text-3xl sm:text-5xl" : "text-xl sm:text-3xl")}>{m.name}</span>
+                  {m.model ? <bdi className="text-sm text-white/80">{m.model}</bdi> : null}
+                </figcaption>
+              </figure>
+            );
+          })}
         </div>
       </div>
     </div>

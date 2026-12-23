@@ -14,7 +14,7 @@ export const MACHINES: Partial<Record<PhotoZone, readonly string[]>> = {
   back: ["lat_pulldown", "seated_row", "t_bar", "pullup_bar", "back_extension"],
   legs: ["leg_press", "leg_extension", "leg_curl", "squat_rack", "smith_machine", "hack_squat", "calf_raise", "hip_thrust", "abductor"],
   shoulders: ["shoulder_press", "lateral_raise"],
-  arms: ["biceps_curl", "triceps_pushdown", "preacher_bench", "dip_station"],
+  arms: ["biceps_curl", "triceps_pushdown", "preacher_bench", "dip_station", "dip_machine"],
   abs: ["ab_crunch", "ab_bench"],
   free_weights: ["dumbbells", "barbells", "kettlebells", "plates"],
   kickboxing: ["punching_bag", "ring", "gloves", "tatami"],
