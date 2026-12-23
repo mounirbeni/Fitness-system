@@ -1,10 +1,5 @@
-import Image, { type StaticImageData } from "next/image";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { MarsIcon, RepeatIcon, VenusIcon } from "lucide-react";
-import athletePhoto from "@/assets/photos/athlete.jpg";
-import heroPhoto from "@/assets/photos/athlete-wide.jpg";
-import dumbbellsPhoto from "@/assets/photos/dumbbells.jpg";
-import gymPhoto from "@/assets/photos/gym-scene.jpg";
 import { ActivityIcon } from "@/components/activities/activity-icon";
 import { buttonVariants } from "@/components/ui/button";
 import type { ActivityId } from "@/lib/activities";
@@ -14,20 +9,19 @@ import { planMonths, planSaving } from "@/lib/plan-value";
 import { cn } from "@/lib/utils";
 import type { PublicSite } from "@/server/queries/site";
 
-export { heroPhoto as shareImage };
+/** Which of the gym's photos illustrates an activity. Never stock pictures: no photo, no picture. */
+const ACTIVITY_ZONE: Partial<Record<ActivityId, PhotoZone>> = { bodybuilding: "free_weights", kickboxing_mma: "kickboxing" };
 
-const PHOTOS: Partial<Record<ActivityId, StaticImageData>> = { bodybuilding: dumbbellsPhoto, boxing: athletePhoto, kickboxing_mma: athletePhoto };
+export const firstPhoto = (site: PublicSite, zone: PhotoZone | undefined) => site.photos.find((p) => p.zone === zone);
 
-/** Photo behind the hero: slow camera move, darkened under the text. Mirrored for right-to-left. */
-export function HeroPhoto() {
+/** The gym's cover photo behind the hero: slow camera move, darkened under the text. */
+export function HeroPhoto({ src }: { src: string }) {
   return (
     <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden bg-neutral-950">
-      <div className="absolute inset-x-0 top-0 h-[58%] sm:h-full rtl:-scale-x-100">
-        <Image src={heroPhoto} alt="" fill preload fetchPriority="high" quality={90} sizes="100vw" className="hero-zoom object-cover object-[78%_30%] sm:object-right" />
-      </div>
-      <div className="absolute inset-0 bg-gradient-to-t from-black from-42% via-black/50 via-62% to-black/10 sm:hidden" />
-      <div className="absolute inset-0 hidden bg-gradient-to-r from-black via-black/60 to-transparent sm:block rtl:bg-gradient-to-l" />
-      <div className="absolute inset-0 bg-primary opacity-25 mix-blend-soft-light" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt="" fetchPriority="high" className="hero-zoom absolute inset-0 size-full object-cover" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-black/20" />
+      <div className="absolute inset-0 hidden bg-gradient-to-r from-black/80 to-transparent sm:block rtl:bg-gradient-to-l" />
       <div className="horizon absolute inset-x-[-20%] bottom-0 h-[35%] opacity-50" />
     </div>
   );
@@ -79,24 +73,24 @@ export async function HeroStats({ site, packages }: { site: PublicSite; packages
   );
 }
 
-export async function ActivityCards({ site, card }: { site: PublicSite; card: string }) {
+export async function ActivityCards({ site, card, url }: { site: PublicSite; card: string; url: PhotoUrl }) {
   const t = await getTranslations();
   return (
     <div className={cn("grid gap-3 sm:grid-cols-2 sm:gap-4", site.activities.length > 2 && "lg:grid-cols-3")}>
       {site.activities.map((a) => {
-        const photo = PHOTOS[a];
+        const photo = firstPhoto(site, ACTIVITY_ZONE[a]);
         const price = monthlyPrice(site, a);
         return (
-          <div key={a} className={cn(tile, "aspect-[4/3]", card)}>
+          <div key={a} className={cn(tile, photo ? "aspect-[4/3]" : "min-h-56", card)}>
             {photo ? (
-              <Image src={photo} alt="" fill sizes="(min-width: 640px) 560px, 100vw" className="-z-20 object-cover object-top transition-transform duration-700 group-hover:scale-105" />
+              <OwnPhoto src={url(photo.id)} />
             ) : (
               <>
                 <Tint />
                 <ActivityIcon id={a} className="absolute -end-6 -top-6 -z-10 size-40 text-white/15" />
               </>
             )}
-            <Shade />
+            {photo ? <Shade /> : null}
             <div className="mt-auto grid gap-1 p-5 sm:p-7">
               <h3 className="font-display text-3xl leading-tight font-extrabold sm:text-4xl">{a === "kickboxing_mma" ? t("site.photos.zones.kickboxing") : t(`activities.${a}`)}</h3>
               {price !== null ? <p className="text-white/85">{t("site.public.pro.pricePerMonth", { price: formatDh(price) })}</p> : null}
@@ -118,7 +112,7 @@ export async function Halls({ site, card, url }: { site: PublicSite; card: strin
   return (
     <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
       {halls.map(({ zone, Icon, desc }) => {
-        const photo = site.photos.find((p) => p.zone === zone);
+        const photo = firstPhoto(site, zone);
         return (
           <div key={zone} className={cn(tile, photo ? "aspect-[4/3]" : "min-h-56", card)}>
             {photo ? <OwnPhoto src={url(photo.id)} /> : <Tint />}
@@ -207,11 +201,10 @@ export async function Packages({ site, packages, dayPass, shape, wa }: { site: P
   );
 }
 
-export function AboutPhoto({ site, card, url }: { site: PublicSite; card: string; url: PhotoUrl }) {
-  const own = site.photos.find((p) => p.zone === "general");
+export function AboutPhoto({ src, card }: { src: string; card: string }) {
   return (
     <div className={cn("reveal relative isolate aspect-[4/3] overflow-hidden", card)}>
-      {own ? <OwnPhoto src={url(own.id)} /> : <Image src={gymPhoto} alt="" fill sizes="(min-width: 1024px) 560px, 100vw" className="object-cover object-right" />}
+      <OwnPhoto src={src} />
     </div>
   );
 }

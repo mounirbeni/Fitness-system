@@ -1121,6 +1121,7 @@
       "empty": "Aucune photo pour le moment.",
       "confirmRemove": "Supprimer cette photo ?",
       "zones": {
+        "hero": "Grande photo d’accueil",
         "general": "Vue générale",
         "hall_men": "Salle hommes",
         "hall_women": "Salle femmes",

@@ -19,7 +19,7 @@ import { formatDh } from "@/lib/money";
 import { getSession } from "@/lib/session";
 import { hoursLines, mapsUrl, SLUG_RE, socialLinks } from "@/lib/site";
 import { CallbackForm } from "@/components/gym-site/callback-form";
-import { AboutPhoto, ActivityCards, Halls, HeroPhoto, HeroStats, machinePhotos, Machines, Packages, shareImage, Timetable } from "@/components/gym-site/pro-sections";
+import { AboutPhoto, ActivityCards, firstPhoto, Halls, HeroPhoto, HeroStats, machinePhotos, Machines, Packages, Timetable } from "@/components/gym-site/pro-sections";
 import { standardPackages } from "@/lib/plan-value";
 import { SocialButtons } from "@/components/gym-site/social-buttons";
 import { cn } from "@/lib/utils";
@@ -86,12 +86,13 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const title = site.city ? `${site.name} — ${site.city}` : site.name;
   const description = site.tagline ?? site.about?.slice(0, 160) ?? t("site.public.metaDefault", { gym: site.name });
   const logo = !draft && site.hasLogo ? `${appUrl}/g/${site.slug}/logo?v=${site.logoVersion}` : undefined;
+  const cover = draft ? undefined : firstPhoto(site, "hero");
   return {
     title: { absolute: title },
     description,
     alternates: { canonical: `${appUrl}/${site.slug}` },
     robots: { index: !draft, follow: !draft },
-    openGraph: { title, description, type: "website", url: `${appUrl}/${site.slug}`, images: logo ? [{ url: logo }] : site.premium ? [{ url: `${appUrl}${shareImage.src}`, width: shareImage.width, height: shareImage.height }] : undefined },
+    openGraph: { title, description, type: "website", url: `${appUrl}/${site.slug}`, images: cover ? [{ url: `${appUrl}/g/${site.slug}/photo/${cover.id}` }] : logo ? [{ url: logo }] : undefined },
   };
 }
 
@@ -131,6 +132,8 @@ export default async function GymSitePage({ params, searchParams }: Props) {
   const socials = socialLinks(site);
   // Extra sections of premium gyms, built from their own data.
   const showActivities = site.premium && site.activities.length > 1;
+  const heroPhoto = firstPhoto(site, "hero");
+  const aboutPhoto = firstPhoto(site, "general");
   const showMachines = machinePhotos(site).length > 0;
   const extras = [showActivities, site.separateHalls, showMachines].filter(Boolean).length;
   const showTimetable = site.premium && site.classes.length > 0;
@@ -237,14 +240,14 @@ export default async function GymSitePage({ params, searchParams }: Props) {
     if (s === "about")
       return (
         <section key={s} id="message" className={cn("scroll-mt-20 border-b", band)}>
-          <div className={cn("mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24", site.premium && "grid items-center gap-10 lg:grid-cols-2")}>
+          <div className={cn("mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24", aboutPhoto && "grid items-center gap-10 lg:grid-cols-2")}>
             <div>
               {sectionTitle(t("site.public.messageKicker"), t("site.public.messageTitle", { gym: site.name }))}
               <p className="max-w-3xl text-lg leading-relaxed whitespace-pre-line text-muted-foreground sm:text-xl">
                 <bdi>{site.about ?? t("site.public.aboutFallback", { gym: site.name })}</bdi>
               </p>
             </div>
-            {site.premium ? <AboutPhoto site={site} card={card} url={photoUrl} /> : null}
+            {aboutPhoto ? <AboutPhoto src={photoUrl(aboutPhoto.id)} card={card} /> : null}
           </div>
         </section>
       );
@@ -455,8 +458,8 @@ export default async function GymSitePage({ params, searchParams }: Props) {
       <main id="top">
         {design.hero === "impact" ? (
           <section className="relative isolate overflow-hidden bg-sidebar text-white">
-            {site.premium ? <HeroPhoto /> : backdrop}
-            <div className={cn("mx-auto flex min-h-[64svh] max-w-6xl flex-col justify-end px-4 pt-20 pb-14 sm:px-6 sm:pb-20", site.premium && "min-h-[88svh]")}>
+            {heroPhoto ? <HeroPhoto src={photoUrl(heroPhoto.id)} /> : backdrop}
+            <div className={cn("mx-auto flex min-h-[64svh] max-w-6xl flex-col justify-end px-4 pt-20 pb-14 sm:px-6 sm:pb-20", heroPhoto && "min-h-[88svh]")}>
               {logo ? <GymMark site={site} logo={logo} className="pop-in mb-8 size-24 rounded-3xl p-3 shadow-2xl shadow-black/40 sm:size-28" /> : null}
               <div className="rise mb-4 [--d:0.2s]">{cityPill(true)}</div>
               <h1 className={cn("rise max-w-4xl font-display [--d:0.3s] leading-[0.92] font-extrabold tracking-tight", heroSize, upper)}>{name}</h1>
@@ -511,7 +514,7 @@ export default async function GymSitePage({ params, searchParams }: Props) {
           <section id="activites" className="scroll-mt-20 border-b">
             <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
               {sectionTitle(t("site.public.pro.activitiesKicker"), t("site.public.pro.activitiesTitle"))}
-              <ActivityCards site={site} card={card} />
+              <ActivityCards site={site} card={card} url={photoUrl} />
             </div>
           </section>
         ) : null}

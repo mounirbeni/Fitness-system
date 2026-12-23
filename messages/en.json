@@ -1121,6 +1121,7 @@
       "empty": "No photos yet.",
       "confirmRemove": "Delete this photo?",
       "zones": {
+        "hero": "Main cover photo",
         "general": "General view",
         "hall_men": "Men’s hall",
         "hall_women": "Women’s hall",
