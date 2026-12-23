@@ -532,7 +532,9 @@
     },
     "site": {
       "updated": "Landing page updated",
-      "design_updated": "Design and colours updated"
+      "design_updated": "Design and colours updated",
+      "photo_added": "Photo added to the public page",
+      "photo_removed": "Photo removed from the public page"
     },
     "expense": {
       "recorded": "Expense added",
@@ -959,7 +961,8 @@
     "invoice_info_missing": "Add your ICE number in Settings before issuing invoices.",
     "portal_closed": "Your gym doesn’t accept online requests at the moment. Ask at the front desk.",
     "class_not_open": "This class can no longer be booked or cancelled.",
-    "booking_needs_subscription": "You need a valid subscription covering this class to book."
+    "booking_needs_subscription": "You need a valid subscription covering this class to book.",
+    "photo_limit": "Maximum number of photos reached. Delete one first."
   },
   "validation": {
     "required": "Required.",
@@ -1073,22 +1076,8 @@
         "navActivities": "Activities",
         "activitiesKicker": "What we offer",
         "activitiesTitle": "Your sport, your pace",
-        "fromPrice": "From {price}",
-        "seePlans": "See the plans",
-        "allPlans": "All",
         "perMonth": "that’s {price} / month",
-        "perSession": "that’s {price} a session",
         "save": "Save {amount}",
-        "saveHint": "compared with paying monthly",
-        "finderTitle": "Find the cheapest plan for you",
-        "finderActivity": "Activity",
-        "finderPerWeek": "Sessions per week",
-        "finderMonths": "For",
-        "finderResult": "Best value for you",
-        "finderUnits": "bought {n} times",
-        "finderTotal": "Total",
-        "finderPerVisit": "Each session costs you",
-        "finderNote": "Based on 4 weeks a month and the prices shown on this page.",
         "timetableKicker": "Timetable",
         "timetableTitle": "Classes this week",
         "navTimetable": "Timetable",
@@ -1106,8 +1095,44 @@
         "joinDraft": "The form will work once the page is published.",
         "follow": "Follow us",
         "statActivities": "activities",
-        "statPlans": "plans",
-        "statFrom": "to get started"
+        "navMachines": "Machines",
+        "machinesKicker": "Equipment",
+        "machinesTitle": "Our machines",
+        "hallsKicker": "A space for everyone",
+        "hallsTitle": "Two separate halls",
+        "hallMenDesc": "A space reserved for men.",
+        "hallWomenDesc": "A space reserved for women.",
+        "pricePerMonth": "{price} / month",
+        "dayPass": "Day pass: one session, no membership",
+        "statMonth": "per month",
+        "statHalls": "halls: men and women",
+        "statMachines": "machines pictured"
+      }
+    },
+    "separateHalls": "Separate halls for men and women",
+    "separateHallsHint": "Shows a “Men’s hall / Women’s hall” section on the page.",
+    "photos": {
+      "title": "Photos of the gym and machines",
+      "desc": "Your real photos: they appear on the page, sorted by type of machine.",
+      "zone": "Place",
+      "label": "Machine name (optional)",
+      "labelPh": "E.g. Treadmill",
+      "add": "Add a photo",
+      "empty": "No photos yet.",
+      "confirmRemove": "Delete this photo?",
+      "zones": {
+        "general": "General view",
+        "hall_men": "Men’s hall",
+        "hall_women": "Women’s hall",
+        "cardio": "Cardio",
+        "chest": "Chest",
+        "back": "Back",
+        "legs": "Legs",
+        "shoulders": "Shoulders",
+        "arms": "Arms",
+        "abs": "Abs",
+        "free_weights": "Free weights",
+        "kickboxing": "Kickboxing"
       }
     }
   },

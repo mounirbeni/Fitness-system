@@ -19,6 +19,7 @@ export type SiteValues = {
   facebook: string | null;
   tiktok: string | null;
   showPrices: boolean;
+  separateHalls: boolean;
 };
 
 function Area({ label, name, defaultValue, error, hint, rows = 4, placeholder, maxLength }: { label: string; name: string; defaultValue: string; error?: string; hint?: string; rows?: number; placeholder?: string; maxLength: number }) {
@@ -100,6 +101,16 @@ export function SiteForm({ site, baseUrl, gymPhone, premium }: { site: SiteValue
           <span className="text-xs text-muted-foreground">{t("site.showPricesHint")}</span>
         </span>
       </label>
+
+      {premium ? (
+        <label className="flex items-start gap-3 rounded-xl border p-4">
+          <Switch name="separateHalls" defaultChecked={site.separateHalls} value="on" />
+          <span className="grid gap-0.5">
+            <span className="cursor-pointer text-sm font-medium">{t("site.separateHalls")}</span>
+            <span className="text-xs text-muted-foreground">{t("site.separateHallsHint")}</span>
+          </span>
+        </label>
+      ) : null}
 
       <div>
         <SubmitButton pending={pending}>{t("common.save")}</SubmitButton>

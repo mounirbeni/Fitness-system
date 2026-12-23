@@ -9,6 +9,7 @@
  */
 import { sql } from "drizzle-orm";
 import { GYM_THEME_IDS } from "../../lib/themes";
+import { PHOTO_ZONES } from "../../lib/gym-photos";
 import { ACTIVITY_IDS } from "../../lib/activities";
 import type { Brand } from "../../lib/gym-colors";
 import type { SiteDesign } from "../../lib/site-design";
@@ -666,6 +667,24 @@ export const productSale = pgTable(
 /* Gym landing page & branding                                         */
 /* ------------------------------------------------------------------ */
 
+/** Photos of the gym and its machines, shown on the landing page (premium gyms). */
+export const gymPhoto = pgTable(
+  "gym_photo",
+  {
+    id: id(),
+    gymId: text()
+      .notNull()
+      .references(() => gym.id, { onDelete: "cascade" }),
+    zone: text({ enum: PHOTO_ZONES }).notNull(),
+    /** Name of the machine; null when the zone says enough. */
+    label: text(),
+    data: bytea().notNull(),
+    mime: text().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("gym_photo_gym_idx").on(t.gymId, t.createdAt)],
+);
+
 /**
  * Landing page and branding of a gym (page served at /g/<gym.slug>). Kept out of
  * `gym` so the logo bytes are never loaded with the tenant row on every request.
@@ -690,6 +709,8 @@ export const gymSite = pgTable("gym_site", {
   facebook: text(),
   tiktok: text(),
   showPrices: boolean().notNull().default(true),
+  /** One hall for men and one for women, stated on the page (premium gyms). */
+  separateHalls: boolean().notNull().default(false),
   /** Layout, typography and sections of the landing page (src/lib/site-design.ts). */
   design: jsonb().$type<SiteDesign>(),
   /** Gym logo (PNG/WebP/JPEG, max ~300 KB), shown on the landing page and member cards. */

@@ -1,17 +1,18 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { and, eq, ne } from "drizzle-orm";
+import { and, count, eq, ne } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
-import { gym, gymSite } from "@/db/schema/app";
+import { gym, gymPhoto, gymSite } from "@/db/schema/app";
 import { runAction, type ActionResult } from "@/lib/action";
 import { audit } from "@/lib/audit";
 import { requireGym } from "@/lib/context";
 import { AppError } from "@/lib/errors";
 import { decodeImage, MAX_LOGO_BYTES } from "@/lib/photo";
 import { facebookPath, instagramHandle, isValidSlug, normalizeSlug, tiktokHandle } from "@/lib/site";
-import { optionalPhone, optionalText } from "@/lib/validation";
+import { MAX_GYM_PHOTO_BYTES, MAX_GYM_PHOTOS, PHOTO_ZONES } from "@/lib/gym-photos";
+import { idSchema, optionalPhone, optionalText } from "@/lib/validation";
 import { brandSchema } from "@/lib/brand-schema";
 import { designSchema } from "@/lib/site-design";
 
@@ -30,6 +31,10 @@ const siteSchema = z.object({
     .optional()
     .transform((v) => v === "on"),
   showPrices: z
+    .string()
+    .optional()
+    .transform((v) => v === "on"),
+  separateHalls: z
     .string()
     .optional()
     .transform((v) => v === "on"),
@@ -76,7 +81,7 @@ export async function saveSiteAction(_: ActionResult | null, formData: FormData)
         hours: d.hours ?? null,
         whatsapp: d.whatsapp ?? null,
         instagram: d.instagram,
-        ...(ctx.gym.premium ? { facebook: d.facebook, tiktok: d.tiktok } : {}),
+        ...(ctx.gym.premium ? { facebook: d.facebook, tiktok: d.tiktok, separateHalls: d.separateHalls } : {}),
       };
       await tx
         .insert(gymSite)
@@ -151,5 +156,39 @@ export async function saveDesignAction(input: { brand: unknown; design: unknown 
       });
     });
     revalidatePath("/", "layout");
+  });
+}
+
+const photoSchema = z.object({ zone: z.enum(PHOTO_ZONES), label: optionalText(60), photo: z.string().max(820_000) });
+
+/** Adds a photo of the gym or of a machine to the landing page (premium gyms). */
+export async function addGymPhotoAction(input: { zone: string; label?: string; photo: string }): Promise<ActionResult> {
+  return runAction(photoSchema, input, async (d) => {
+    const ctx = await requireGym("settings.manage", { write: true });
+    if (!ctx.gym.premium) throw new AppError("forbidden");
+    const img = decodeImage(d.photo, MAX_GYM_PHOTO_BYTES);
+    await db.transaction(async (tx) => {
+      // Locks the gym so that two uploads at once cannot pass the limit.
+      await tx.select({ id: gym.id }).from(gym).where(eq(gym.id, ctx.gym.id)).for("update");
+      const [{ n }] = await tx.select({ n: count() }).from(gymPhoto).where(eq(gymPhoto.gymId, ctx.gym.id));
+      if (n >= MAX_GYM_PHOTOS) throw new AppError("photo_limit");
+      const [row] = await tx.insert(gymPhoto).values({ gymId: ctx.gym.id, zone: d.zone, label: d.label ?? null, ...img }).returning({ id: gymPhoto.id });
+      await audit(tx, { gymId: ctx.gym.id, actorId: ctx.user.id, action: "site.photo_added", entityType: "gym_photo", entityId: row.id, metadata: { zone: d.zone } });
+    });
+    revalidatePath("/site");
+    revalidatePath(`/g/${ctx.gym.slug}`);
+  });
+}
+
+export async function deleteGymPhotoAction(input: { id: string }): Promise<ActionResult> {
+  return runAction(z.object({ id: idSchema }), input, async (d) => {
+    const ctx = await requireGym("settings.manage", { write: true });
+    await db.transaction(async (tx) => {
+      const [row] = await tx.delete(gymPhoto).where(and(eq(gymPhoto.id, d.id), eq(gymPhoto.gymId, ctx.gym.id))).returning({ zone: gymPhoto.zone });
+      if (!row) throw new AppError("not_found");
+      await audit(tx, { gymId: ctx.gym.id, actorId: ctx.user.id, action: "site.photo_removed", entityType: "gym_photo", entityId: d.id, metadata: { zone: row.zone } });
+    });
+    revalidatePath("/site");
+    revalidatePath(`/g/${ctx.gym.slug}`);
   });
 }

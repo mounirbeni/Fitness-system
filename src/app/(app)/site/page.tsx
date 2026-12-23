@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import QRCode from "qrcode";
-import { EyeIcon, ExternalLinkIcon, GlobeIcon, PaletteIcon, SparklesIcon } from "lucide-react";
+import { EyeIcon, ExternalLinkIcon, GlobeIcon, ImagesIcon, PaletteIcon, SparklesIcon } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
 import { CopyLinkButton } from "@/components/site/copy-link";
 import { SiteForm } from "@/components/site/site-form";
+import { PhotoManager } from "@/components/site/photo-manager";
 import { DesignEditor } from "@/components/site/design-editor";
 import { parseBrand } from "@/lib/brand-schema";
 import { BRAND_PALETTES } from "@/lib/gym-colors";
@@ -14,7 +15,7 @@ import { parseDesign } from "@/lib/site-design";
 import { appUrl } from "@/lib/auth";
 import { requirePagePermission } from "@/lib/context";
 import { cn } from "@/lib/utils";
-import { getSiteSettings } from "@/server/queries/site";
+import { getSiteSettings, listGymPhotos } from "@/server/queries/site";
 
 export async function generateMetadata() {
   const t = await getTranslations();
@@ -24,7 +25,7 @@ export async function generateMetadata() {
 export default async function SitePage() {
   const ctx = await requirePagePermission("settings.manage");
   const t = await getTranslations();
-  const site = await getSiteSettings(ctx);
+  const [site, photos] = await Promise.all([getSiteSettings(ctx), ctx.gym.premium ? listGymPhotos(ctx.gym.id) : null]);
   const url = `${appUrl}/${ctx.gym.slug}`;
   const qr = await QRCode.toString(url, { type: "svg", margin: 0, errorCorrectionLevel: "M" });
   const live = site.enabled && ctx.writable;
@@ -117,6 +118,21 @@ export default async function SitePage() {
           </Card>
         </div>
       </div>
+
+      {photos ? (
+        <Card id="photos" className="mt-6 scroll-mt-20">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <ImagesIcon className="size-4" />
+              {t("site.photos.title")}
+            </CardTitle>
+            <CardDescription>{t("site.photos.desc")}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <PhotoManager photos={photos} />
+          </CardContent>
+        </Card>
+      ) : null}
 
       <Card id="design" className="mt-6 scroll-mt-20">
         <CardHeader>

@@ -532,7 +532,9 @@
     },
     "site": {
       "updated": "Page vitrine modifiée",
-      "design_updated": "Design et couleurs modifiés"
+      "design_updated": "Design et couleurs modifiés",
+      "photo_added": "Photo ajoutée à la page vitrine",
+      "photo_removed": "Photo retirée de la page vitrine"
     },
     "expense": {
       "recorded": "Dépense ajoutée",
@@ -959,7 +961,8 @@
     "invoice_info_missing": "Renseignez votre ICE dans les paramètres avant d’émettre des factures.",
     "portal_closed": "Votre salle n’accepte pas de demandes en ligne pour le moment. Adressez-vous à l’accueil.",
     "class_not_open": "Ce cours ne peut plus être réservé ni annulé.",
-    "booking_needs_subscription": "Pour réserver, il faut un abonnement valide qui couvre ce cours."
+    "booking_needs_subscription": "Pour réserver, il faut un abonnement valide qui couvre ce cours.",
+    "photo_limit": "Nombre maximal de photos atteint. Supprimez-en une d’abord."
   },
   "validation": {
     "required": "Champ obligatoire.",
@@ -1073,22 +1076,8 @@
         "navActivities": "Activités",
         "activitiesKicker": "Sur place",
         "activitiesTitle": "Votre sport, votre rythme",
-        "fromPrice": "Dès {price}",
-        "seePlans": "Voir les formules",
-        "allPlans": "Tout",
         "perMonth": "soit {price} / mois",
-        "perSession": "soit {price} la séance",
         "save": "{amount} économisés",
-        "saveHint": "par rapport au paiement mensuel",
-        "finderTitle": "Trouvez la formule la moins chère pour vous",
-        "finderActivity": "Activité",
-        "finderPerWeek": "Séances par semaine",
-        "finderMonths": "Pendant",
-        "finderResult": "La formule la plus avantageuse",
-        "finderUnits": "à prendre {n} fois",
-        "finderTotal": "Total",
-        "finderPerVisit": "La séance vous revient à",
-        "finderNote": "Calcul sur 4 semaines par mois, avec les prix affichés sur cette page.",
         "timetableKicker": "Planning",
         "timetableTitle": "Les cours de la semaine",
         "navTimetable": "Planning",
@@ -1106,8 +1095,44 @@
         "joinDraft": "Le formulaire fonctionnera une fois la page publiée.",
         "follow": "Suivez-nous",
         "statActivities": "activités",
-        "statPlans": "formules",
-        "statFrom": "pour commencer"
+        "navMachines": "Machines",
+        "machinesKicker": "Équipement",
+        "machinesTitle": "Nos machines",
+        "hallsKicker": "Chacun son espace",
+        "hallsTitle": "Deux salles séparées",
+        "hallMenDesc": "Un espace réservé aux hommes.",
+        "hallWomenDesc": "Un espace réservé aux femmes.",
+        "pricePerMonth": "{price} / mois",
+        "dayPass": "Pass journée : une séance, sans abonnement",
+        "statMonth": "par mois",
+        "statHalls": "salles : hommes et femmes",
+        "statMachines": "machines en photo"
+      }
+    },
+    "separateHalls": "Salles hommes et femmes séparées",
+    "separateHallsHint": "Affiche une section « Salle hommes / Salle femmes » sur la page.",
+    "photos": {
+      "title": "Photos de la salle et des machines",
+      "desc": "Vos vraies photos : elles apparaissent sur la page, classées par type de machine.",
+      "zone": "Emplacement",
+      "label": "Nom de la machine (facultatif)",
+      "labelPh": "Ex. : Tapis de course",
+      "add": "Ajouter une photo",
+      "empty": "Aucune photo pour le moment.",
+      "confirmRemove": "Supprimer cette photo ?",
+      "zones": {
+        "general": "Vue générale",
+        "hall_men": "Salle hommes",
+        "hall_women": "Salle femmes",
+        "cardio": "Cardio",
+        "chest": "Pectoraux",
+        "back": "Dos",
+        "legs": "Jambes",
+        "shoulders": "Épaules",
+        "arms": "Bras",
+        "abs": "Abdominaux",
+        "free_weights": "Poids libres",
+        "kickboxing": "Kickboxing"
       }
     }
   },

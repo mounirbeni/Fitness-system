@@ -1,0 +1,137 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { ImagePlusIcon, Trash2Icon } from "lucide-react";
+import { toast } from "sonner";
+import { Field, NativeSelect } from "@/components/forms/form";
+import { useCall } from "@/components/forms/use-call";
+import { Button } from "@/components/ui/button";
+import { MAX_GYM_PHOTOS, PHOTO_ZONES, type PhotoZone } from "@/lib/gym-photos";
+import { addGymPhotoAction, deleteGymPhotoAction } from "@/server/actions/site";
+
+/** ~600 KB once decoded (server limit), as a base64 data URL. */
+const MAX_URL = 800_000;
+
+/** Turns a phone picture upright, fits it in 1600 px and compresses it until it is light enough. */
+async function toPhoto(file: File): Promise<string> {
+  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+  try {
+    for (const [box, quality] of [[1600, 0.85], [1400, 0.8], [1200, 0.75], [900, 0.7]]) {
+      const scale = Math.min(1, box / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(bitmap.width * scale);
+      canvas.height = Math.round(bitmap.height * scale);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("canvas");
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const webp = canvas.toDataURL("image/webp", quality);
+      const url = webp.startsWith("data:image/webp") ? webp : canvas.toDataURL("image/jpeg", quality);
+      if (url.length < MAX_URL) return url;
+    }
+  } finally {
+    bitmap.close();
+  }
+  throw new Error("too_large");
+}
+
+export function PhotoManager({ photos }: { photos: { id: string; zone: PhotoZone; label: string | null }[] }) {
+  const t = useTranslations();
+  const router = useRouter();
+  const input = useRef<HTMLInputElement>(null);
+  const [zone, setZone] = useState<PhotoZone>("cardio");
+  const [label, setLabel] = useState("");
+  const { call, pending, busyKey } = useCall();
+
+  async function add(file?: File) {
+    if (!file) return;
+    let photo: string;
+    try {
+      photo = await toPhoto(file);
+    } catch {
+      toast.error(t("errors.photo_invalid"));
+      return;
+    }
+    call(() => addGymPhotoAction({ zone, label, photo }), {
+      success: t("common.saved"),
+      key: "add",
+      onSuccess: () => {
+        setLabel("");
+        router.refresh();
+      },
+    });
+  }
+
+  return (
+    <div className="grid gap-6">
+      <div className="grid items-end gap-4 sm:grid-cols-[1fr_1fr_auto]">
+        <Field label={t("site.photos.zone")} name="photoZone">
+          <NativeSelect id="f-photoZone" value={zone} onChange={(e) => setZone(e.target.value as PhotoZone)}>
+            {PHOTO_ZONES.map((z) => (
+              <option key={z} value={z}>
+                {t(`site.photos.zones.${z}`)}
+              </option>
+            ))}
+          </NativeSelect>
+        </Field>
+        <Field label={t("site.photos.label")} name="photoLabel">
+          <input
+            id="f-photoLabel"
+            value={label}
+            onChange={(e) => setLabel(e.target.value)}
+            maxLength={60}
+            placeholder={t("site.photos.labelPh")}
+            className="h-9 w-full rounded-lg border bg-transparent px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          />
+        </Field>
+        <Button type="button" disabled={pending || photos.length >= MAX_GYM_PHOTOS} onClick={() => input.current?.click()}>
+          <ImagePlusIcon />
+          {t("site.photos.add")}
+        </Button>
+        <input
+          ref={input}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={(e) => {
+            void add(e.target.files?.[0]);
+            e.target.value = "";
+          }}
+        />
+      </div>
+      {photos.length ? (
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {photos.map((p) => (
+            <li key={p.id} className="overflow-hidden rounded-xl border">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/api/gym/photo/${p.id}`} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
+              <div className="flex items-center justify-between gap-2 p-2 text-xs">
+                <span className="min-w-0">
+                  <span className="block truncate font-medium">{p.label ?? t(`site.photos.zones.${p.zone}`)}</span>
+                  {p.label ? <span className="block truncate text-muted-foreground">{t(`site.photos.zones.${p.zone}`)}</span> : null}
+                </span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label={t("common.remove")}
+                  disabled={pending && busyKey === p.id}
+                  onClick={() => {
+                    if (!window.confirm(t("site.photos.confirmRemove"))) return;
+                    call(() => deleteGymPhotoAction({ id: p.id }), { success: t("common.saved"), key: p.id, onSuccess: () => router.refresh() });
+                  }}
+                >
+                  <Trash2Icon />
+                </Button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-muted-foreground">{t("site.photos.empty")}</p>
+      )}
+    </div>
+  );
+}

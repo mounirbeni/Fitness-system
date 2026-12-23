@@ -127,6 +127,13 @@
       "when": 1798035219937,
       "tag": "0017_site_social_links",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798036529771,
+      "tag": "0018_gym_photos",
+      "breakpoints": true
     }
   ]
 }

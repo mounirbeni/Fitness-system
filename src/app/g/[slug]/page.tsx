@@ -19,8 +19,8 @@ import { formatDh } from "@/lib/money";
 import { getSession } from "@/lib/session";
 import { hoursLines, mapsUrl, SLUG_RE, socialLinks } from "@/lib/site";
 import { CallbackForm } from "@/components/gym-site/callback-form";
-import { PlanExplorer } from "@/components/gym-site/plan-explorer";
-import { AboutPhoto, ActivityCards, HeroPhoto, HeroStats, shareImage, Timetable } from "@/components/gym-site/pro-sections";
+import { AboutPhoto, ActivityCards, Halls, HeroPhoto, HeroStats, machinePhotos, Machines, Packages, shareImage, Timetable } from "@/components/gym-site/pro-sections";
+import { standardPackages } from "@/lib/plan-value";
 import { SocialButtons } from "@/components/gym-site/social-buttons";
 import { cn } from "@/lib/utils";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -114,6 +114,9 @@ export default async function GymSitePage({ params, searchParams }: Props) {
   const hours = hoursLines(site.hours);
   const groups = groupPlansByActivity(site.plans);
   const showGroupTitles = groups.length > 1;
+  // Premium pages sell the usual packages; a gym without any keeps the full list.
+  const { packages, dayPass } = site.premium ? standardPackages(site.plans) : { packages: [], dayPass: null };
+  const photoUrl = (id: string) => (draft ? `/api/gym/photo/${id}` : `/g/${site.slug}/photo/${id}`);
   const planWa = (plan: string) => whatsappLink(waNumber, t("site.public.waPlan", { gym: site.name, plan }));
 
   // Sections in the owner's order; empty ones are skipped.
@@ -128,9 +131,12 @@ export default async function GymSitePage({ params, searchParams }: Props) {
   const socials = socialLinks(site);
   // Extra sections of premium gyms, built from their own data.
   const showActivities = site.premium && site.activities.length > 1;
+  const showMachines = machinePhotos(site).length > 0;
+  const extras = [showActivities, site.separateHalls, showMachines].filter(Boolean).length;
   const showTimetable = site.premium && site.classes.length > 0;
   const nav = [
     ...(showActivities ? [{ href: "#activites", label: t("site.public.pro.navActivities") }] : []),
+    ...(showMachines ? [{ href: "#machines", label: t("site.public.pro.navMachines") }] : []),
     ...sections.flatMap((s) => [
       { href: `#${anchor(s)}`, label: NAV_LABEL[s] },
       ...(s === "plans" && showTimetable ? [{ href: "#planning", label: t("site.public.pro.navTimetable") }] : []),
@@ -238,7 +244,7 @@ export default async function GymSitePage({ params, searchParams }: Props) {
                 <bdi>{site.about ?? t("site.public.aboutFallback", { gym: site.name })}</bdi>
               </p>
             </div>
-            {site.premium ? <AboutPhoto card={card} /> : null}
+            {site.premium ? <AboutPhoto site={site} card={card} url={photoUrl} /> : null}
           </div>
         </section>
       );
@@ -268,9 +274,9 @@ export default async function GymSitePage({ params, searchParams }: Props) {
         <section key={s} id="formules" className={cn("scroll-mt-20 border-b", band)}>
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
             {sectionTitle(t("site.public.plansKicker"), t("site.public.plansTitle"))}
-            {site.premium ? <PlanExplorer plans={site.plans.map((p) => ({ ...p, wa: planWa(p.name) }))} shape={{ card, btn, chip }} /> : null}
+            {packages.length ? <Packages site={site} packages={packages} dayPass={dayPass} shape={{ card, btn, chip }} wa={planWa} /> : null}
             <div className="space-y-10">
-              {(site.premium ? [] : groups).map((g) => (
+              {(packages.length ? [] : groups).map((g) => (
                 <div key={g.key ?? "general"}>
                   {showGroupTitles ? (
                     <h3 className="mb-4 flex items-center gap-2 text-lg font-semibold">
@@ -326,7 +332,7 @@ export default async function GymSitePage({ params, searchParams }: Props) {
               <div className={cn("reveal relative overflow-hidden border bg-card p-6 sm:p-8", card, hours.length && "md:row-span-2")}>
                 <h3 className="text-xl font-semibold">{t("site.public.pro.joinTitle")}</h3>
                 <p className="mt-1 mb-6 text-sm text-muted-foreground">{t("site.public.pro.joinDesc")}</p>
-                <CallbackForm slug={site.slug} gym={site.name} plans={site.plans.map((p) => ({ id: p.id, name: p.name }))} draft={draft} btn={btn} />
+                <CallbackForm slug={site.slug} gym={site.name} plans={(packages.length ? packages : site.plans).map((p) => ({ id: p.id, name: p.name }))} draft={draft} btn={btn} />
               </div>
             ) : null}
             {hours.length ? (
@@ -458,7 +464,7 @@ export default async function GymSitePage({ params, searchParams }: Props) {
               <div className="rise mt-8 [--d:0.6s]">{heroButtons(true)}</div>
               {site.premium ? (
                 <div className="rise mt-12 flex flex-wrap items-end justify-between gap-6 border-t border-white/20 pt-6 [--d:0.75s]">
-                  <HeroStats site={site} />
+                  <HeroStats site={site} packages={packages} />
                   <SocialButtons links={socials} onDark />
                 </div>
               ) : (
@@ -509,8 +515,24 @@ export default async function GymSitePage({ params, searchParams }: Props) {
             </div>
           </section>
         ) : null}
+        {site.separateHalls ? (
+          <section id="salles" className={cn("scroll-mt-20 border-b", showActivities && "bg-muted/40")}>
+            <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+              {sectionTitle(t("site.public.pro.hallsKicker"), t("site.public.pro.hallsTitle"))}
+              <Halls site={site} card={card} url={photoUrl} />
+            </div>
+          </section>
+        ) : null}
+        {showMachines ? (
+          <section id="machines" className={cn("scroll-mt-20 border-b", extras % 2 === 0 && "bg-muted/40")}>
+            <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+              {sectionTitle(t("site.public.pro.machinesKicker"), t("site.public.pro.machinesTitle"))}
+              <Machines site={site} card={card} chip={chip} url={photoUrl} />
+            </div>
+          </section>
+        ) : null}
         {sections.flatMap((s, i) => [
-          renderSection(s, showActivities ? i + 1 : i),
+          renderSection(s, i + extras),
           s === "plans" && showTimetable ? (
             <section key="timetable" id="planning" className="scroll-mt-20 border-b">
               <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">

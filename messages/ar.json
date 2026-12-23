@@ -532,7 +532,9 @@
     },
     "site": {
       "updated": "تم تعديل صفحة النادي",
-      "design_updated": "تم تعديل التصميم والألوان"
+      "design_updated": "تم تعديل التصميم والألوان",
+      "photo_added": "أُضيفت صورة إلى صفحة النادي",
+      "photo_removed": "حُذفت صورة من صفحة النادي"
     },
     "expense": {
       "recorded": "أُضيف مصروف",
@@ -959,7 +961,8 @@
     "invoice_info_missing": "أدخل رقم ICE في الإعدادات قبل إصدار الفواتير.",
     "portal_closed": "لا يستقبل ناديك الطلبات عبر الإنترنت حاليًا. توجّه إلى الاستقبال.",
     "class_not_open": "لم يعد ممكنًا حجز هذه الحصة أو إلغاؤها.",
-    "booking_needs_subscription": "للحجز تحتاج إلى اشتراك سارٍ يشمل هذه الحصة."
+    "booking_needs_subscription": "للحجز تحتاج إلى اشتراك سارٍ يشمل هذه الحصة.",
+    "photo_limit": "بلغتم الحد الأقصى للصور. احذفوا صورة أولًا."
   },
   "validation": {
     "required": "حقل إلزامي.",
@@ -1073,22 +1076,8 @@
         "navActivities": "الأنشطة",
         "activitiesKicker": "في النادي",
         "activitiesTitle": "رياضتك على إيقاعك",
-        "fromPrice": "ابتداءً من {price}",
-        "seePlans": "عرض الاشتراكات",
-        "allPlans": "الكل",
         "perMonth": "أي {price} في الشهر",
-        "perSession": "أي {price} للحصة",
         "save": "توفّر {amount}",
-        "saveHint": "مقارنة بالدفع كل شهر",
-        "finderTitle": "اعثر على أرخص اشتراك يناسبك",
-        "finderActivity": "النشاط",
-        "finderPerWeek": "عدد الحصص في الأسبوع",
-        "finderMonths": "المدة",
-        "finderResult": "الأوفر لك",
-        "finderUnits": "يُشترى {n} مرات",
-        "finderTotal": "المجموع",
-        "finderPerVisit": "تكلفة الحصة الواحدة",
-        "finderNote": "الحساب على أساس 4 أسابيع في الشهر وبالأسعار المعروضة في هذه الصفحة.",
         "timetableKicker": "البرنامج",
         "timetableTitle": "حصص الأسبوع",
         "navTimetable": "البرنامج",
@@ -1106,8 +1095,44 @@
         "joinDraft": "سيعمل النموذج بعد نشر الصفحة.",
         "follow": "تابعونا",
         "statActivities": "أنشطة",
-        "statPlans": "اشتراكًا",
-        "statFrom": "للبداية"
+        "navMachines": "الآلات",
+        "machinesKicker": "التجهيزات",
+        "machinesTitle": "آلاتنا",
+        "hallsKicker": "لكلٍّ فضاؤه",
+        "hallsTitle": "قاعتان منفصلتان",
+        "hallMenDesc": "فضاء مخصص للرجال.",
+        "hallWomenDesc": "فضاء مخصص للنساء.",
+        "pricePerMonth": "{price} في الشهر",
+        "dayPass": "حصة ليوم واحد دون اشتراك",
+        "statMonth": "في الشهر",
+        "statHalls": "قاعتان: رجال ونساء",
+        "statMachines": "آلة مصوّرة"
+      }
+    },
+    "separateHalls": "قاعتان منفصلتان للرجال والنساء",
+    "separateHallsHint": "تُظهر في الصفحة قسم «قاعة الرجال / قاعة النساء».",
+    "photos": {
+      "title": "صور القاعة والآلات",
+      "desc": "صوركم الحقيقية: تظهر في الصفحة مرتبة حسب نوع الآلة.",
+      "zone": "المكان",
+      "label": "اسم الآلة (اختياري)",
+      "labelPh": "مثال: جهاز المشي",
+      "add": "إضافة صورة",
+      "empty": "لا توجد صور بعد.",
+      "confirmRemove": "حذف هذه الصورة؟",
+      "zones": {
+        "general": "منظر عام",
+        "hall_men": "قاعة الرجال",
+        "hall_women": "قاعة النساء",
+        "cardio": "كارديو",
+        "chest": "الصدر",
+        "back": "الظهر",
+        "legs": "الأرجل",
+        "shoulders": "الأكتاف",
+        "arms": "الذراعان",
+        "abs": "البطن",
+        "free_weights": "الأوزان الحرة",
+        "kickboxing": "كيك بوكسينغ"
       }
     }
   },

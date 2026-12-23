@@ -1,8 +1,8 @@
 /**
- * What a plan is really worth: cost per month, saving against paying monthly, and the
- * cheapest way to train a given number of times. Used by the public page of a gym.
+ * What a plan is really worth: saving against paying monthly, and the standard
+ * packages (1, 3, 6 months, 1 year, day pass). Used by the public page of a gym.
  */
-import type { ActivityId } from "./activities";
+import { ACTIVITY_IDS, type ActivityId } from "./activities";
 import type { DurationUnit } from "@/db/schema/app";
 
 export type ValuePlan = {
@@ -37,20 +37,23 @@ export function planSaving(p: ValuePlan, all: readonly ValuePlan[]): number | nu
   return saving > 0 ? saving : null;
 }
 
-export type Choice<P> = { plan: P; units: number; total: number; perVisit: number };
+/** The four packages gyms sell, in months. */
+export const PACKAGE_MONTHS = [1, 3, 6, 12] as const;
 
-/** Cheapest plan, bought as many times as needed, for `perWeek` visits a week during `months`. */
-export function cheapestPlan<P extends ValuePlan>(plans: readonly P[], want: { activity: ActivityId | null; perWeek: number; months: number }): Choice<P> | null {
-  const visits = want.perWeek * 4 * want.months;
-  let best: Choice<P> | null = null;
-  for (const plan of plans) {
-    if (plan.price === null || plan.activity !== want.activity) continue;
-    const months = planMonths(plan);
-    // A day pass without a session limit is still one visit.
-    const perUnit = plan.sessionsLimit ?? (months === null ? plan.durationValue : Infinity);
-    const units = Math.max(months === null ? 1 : Math.ceil(want.months / months), Math.ceil(visits / perUnit));
-    const total = units * plan.price;
-    if (!best || total < best.total || (total === best.total && units < best.units)) best = { plan, units, total, perVisit: total / visits };
+/**
+ * What the public page sells: one unlimited plan per standard length (1, 3, 6 months, 1 year) of the
+ * activity that covers most of them, and its day pass. Lengths the gym does not sell are left out.
+ */
+export function standardPackages<P extends ValuePlan>(plans: readonly P[]): { packages: P[]; dayPass: P | null } {
+  const cheapest = (list: P[]) => list.reduce<P | null>((a, b) => (!a || (b.price ?? Infinity) < (a.price ?? Infinity) ? b : a), null);
+  let best: { activity: ActivityId | null; packages: P[] } | null = null;
+  for (const activity of [null, ...ACTIVITY_IDS]) {
+    const own = plans.filter((p) => p.activity === activity && !p.sessionsLimit && openAllDay(p));
+    const packages = PACKAGE_MONTHS.flatMap((m) => cheapest(own.filter((p) => p.durationUnit !== "week" && planMonths(p) === m)) ?? []);
+    if (packages.length > (best?.packages.length ?? 0)) best = { activity, packages };
   }
-  return best;
+  if (!best) return { packages: [], dayPass: null };
+  const { activity, packages } = best;
+  const dayPass = cheapest(plans.filter((p) => p.activity === activity && p.durationUnit === "day" && p.durationValue === 1 && (p.sessionsLimit ?? 1) === 1));
+  return { packages, dayPass };
 }
