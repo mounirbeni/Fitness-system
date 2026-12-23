@@ -141,6 +141,13 @@
       "when": 1798037140879,
       "tag": "0019_site_translations",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1798037471605,
+      "tag": "0020_site_facts",
+      "breakpoints": true
     }
   ]
 }

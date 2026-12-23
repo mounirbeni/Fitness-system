@@ -27,6 +27,15 @@ const social = (parse: (v: string) => string | null, message: string) =>
     .refine((v) => !v || parse(v) !== null, { message })
     .transform((v) => (v ? parse(v) : null));
 
+/** Optional whole number from a text field. */
+const figure = (min: number, max: number) =>
+  z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v ? Number(v) : null))
+    .refine((v) => v === null || (Number.isInteger(v) && v >= min && v <= max), { message: "v:invalid" });
+
 const siteSchema = z.object({
   enabled: z
     .string()
@@ -57,6 +66,13 @@ const siteSchema = z.object({
     .transform((v) => (v ? v : undefined))
     .refine((v) => v === undefined || instagramHandle(v) !== null, { message: "v:instagram" })
     .transform((v) => (v ? instagramHandle(v) : null)),
+  machines: figure(1, 2000),
+  area: figure(10, 100_000),
+  since: figure(1950, new Date().getFullYear()),
+  rare: z
+    .string()
+    .optional()
+    .transform((v) => v === "on"),
   facebook: social(facebookPath, "v:facebook"),
   tiktok: social(tiktokHandle, "v:tiktok"),
 });
@@ -83,7 +99,7 @@ export async function saveSiteAction(_: ActionResult | null, formData: FormData)
         hours: d.hours ?? null,
         whatsapp: d.whatsapp ?? null,
         instagram: d.instagram,
-        ...(ctx.gym.premium ? { facebook: d.facebook, tiktok: d.tiktok, separateHalls: d.separateHalls } : {}),
+        ...(ctx.gym.premium ? { facebook: d.facebook, tiktok: d.tiktok, separateHalls: d.separateHalls, facts: { machines: d.machines, area: d.area, since: d.since, rare: d.rare } } : {}),
       };
       await tx
         .insert(gymSite)
@@ -161,10 +177,10 @@ export async function saveDesignAction(input: { brand: unknown; design: unknown 
   });
 }
 
-const photoSchema = z.object({ zone: z.enum(PHOTO_ZONES), label: z.enum(Object.values(MACHINES).flat() as [string, ...string[]]).optional(), photo: z.string().max(820_000) });
+const photoSchema = z.object({ zone: z.enum(PHOTO_ZONES), label: z.enum(Object.values(MACHINES).flat() as [string, ...string[]]).optional(), model: optionalText(60), rare: z.boolean().default(false), photo: z.string().max(820_000) });
 
 /** Adds a photo of the gym or of a machine to the landing page (premium gyms). */
-export async function addGymPhotoAction(input: { zone: string; label?: string; photo: string }): Promise<ActionResult> {
+export async function addGymPhotoAction(input: { zone: string; label?: string; model?: string; rare?: boolean; photo: string }): Promise<ActionResult> {
   return runAction(photoSchema, input, async (d) => {
     const ctx = await requireGym("settings.manage", { write: true });
     if (!ctx.gym.premium) throw new AppError("forbidden");
@@ -174,7 +190,7 @@ export async function addGymPhotoAction(input: { zone: string; label?: string; p
       await tx.select({ id: gym.id }).from(gym).where(eq(gym.id, ctx.gym.id)).for("update");
       const [{ n }] = await tx.select({ n: count() }).from(gymPhoto).where(eq(gymPhoto.gymId, ctx.gym.id));
       if (n >= MAX_GYM_PHOTOS) throw new AppError("photo_limit");
-      const [row] = await tx.insert(gymPhoto).values({ gymId: ctx.gym.id, zone: d.zone, label: d.label ?? null, ...img }).returning({ id: gymPhoto.id });
+      const [row] = await tx.insert(gymPhoto).values({ gymId: ctx.gym.id, zone: d.zone, label: d.label ?? null, model: d.model ?? null, rare: d.rare, ...img }).returning({ id: gymPhoto.id });
       await audit(tx, { gymId: ctx.gym.id, actorId: ctx.user.id, action: "site.photo_added", entityType: "gym_photo", entityId: row.id, metadata: { zone: d.zone } });
     });
     revalidatePath("/site");

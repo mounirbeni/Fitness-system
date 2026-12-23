@@ -8,6 +8,9 @@ import { toast } from "sonner";
 import { Field, NativeSelect } from "@/components/forms/form";
 import { useCall } from "@/components/forms/use-call";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { MACHINES, MAX_GYM_PHOTOS, PHOTO_ZONES, type PhotoZone } from "@/lib/gym-photos";
 import { addGymPhotoAction, deleteGymPhotoAction } from "@/server/actions/site";
 
@@ -37,12 +40,14 @@ async function toPhoto(file: File): Promise<string> {
   throw new Error("too_large");
 }
 
-export function PhotoManager({ photos }: { photos: { id: string; zone: PhotoZone; label: string | null }[] }) {
+export function PhotoManager({ photos }: { photos: { id: string; zone: PhotoZone; label: string | null; model: string | null; rare: boolean }[] }) {
   const t = useTranslations();
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [zone, setZone] = useState<PhotoZone>("cardio");
   const [label, setLabel] = useState("");
+  const [model, setModel] = useState("");
+  const [rare, setRare] = useState(false);
   const { call, pending, busyKey } = useCall();
 
   async function add(file?: File) {
@@ -54,11 +59,13 @@ export function PhotoManager({ photos }: { photos: { id: string; zone: PhotoZone
       toast.error(t("errors.photo_invalid"));
       return;
     }
-    call(() => addGymPhotoAction({ zone, label: label || undefined, photo }), {
+    call(() => addGymPhotoAction({ zone, label: label || undefined, model, rare, photo }), {
       success: t("common.saved"),
       key: "add",
       onSuccess: () => {
         setLabel("");
+        setModel("");
+        setRare(false);
         router.refresh();
       },
     });
@@ -66,7 +73,7 @@ export function PhotoManager({ photos }: { photos: { id: string; zone: PhotoZone
 
   return (
     <div className="grid gap-6">
-      <div className="grid items-end gap-4 sm:grid-cols-[1fr_1fr_auto]">
+      <div className="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]">
         <Field label={t("site.photos.zone")} name="photoZone">
           <NativeSelect id="f-photoZone" value={zone} onChange={(e) => {
               setZone(e.target.value as PhotoZone);
@@ -89,6 +96,10 @@ export function PhotoManager({ photos }: { photos: { id: string; zone: PhotoZone
             ))}
           </NativeSelect>
         </Field>
+        <div className="grid gap-1.5">
+          <Label htmlFor="f-photoModel">{t("site.photos.model")}</Label>
+          <Input id="f-photoModel" value={model} onChange={(e) => setModel(e.target.value)} maxLength={60} dir="ltr" placeholder="Technogym Skillrun" />
+        </div>
         <Button type="button" disabled={pending || photos.length >= MAX_GYM_PHOTOS} onClick={() => input.current?.click()}>
           <ImagePlusIcon />
           {t("site.photos.add")}
@@ -104,6 +115,13 @@ export function PhotoManager({ photos }: { photos: { id: string; zone: PhotoZone
           }}
         />
       </div>
+      <label className="flex items-start gap-3 rounded-xl border p-4">
+        <Switch checked={rare} onCheckedChange={setRare} id="f-photoRare" />
+        <span className="grid gap-0.5">
+          <span className="cursor-pointer text-sm font-medium">{t("site.photos.rare")}</span>
+          <span className="text-xs text-muted-foreground">{t("site.photos.rareHint")}</span>
+        </span>
+      </label>
       {photos.length ? (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {photos.map((p) => (
@@ -113,6 +131,8 @@ export function PhotoManager({ photos }: { photos: { id: string; zone: PhotoZone
               <div className="flex items-center justify-between gap-2 p-2 text-xs">
                 <span className="min-w-0">
                   <span className="block truncate font-medium">{p.label ? t(`site.photos.machines.${p.label}`) : t(`site.photos.zones.${p.zone}`)}</span>
+                  {p.model ? <bdi className="block truncate">{p.model}</bdi> : null}
+                  {p.rare ? <span className="block truncate font-medium text-primary">{t("site.photos.rareBadge")}</span> : null}
                   {p.label ? <span className="block truncate text-muted-foreground">{t(`site.photos.zones.${p.zone}`)}</span> : null}
                 </span>
                 <Button

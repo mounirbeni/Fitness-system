@@ -21,7 +21,7 @@ import { localizeDesign, localizeTexts } from "@/lib/site-i18n";
 import { getSession } from "@/lib/session";
 import { hoursLines, mapsUrl, SLUG_RE, socialLinks } from "@/lib/site";
 import { CallbackForm } from "@/components/gym-site/callback-form";
-import { AboutPhoto, ActivityCards, firstPhoto, Halls, HeroPhoto, HeroStats, machinePhotos, Machines, packageName, Packages, Timetable } from "@/components/gym-site/pro-sections";
+import { AboutPhoto, ActivityCards, firstPhoto, Halls, HeroName, HeroPhoto, HeroStats, machinePhotos, Machines, packageName, Packages, Timetable } from "@/components/gym-site/pro-sections";
 import { standardPackages } from "@/lib/plan-value";
 import { SocialButtons } from "@/components/gym-site/social-buttons";
 import { cn } from "@/lib/utils";
@@ -142,12 +142,12 @@ export default async function GymSitePage({ params, searchParams }: Props) {
   const showActivities = site.premium && site.activities.length > 1;
   const heroPhoto = firstPhoto(site, "hero");
   const aboutPhoto = firstPhoto(site, "general");
-  const showMachines = machinePhotos(site).length > 0;
-  const extras = [showActivities, site.separateHalls, showMachines].filter(Boolean).length;
+  const showMachines = site.premium && (site.facts.rare || machinePhotos(site).length > 0);
+  const extras = [showActivities, site.separateHalls].filter(Boolean).length;
   const showTimetable = site.premium && site.classes.length > 0;
   const nav = [
-    ...(showActivities ? [{ href: "#activites", label: t("site.public.pro.navActivities") }] : []),
     ...(showMachines ? [{ href: "#machines", label: t("site.public.pro.navMachines") }] : []),
+    ...(showActivities ? [{ href: "#activites", label: t("site.public.pro.navActivities") }] : []),
     ...sections.flatMap((s) => [
       { href: `#${anchor(s)}`, label: NAV_LABEL[s] },
       ...(s === "plans" && showTimetable ? [{ href: "#planning", label: t("site.public.pro.navTimetable") }] : []),
@@ -266,13 +266,19 @@ export default async function GymSitePage({ params, searchParams }: Props) {
             {sectionTitle(t("site.public.highlightsKicker"), t(site.premium ? "site.public.pro.highlightsTitle" : "site.public.highlightsTitle", { gym: site.name }))}
             <div className={cn("grid gap-4 sm:grid-cols-2", design.highlights.length === 3 && "lg:grid-cols-3", design.highlights.length === 4 && "lg:grid-cols-4")}>
               {design.highlights.map((h, k) => (
-                <article key={k} className={cn("reveal relative overflow-hidden border bg-card p-6", card)}>
+                <article key={k} className={cn("reveal group relative overflow-hidden border bg-card p-6", card)}>
                   <span
                     aria-hidden
                     className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary to-[var(--brand-2,var(--primary))]"
                   />
-                  <p className="text-brand-2 font-display text-3xl font-extrabold tabular">{String(k + 1).padStart(2, "0")}</p>
-                  <h3 className="mt-3 text-lg font-semibold"><bdi dir={textDir}>{h.title}</bdi></h3>
+                  {site.premium ? (
+                    <p aria-hidden className="num-outline font-display text-8xl leading-[0.8] font-extrabold tabular">
+                      {String(k + 1).padStart(2, "0")}
+                    </p>
+                  ) : (
+                    <p className="text-brand-2 font-display text-3xl font-extrabold tabular">{String(k + 1).padStart(2, "0")}</p>
+                  )}
+                  <h3 className={cn("mt-3 text-lg font-semibold", site.premium && "mt-6 text-xl")}><bdi dir={textDir}>{h.title}</bdi></h3>
                   {h.text ? <p className="mt-2 text-sm leading-relaxed text-muted-foreground"><bdi dir={textDir}>{h.text}</bdi></p> : null}
                 </article>
               ))}
@@ -467,7 +473,8 @@ export default async function GymSitePage({ params, searchParams }: Props) {
         {design.hero === "impact" ? (
           <section className="relative isolate overflow-hidden bg-sidebar text-white">
             {heroPhoto ? <HeroPhoto src={photoUrl(heroPhoto.id)} /> : backdrop}
-            <div className={cn("mx-auto flex min-h-[64svh] max-w-6xl flex-col justify-end px-4 pt-20 pb-14 sm:px-6 sm:pb-20", heroPhoto && "min-h-[88svh]")}>
+            {site.premium && !heroPhoto ? <HeroName name={site.name} /> : null}
+            <div className={cn("mx-auto flex min-h-[64svh] max-w-6xl flex-col justify-end px-4 pt-20 pb-14 sm:px-6 sm:pb-20", site.premium && "min-h-[88svh]")}>
               {logo ? <GymMark site={site} logo={logo} className="pop-in mb-8 size-24 rounded-3xl p-3 shadow-2xl shadow-black/40 sm:size-28" /> : null}
               <div className="rise mb-4 [--d:0.2s]">{cityPill(true)}</div>
               <h1 className={cn("rise max-w-4xl font-display [--d:0.3s] leading-[0.92] font-extrabold tracking-tight", heroSize, upper)}>{name}</h1>
@@ -518,6 +525,7 @@ export default async function GymSitePage({ params, searchParams }: Props) {
           </section>
         )}
 
+        {showMachines ? <Machines site={site} card={card} chip={chip} titleClass={cn(upper, design.font === "athletic" ? "text-5xl sm:text-7xl" : "text-4xl sm:text-6xl")} url={photoUrl} /> : null}
         {showActivities ? (
           <section id="activites" className="scroll-mt-20 border-b">
             <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
@@ -531,14 +539,6 @@ export default async function GymSitePage({ params, searchParams }: Props) {
             <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
               {sectionTitle(t("site.public.pro.hallsKicker"), t("site.public.pro.hallsTitle"))}
               <Halls site={site} card={card} url={photoUrl} />
-            </div>
-          </section>
-        ) : null}
-        {showMachines ? (
-          <section id="machines" className={cn("scroll-mt-20 border-b", extras % 2 === 0 && "bg-muted/40")}>
-            <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-              {sectionTitle(t("site.public.pro.machinesKicker"), t("site.public.pro.machinesTitle"))}
-              <Machines site={site} card={card} chip={chip} url={photoUrl} />
             </div>
           </section>
         ) : null}

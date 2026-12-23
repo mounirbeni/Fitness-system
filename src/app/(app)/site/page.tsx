@@ -10,6 +10,7 @@ import { SiteForm } from "@/components/site/site-form";
 import { PhotoManager } from "@/components/site/photo-manager";
 import { TranslationEditor } from "@/components/site/translation-editor";
 import { LOCALES } from "@/i18n/config";
+import { parseFacts } from "@/lib/site-facts";
 import { parseTranslations } from "@/lib/site-i18n";
 import { DesignEditor } from "@/components/site/design-editor";
 import { parseBrand } from "@/lib/brand-schema";
@@ -50,7 +51,7 @@ export default async function SitePage() {
               baseUrl={appUrl}
               gymPhone={ctx.gym.phone}
               premium={ctx.gym.premium}
-              site={{ ...site, slug: ctx.gym.slug }}
+              site={{ ...site, facts: parseFacts(site.facts), slug: ctx.gym.slug }}
             />
           </CardContent>
         </Card>

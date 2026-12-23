@@ -4,6 +4,7 @@ import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { gym, gymClass, gymPhoto, gymSite, plan } from "@/db/schema/app";
 import { isGymWritable } from "@/lib/billing-state";
+import { parseFacts } from "@/lib/site-facts";
 import { parseTranslations } from "@/lib/site-i18n";
 import type { GymContext } from "@/lib/context";
 
@@ -26,13 +27,14 @@ export async function getSiteSettings(ctx: GymContext) {
       separateHalls: gymSite.separateHalls,
       design: gymSite.design,
       translations: gymSite.translations,
+      facts: gymSite.facts,
       hasLogo,
       logoVersion,
     })
     .from(gymSite)
     .where(eq(gymSite.gymId, ctx.gym.id));
   return (
-    row ?? { enabled: false, tagline: null, about: null, hours: null, whatsapp: null, instagram: null, facebook: null, tiktok: null, showPrices: true, separateHalls: false, design: null, translations: null, hasLogo: false, logoVersion: 0 }
+    row ?? { enabled: false, tagline: null, about: null, hours: null, whatsapp: null, instagram: null, facebook: null, tiktok: null, showPrices: true, separateHalls: false, design: null, translations: null, facts: null, hasLogo: false, logoVersion: 0 }
   );
 }
 
@@ -50,7 +52,7 @@ export async function getGymLogo(gymId: string) {
 
 /** Photos of a gym, oldest first (no bytes). */
 export function listGymPhotos(gymId: string) {
-  return db.select({ id: gymPhoto.id, zone: gymPhoto.zone, label: gymPhoto.label }).from(gymPhoto).where(eq(gymPhoto.gymId, gymId)).orderBy(asc(gymPhoto.createdAt));
+  return db.select({ id: gymPhoto.id, zone: gymPhoto.zone, label: gymPhoto.label, model: gymPhoto.model, rare: gymPhoto.rare }).from(gymPhoto).where(eq(gymPhoto.gymId, gymId)).orderBy(asc(gymPhoto.createdAt));
 }
 
 /** Bytes of one photo (callers check who may see it). */
@@ -94,6 +96,7 @@ export const getPublicSite = cache(async (slug: string, draft = false) => {
       separateHalls: gymSite.separateHalls,
       design: gymSite.design,
       translations: gymSite.translations,
+      facts: gymSite.facts,
       hasLogo,
       logoVersion,
     })
@@ -133,7 +136,7 @@ export const getPublicSite = cache(async (slug: string, draft = false) => {
 
   // Billing fields are only used for the check above; never hand them to the page.
   const site = { ...row, billingStatus: undefined, trialEndsAt: undefined, currentPeriodEnd: undefined };
-  return { ...site, translations: row.premium ? parseTranslations(row.translations) : {}, classes, photos, separateHalls: row.premium && !!row.separateHalls, enabled: !!row.enabled, showPrices, hasLogo: !!row.hasLogo, plans: plans.map((p) => (showPrices ? p : { ...p, price: null })) };
+  return { ...site, facts: parseFacts(row.premium ? row.facts : null), translations: row.premium ? parseTranslations(row.translations) : {}, classes, photos, separateHalls: row.premium && !!row.separateHalls, enabled: !!row.enabled, showPrices, hasLogo: !!row.hasLogo, plans: plans.map((p) => (showPrices ? p : { ...p, price: null })) };
 });
 
 export type PublicSite = NonNullable<Awaited<ReturnType<typeof getPublicSite>>>;

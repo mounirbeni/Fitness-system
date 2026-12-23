@@ -13,6 +13,7 @@ import { PHOTO_ZONES } from "../../lib/gym-photos";
 import { ACTIVITY_IDS } from "../../lib/activities";
 import type { Brand } from "../../lib/gym-colors";
 import type { SiteDesign } from "../../lib/site-design";
+import type { SiteFacts } from "../../lib/site-facts";
 import type { SiteTranslations } from "../../lib/site-i18n";
 import {
   pgTable,
@@ -677,8 +678,12 @@ export const gymPhoto = pgTable(
       .notNull()
       .references(() => gym.id, { onDelete: "cascade" }),
     zone: text({ enum: PHOTO_ZONES }).notNull(),
-    /** Name of the machine; null when the zone says enough. */
+    /** Machine id (MACHINES); null when the zone says enough. */
     label: text(),
+    /** Brand and model, written as on the machine. */
+    model: text(),
+    /** Hard to find in other gyms: shown first, with a badge. */
+    rare: boolean().notNull().default(false),
     data: bytea().notNull(),
     mime: text().notNull(),
     createdAt: createdAt(),
@@ -714,6 +719,8 @@ export const gymSite = pgTable("gym_site", {
   separateHalls: boolean().notNull().default(false),
   /** Layout, typography and sections of the landing page (src/lib/site-design.ts). */
   design: jsonb().$type<SiteDesign>(),
+  /** Figures of the gym (premium gyms, src/lib/site-facts.ts). */
+  facts: jsonb().$type<SiteFacts>(),
   /** The texts above in the other languages (premium gyms, src/lib/site-i18n.ts). */
   translations: jsonb().$type<SiteTranslations>(),
   /** Gym logo (PNG/WebP/JPEG, max ~300 KB), shown on the landing page and member cards. */

@@ -6,6 +6,7 @@ import { Field, SubmitButton, useFormAction } from "@/components/forms/form";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import type { SiteFacts } from "@/lib/site-facts";
 import { saveSiteAction } from "@/server/actions/site";
 
 export type SiteValues = {
@@ -20,6 +21,7 @@ export type SiteValues = {
   tiktok: string | null;
   showPrices: boolean;
   separateHalls: boolean;
+  facts: SiteFacts;
 };
 
 function Area({ label, name, defaultValue, error, hint, rows = 4, placeholder, maxLength }: { label: string; name: string; defaultValue: string; error?: string; hint?: string; rows?: number; placeholder?: string; maxLength: number }) {
@@ -101,6 +103,25 @@ export function SiteForm({ site, baseUrl, gymPhone, premium }: { site: SiteValue
           <span className="text-xs text-muted-foreground">{t("site.showPricesHint")}</span>
         </span>
       </label>
+
+      {premium ? (
+        <fieldset className="grid gap-4 rounded-xl border p-4">
+          <legend className="px-1 text-sm font-medium">{t("site.facts.title")}</legend>
+          <p className="text-xs text-muted-foreground">{t("site.facts.hint")}</p>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field label={t("site.facts.machines")} name="machines" inputMode="numeric" defaultValue={site.facts.machines ?? ""} error={fieldErrors.machines} />
+            <Field label={t("site.facts.area")} name="area" inputMode="numeric" defaultValue={site.facts.area ?? ""} error={fieldErrors.area} />
+            <Field label={t("site.facts.since")} name="since" inputMode="numeric" defaultValue={site.facts.since ?? ""} error={fieldErrors.since} />
+          </div>
+          <label className="flex items-start gap-3">
+            <Switch name="rare" defaultChecked={site.facts.rare} value="on" />
+            <span className="grid gap-0.5">
+              <span className="cursor-pointer text-sm font-medium">{t("site.facts.rare")}</span>
+              <span className="text-xs text-muted-foreground">{t("site.facts.rareHint")}</span>
+            </span>
+          </label>
+        </fieldset>
+      ) : null}
 
       {premium ? (
         <label className="flex items-start gap-3 rounded-xl border p-4">

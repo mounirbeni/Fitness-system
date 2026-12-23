@@ -1095,7 +1095,6 @@
         "joinDone": "{gym} vous rappelle bientôt.",
         "joinDraft": "Le formulaire fonctionnera une fois la page publiée.",
         "follow": "Suivez-nous",
-        "statActivities": "activités",
         "navMachines": "Machines",
         "machinesKicker": "Équipement",
         "machinesTitle": "Nos machines",
@@ -1105,11 +1104,19 @@
         "hallWomenDesc": "Un espace réservé aux femmes.",
         "pricePerMonth": "{price} / mois",
         "dayPass": "Pass journée : une séance, sans abonnement",
-        "statMonth": "par mois",
-        "statHalls": "salles : hommes et femmes",
-        "statMachines": "machines en photo",
+        "statHalls": "salles séparées, hommes et femmes",
+        "statMachines": "machines",
         "whatsapp": "WhatsApp",
-        "highlightsTitle": "Ce qui distingue {gym}"
+        "highlightsTitle": "Ce qui distingue {gym}",
+        "machinesAll": "Toutes",
+        "machinesTouch": "Touchez un muscle pour voir ses machines",
+        "rareTitleCity": "Des machines rares à {city}",
+        "rareTitle": "Des machines rares",
+        "rareText": "{gym} est équipé de machines que la plupart des salles de la ville n’ont pas.",
+        "statArea": "de salle",
+        "m2": "m²",
+        "statSince": "année d’ouverture",
+        "statBest": "par mois avec la formule {plan}"
       }
     },
     "separateHalls": "Salles hommes et femmes séparées",
@@ -1181,7 +1188,11 @@
         "ring": "Ring",
         "gloves": "Gants et protections",
         "tatami": "Tatami"
-      }
+      },
+      "model": "Marque et modèle (facultatif)",
+      "rare": "Machine rare",
+      "rareHint": "Affichée en premier, avec un badge.",
+      "rareBadge": "Machine rare"
     },
     "translations": {
       "title": "Traductions de la page",
@@ -1196,6 +1207,15 @@
       "hours": "Horaires",
       "highlight": "Point fort {n}",
       "highlightText": "Texte"
+    },
+    "facts": {
+      "title": "Chiffres de la salle",
+      "hint": "Affichés en grand sur la page. Laissez vide ce que vous ne voulez pas montrer.",
+      "machines": "Nombre de machines",
+      "area": "Surface (m²)",
+      "since": "Année d’ouverture",
+      "rare": "Équipement rare dans la ville",
+      "rareHint": "Annonce que la plupart des salles de la ville n’ont pas vos machines. À activer seulement si c’est vrai."
     }
   },
   "card": {

@@ -245,6 +245,31 @@
 @keyframes hero-zoom { from { transform: scale(1.14); } to { transform: scale(1); } }
 .pop-card { animation: pop-card 0.35s ease-out both; }
 @keyframes pop-card { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+/* Big figures of the landing page: brand gradient with a passing glint; outlined numbers that fill on hover. */
+.num-fire {
+  --a: var(--primary); --b: color-mix(in oklch, var(--primary) 60%, black);
+  color: transparent; background-clip: text; -webkit-background-clip: text; padding-block: 0.06em;
+  background-image: linear-gradient(105deg, transparent 44%, rgb(255 255 255 / 0.75) 50%, transparent 56%), linear-gradient(180deg, var(--a), var(--b));
+  background-size: 300% 100%, 100% 100%; background-position: 100% 0, 0 0; background-repeat: no-repeat;
+  animation: num-glint 6s ease-in-out 1.5s infinite;
+}
+.dark .num-fire { --a: color-mix(in oklch, var(--primary) 70%, white); --b: var(--primary); }
+.num-dark, .num-on-dark .num-fire, .dark .num-on-dark .num-fire { --a: white; --b: color-mix(in oklch, var(--primary) 75%, white); }
+@keyframes num-glint { 0%, 60% { background-position: 100% 0, 0 0; } 100% { background-position: 0% 0, 0 0; } }
+.num-outline { color: transparent; -webkit-text-stroke: 2px var(--primary); transition: color 0.4s; }
+.group:hover .num-outline { color: var(--primary); }
+.ghost-name { font-size: clamp(7rem, 24vw, 21rem); color: transparent; -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.13); animation: ghost-drift 60s linear infinite; }
+@keyframes ghost-drift { to { transform: translateX(-50%); } }
+/* Muscle map */
+.body-map polygon { fill: rgb(255 255 255 / 0.13); transition: fill 0.3s; }
+/* The invisible outline makes narrow muscles easy to touch. */
+.body-map .muscle { cursor: pointer; outline: none; stroke: transparent; stroke-width: 7; pointer-events: all; }
+.body-map .muscle polygon { fill: color-mix(in oklch, var(--primary) 50%, rgb(255 255 255 / 0.25)); }
+.body-map .muscle:hover polygon, .body-map .muscle:focus-visible polygon { fill: color-mix(in oklch, var(--primary) 60%, white); }
+.body-map .muscle[data-active] { filter: drop-shadow(0 0 5px var(--primary)); }
+.body-map .muscle[data-active] polygon { fill: white; }
+.body-map .muscle-turn polygon { animation: muscle-on 7.7s ease-in-out infinite; animation-delay: inherit; }
+@keyframes muscle-on { 0%, 26%, 100% { fill: rgb(255 255 255 / 0.13); } 10% { fill: var(--primary); } }
 /* ── Cinematic gym behind the sign-in pages (components/auth/cinematic-gym.tsx) ── */
 .cine { container-type: size; }
 /* Covers the frame at the photo's own ratio; --pan (0 left, 1 right) says which part is seen. */
@@ -286,7 +311,7 @@
 @keyframes cine-fade { from { opacity: 1; } to { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-float, .rise, .tilt-in, .pop-in, .glow-drift, .light-ring, .light-ring circle, .horizon, .reveal, .hero-zoom, .pop-card { animation: none !important; }
+  .animate-float, .rise, .tilt-in, .pop-in, .glow-drift, .light-ring, .light-ring circle, .horizon, .reveal, .hero-zoom, .pop-card, .num-fire, .ghost-name, .muscle-turn polygon { animation: none !important; }
   .cine-camera, .cine-neon { animation: none !important; }
   .cine-glint, .cine-haze, .cine-dust, .cine-fade { display: none; }
 }

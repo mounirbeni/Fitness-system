@@ -1095,7 +1095,6 @@
         "joinDone": "{gym} will call you back soon.",
         "joinDraft": "The form will work once the page is published.",
         "follow": "Follow us",
-        "statActivities": "activities",
         "navMachines": "Machines",
         "machinesKicker": "Equipment",
         "machinesTitle": "Our machines",
@@ -1105,11 +1104,19 @@
         "hallWomenDesc": "A space reserved for women.",
         "pricePerMonth": "{price} / month",
         "dayPass": "Day pass: one session, no membership",
-        "statMonth": "per month",
-        "statHalls": "halls: men and women",
-        "statMachines": "machines pictured",
+        "statHalls": "separate halls, men and women",
+        "statMachines": "machines",
         "whatsapp": "WhatsApp",
-        "highlightsTitle": "What sets {gym} apart"
+        "highlightsTitle": "What sets {gym} apart",
+        "machinesAll": "All",
+        "machinesTouch": "Touch a muscle to see its machines",
+        "rareTitleCity": "Machines rarely found in {city}",
+        "rareTitle": "Machines rarely found elsewhere",
+        "rareText": "{gym} is equipped with machines most gyms in the city don’t have.",
+        "statArea": "of floor space",
+        "m2": "m²",
+        "statSince": "opening year",
+        "statBest": "per month on the {plan} plan"
       }
     },
     "separateHalls": "Separate halls for men and women",
@@ -1181,7 +1188,11 @@
         "ring": "Ring",
         "gloves": "Gloves and pads",
         "tatami": "Mats"
-      }
+      },
+      "model": "Brand and model (optional)",
+      "rare": "Rare machine",
+      "rareHint": "Shown first, with a badge.",
+      "rareBadge": "Rare machine"
     },
     "translations": {
       "title": "Page translations",
@@ -1196,6 +1207,15 @@
       "hours": "Opening hours",
       "highlight": "Highlight {n}",
       "highlightText": "Text"
+    },
+    "facts": {
+      "title": "Your gym in figures",
+      "hint": "Shown large on the page. Leave empty what you don’t want to show.",
+      "machines": "Number of machines",
+      "area": "Floor area (m²)",
+      "since": "Opening year",
+      "rare": "Equipment rare in the city",
+      "rareHint": "States that most gyms in the city don’t have your machines. Turn on only if it is true."
     }
   },
   "card": {

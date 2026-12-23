@@ -1,5 +1,8 @@
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { MarsIcon, RepeatIcon, VenusIcon } from "lucide-react";
+import { BodyMap } from "./body-map";
+import { CountUp } from "./count-up";
+import { MachineExplorer } from "./machine-explorer";
 import { ActivityIcon } from "@/components/activities/activity-icon";
 import { buttonVariants } from "@/components/ui/button";
 import { baseLocale } from "@/i18n/config";
@@ -57,25 +60,61 @@ const Shade = () => <span aria-hidden className="absolute inset-0 -z-10 bg-gradi
 const Tint = () => <span aria-hidden className="absolute inset-0 -z-20 bg-gradient-to-br from-primary to-[color-mix(in_oklch,var(--primary)_45%,black)]" />;
 const tile = "reveal group relative isolate flex overflow-hidden bg-neutral-900 text-white";
 
-/** Figures taken from the gym's own data. */
+/** A price as a big figure with a small currency. */
+function BigPrice({ cents, locale, className }: { cents: number; locale: string; className?: string }) {
+  const [, amount, unit] = /^(.*)\u00a0(\S+)$/.exec(formatDhIn(locale, cents)) as RegExpExecArray;
+  return (
+    <span className={cn("inline-flex items-baseline gap-2 font-display font-extrabold tabular", className)}>
+      <span className="num-fire">{amount}</span>
+      <span className="text-[0.32em] font-bold opacity-80">{unit}</span>
+    </span>
+  );
+}
+
+/** The outlined name of the gym drifting behind the hero while there is no cover photo. */
+export function HeroName({ name }: { name: string }) {
+  return (
+    <div aria-hidden dir="ltr" className="absolute inset-x-0 top-[4%] -z-10 overflow-hidden select-none">
+      <div className="ghost-name flex w-max font-display leading-none font-extrabold uppercase">
+        {[0, 1].map((k) => (
+          <span key={k} className="flex shrink-0">
+            {[0, 1].map((i) => (
+              <span key={i} className="pe-[0.35em] whitespace-nowrap">
+                {name}
+              </span>
+            ))}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** The figures worth showing off: what the owner filled in, then the best price. */
 export async function HeroStats({ site, packages }: { site: PublicSite; packages: Plan[] }) {
   const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
-  const formatDh = (cents: number) => formatDhIn(locale, cents);
-  const monthly = packages.find((p) => planMonths(p) === 1)?.price;
-  const machines = site.photos.filter((p) => (MACHINE_ZONES as readonly string[]).includes(p.zone)).length;
+  const perMonth = (p: Plan) => (p.price as number) / (planMonths(p) as number);
+  const best = packages.filter((p) => p.price !== null).sort((a, b) => perMonth(a) - perMonth(b))[0];
+  const { machines, area, since } = site.facts;
+  const unit = formatDhIn(locale, 0).split("\u00a0").pop();
   const stats = [
-    ...(monthly ? [[formatDh(monthly), t("site.public.pro.statMonth")]] : []),
-    ...(site.separateHalls ? [["2", t("site.public.pro.statHalls")]] : []),
-    ...(site.activities.length > 1 ? [[String(site.activities.length), t("site.public.pro.statActivities")]] : []),
-    ...(machines > 5 ? [[String(machines), t("site.public.pro.statMachines")]] : []),
-  ];
-  if (stats.length < 2) return null;
+    ...(machines ? [{ value: machines, label: t("site.public.pro.statMachines") }] : []),
+    ...(area ? [{ value: area, unit: t("site.public.pro.m2"), label: t("site.public.pro.statArea") }] : []),
+    ...(since ? [{ value: since, plain: true, label: t("site.public.pro.statSince") }] : []),
+    ...(best ? [{ value: Math.round(perMonth(best) / 100), unit, label: t("site.public.pro.statBest", { plan: packageName(t, best) }) }] : []),
+    ...(site.separateHalls ? [{ value: 2, label: t("site.public.pro.statHalls") }] : []),
+  ].slice(0, 4) as { value: number; unit?: string; plain?: boolean; label: string }[];
   return (
-    <dl className="flex flex-wrap gap-x-10 gap-y-4">
-      {stats.map(([n, l]) => (
-        <div key={l} className="flex flex-col-reverse">
-          <dt className="text-sm text-white/75">{l}</dt>
-          <dd className="font-display text-3xl font-extrabold tabular sm:text-4xl">{n}</dd>
+    <dl className="grid grid-cols-2 items-start gap-x-6 gap-y-7 max-sm:w-full sm:flex sm:flex-wrap sm:gap-x-14">
+      {stats.map((s) => (
+        <div key={s.label} className="flex flex-col-reverse justify-end gap-2">
+          <dt className="max-w-44 text-sm text-white/80">{s.label}</dt>
+          <dd className="flex items-baseline gap-2 font-display text-6xl leading-[0.85] font-extrabold tabular sm:text-8xl">
+            <span className="num-fire num-dark">
+              <CountUp value={s.value} plain={s.plain} />
+            </span>
+            {s.unit ? <span className="text-xl font-bold sm:text-3xl">{s.unit}</span> : null}
+          </dd>
         </div>
       ))}
     </dl>
@@ -138,28 +177,45 @@ export async function Halls({ site, card, url }: { site: PublicSite; card: strin
   );
 }
 
-export const machinePhotos = (site: PublicSite) => MACHINE_ZONES.flatMap((z) => site.photos.filter((p) => p.zone === z));
+export const machinePhotos = (site: PublicSite) => MACHINE_ZONES.flatMap((z) => site.photos.filter((p) => p.zone === z)).sort((a, b) => Number(b.rare) - Number(a.rare));
 
-/** The machines, grouped by what they train. */
-export async function Machines({ site, card, chip, url }: { site: PublicSite; card: string; chip: string; url: PhotoUrl }) {
+/** The star of the page: the machines, found by touching the muscle they train. */
+export async function Machines({ site, card, chip, titleClass, url }: { site: PublicSite; card: string; chip: string; titleClass: string; url: PhotoUrl }) {
   const t = await getTranslations();
-  const zone = (z: PhotoZone) => t(`site.photos.zones.${z}`);
-  const name = (p: PublicSite["photos"][number]) => (p.label ? t(`site.photos.machines.${p.label}`) : zone(p.zone));
+  const photos = machinePhotos(site);
+  const intro = (
+    <>
+      <p className="mb-3 inline-flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-white/75 uppercase">
+        <span className="h-px w-6 bg-current" />
+        {t("site.public.pro.machinesKicker")}
+      </p>
+      <h2 className={cn("max-w-4xl font-display leading-[0.95] font-extrabold tracking-tight", titleClass)}>
+        {site.facts.rare ? (site.city ? t("site.public.pro.rareTitleCity", { city: site.city }) : t("site.public.pro.rareTitle")) : t("site.public.pro.machinesTitle")}
+      </h2>
+      {site.facts.rare ? <p className="mt-5 max-w-2xl text-lg text-white/75">{t("site.public.pro.rareText", { gym: site.name })}</p> : null}
+    </>
+  );
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-      {machinePhotos(site).map((p) => (
-        <figure key={p.id} className={cn(tile, "aspect-[4/5] sm:aspect-[4/3]", card)}>
-          <OwnPhoto src={url(p.id)} alt={name(p)} />
-          <Shade />
-          <figcaption className="mt-auto grid justify-items-start gap-2 p-4 sm:p-5">
-            {p.label ? <span className={cn("bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground", chip)}>{zone(p.zone)}</span> : null}
-            <span className="font-display text-xl leading-tight font-extrabold sm:text-2xl">
-              {name(p)}
-            </span>
-          </figcaption>
-        </figure>
-      ))}
-    </div>
+    <section id="machines" className="relative isolate scroll-mt-16 overflow-hidden border-b bg-neutral-950 text-white">
+      <div aria-hidden className="backdrop-glow absolute inset-0 -z-10 opacity-35" />
+      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+        {photos.length ? (
+          <>
+            <div className="reveal mb-12">{intro}</div>
+            <MachineExplorer
+              machines={photos.map((p) => ({ id: p.id, zone: p.zone, src: url(p.id), name: p.label ? t(`site.photos.machines.${p.label}`) : t(`site.photos.zones.${p.zone}`), model: p.model, rare: p.rare }))}
+              card={card}
+              chip={chip}
+            />
+          </>
+        ) : (
+          <div className="grid items-center gap-10 lg:grid-cols-[1fr_340px]">
+            <div className="reveal">{intro}</div>
+            <BodyMap className="mx-auto h-72 w-full max-w-xs sm:h-96" />
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -181,16 +237,17 @@ export async function Packages({ site, packages, dayPass, shape, wa }: { site: P
           const saving = savings.get(p.id) ?? null;
           const top = saving !== null && saving === best;
           return (
-            <article key={p.id} className={cn("reveal flex flex-col border bg-card p-6 shadow-xs", shape.card, top && "border-primary ring-1 ring-primary")}>
+            <article key={p.id} className={cn("reveal flex flex-col border bg-card p-6 shadow-xs", shape.card, top && "relative isolate overflow-hidden border-primary bg-neutral-950 text-white ring-1 ring-primary")}>
+              {top ? <div aria-hidden className="backdrop-glow absolute inset-0 -z-10 opacity-50" /> : null}
               <div className="flex min-h-7 items-start justify-between gap-2">
                 <h3 className="text-xl font-semibold">{packageName(t, p)}</h3>
                 {saving ? <span className={cn("shrink-0 bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground", shape.chip)}>{t("site.public.pro.save", { amount: formatDh(saving) })}</span> : null}
               </div>
-              <p className="mt-5 font-display text-5xl font-extrabold tracking-tight tabular">
-                {p.price === null ? <span className="text-2xl text-muted-foreground">{t("site.public.priceOnRequest")}</span> : formatDh(p.price)}
+              <p className="mt-6">
+                {p.price === null ? <span className="text-2xl font-semibold">{t("site.public.priceOnRequest")}</span> : <BigPrice cents={p.price} locale={locale} className={cn("leading-[0.85]", top ? "num-on-dark text-7xl xl:text-8xl" : "text-7xl")} />}
               </p>
-              {p.price !== null && months > 1 ? <p className="mt-1 text-sm text-muted-foreground">{t("site.public.pro.perMonth", { price: formatDh(Math.round(p.price / months / 100) * 100) })}</p> : null}
-              <p className={cn("mt-4 inline-flex w-fit items-center gap-1 bg-muted px-2 py-1 text-xs", shape.chip)}>
+              {p.price !== null && months > 1 ? <p className={cn("mt-3 text-sm", top ? "text-white/80" : "text-muted-foreground")}>{t("site.public.pro.perMonth", { price: formatDh(Math.round(p.price / months / 100) * 100) })}</p> : null}
+              <p className={cn("mt-4 inline-flex w-fit items-center gap-1 px-2 py-1 text-xs", shape.chip, top ? "bg-white/15" : "bg-muted")}>
                 <RepeatIcon className="size-3" />
                 {t("subs.unlimited")}
               </p>
