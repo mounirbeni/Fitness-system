@@ -240,6 +240,11 @@
     animation-range: entry 0% entry 55%;
   }
 }
+/* Gym landing pages: slow zoom of the hero photo, and plan cards appearing when the activity changes. */
+.hero-zoom { animation: hero-zoom 18s ease-out both; }
+@keyframes hero-zoom { from { transform: scale(1.14); } to { transform: scale(1); } }
+.pop-card { animation: pop-card 0.35s ease-out both; }
+@keyframes pop-card { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 /* ── Cinematic gym behind the sign-in pages (components/auth/cinematic-gym.tsx) ── */
 .cine { container-type: size; }
 /* Covers the frame at the photo's own ratio; --pan (0 left, 1 right) says which part is seen. */
@@ -281,7 +286,7 @@
 @keyframes cine-fade { from { opacity: 1; } to { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-float, .rise, .tilt-in, .pop-in, .glow-drift, .light-ring, .light-ring circle, .horizon, .reveal { animation: none !important; }
+  .animate-float, .rise, .tilt-in, .pop-in, .glow-drift, .light-ring, .light-ring circle, .horizon, .reveal, .hero-zoom, .pop-card { animation: none !important; }
   .cine-camera, .cine-neon { animation: none !important; }
   .cine-glint, .cine-haze, .cine-dust, .cine-fade { display: none; }
 }

@@ -978,7 +978,9 @@
     "slug": "Invalid address: 3 to 40 letters, digits or dashes.",
     "instagram": "Invalid Instagram account.",
     "password_match": "The two passwords don’t match.",
-    "ice": "The ICE has 15 digits."
+    "ice": "The ICE has 15 digits.",
+    "facebook": "Invalid Facebook address.",
+    "tiktok": "Invalid TikTok account."
   },
   "themes": {
     "emerald": "Emerald",
@@ -1066,7 +1068,47 @@
       "waPlan": "Hello {gym}, I’m interested in the “{plan}” plan.",
       "navHighlights": "Highlights",
       "highlightsKicker": "Why us",
-      "highlightsTitle": "What makes {gym}"
+      "highlightsTitle": "What makes {gym}",
+      "pro": {
+        "navActivities": "Activities",
+        "activitiesKicker": "What we offer",
+        "activitiesTitle": "Your sport, your pace",
+        "fromPrice": "From {price}",
+        "seePlans": "See the plans",
+        "allPlans": "All",
+        "perMonth": "that’s {price} / month",
+        "perSession": "that’s {price} a session",
+        "save": "Save {amount}",
+        "saveHint": "compared with paying monthly",
+        "finderTitle": "Find the cheapest plan for you",
+        "finderActivity": "Activity",
+        "finderPerWeek": "Sessions per week",
+        "finderMonths": "For",
+        "finderResult": "Best value for you",
+        "finderUnits": "bought {n} times",
+        "finderTotal": "Total",
+        "finderPerVisit": "Each session costs you",
+        "finderNote": "Based on 4 weeks a month and the prices shown on this page.",
+        "timetableKicker": "Timetable",
+        "timetableTitle": "Classes this week",
+        "navTimetable": "Timetable",
+        "minutes": "{n} min",
+        "joinTitle": "We’ll call you back",
+        "joinDesc": "Leave your number and the gym will contact you about joining.",
+        "joinName": "Your name",
+        "joinPhone": "Your phone",
+        "joinPlan": "Plan you’d like (optional)",
+        "joinAny": "Not sure yet",
+        "joinSend": "Call me back",
+        "joinPrivacy": "Your number is only used to contact you.",
+        "joinDoneTitle": "Got it!",
+        "joinDone": "{gym} will call you back soon.",
+        "joinDraft": "The form will work once the page is published.",
+        "follow": "Follow us",
+        "statActivities": "activities",
+        "statPlans": "plans",
+        "statFrom": "to get started"
+      }
     }
   },
   "card": {
@@ -1654,7 +1696,8 @@
       "trial": "Trial session",
       "won": "Joined",
       "lost": "Lost"
-    }
+    },
+    "fromSite": "From the website"
   },
   "invoice": {
     "title": "Invoice",

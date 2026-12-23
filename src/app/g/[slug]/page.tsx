@@ -17,7 +17,11 @@ import { appUrl } from "@/lib/auth";
 import { getMyGyms } from "@/lib/context";
 import { formatDh } from "@/lib/money";
 import { getSession } from "@/lib/session";
-import { hoursLines, mapsUrl, SLUG_RE } from "@/lib/site";
+import { hoursLines, mapsUrl, SLUG_RE, socialLinks } from "@/lib/site";
+import { CallbackForm } from "@/components/gym-site/callback-form";
+import { PlanExplorer } from "@/components/gym-site/plan-explorer";
+import { AboutPhoto, ActivityCards, HeroPhoto, HeroStats, shareImage, Timetable } from "@/components/gym-site/pro-sections";
+import { SocialButtons } from "@/components/gym-site/social-buttons";
 import { cn } from "@/lib/utils";
 import { whatsappLink } from "@/lib/whatsapp";
 import { getPublicSite, type PublicSite } from "@/server/queries/site";
@@ -74,7 +78,7 @@ function GymMark({ site, logo, className }: { site: PublicSite; logo: string | n
 }
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
-  const { slug } = await params;
+  const slug = (await params).slug.toLowerCase();
   const r = await load(slug, (await searchParams).preview === "1");
   if (!r) return { title: "404", robots: { index: false } };
   const { site, draft } = r;
@@ -85,14 +89,14 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   return {
     title: { absolute: title },
     description,
-    alternates: { canonical: `${appUrl}/g/${site.slug}` },
+    alternates: { canonical: `${appUrl}/${site.slug}` },
     robots: { index: !draft, follow: !draft },
-    openGraph: { title, description, type: "website", url: `${appUrl}/g/${site.slug}`, images: logo ? [{ url: logo }] : undefined },
+    openGraph: { title, description, type: "website", url: `${appUrl}/${site.slug}`, images: logo ? [{ url: logo }] : site.premium ? [{ url: `${appUrl}${shareImage.src}`, width: shareImage.width, height: shareImage.height }] : undefined },
   };
 }
 
 export default async function GymSitePage({ params, searchParams }: Props) {
-  const { slug } = await params;
+  const slug = (await params).slug.toLowerCase();
   const sp = await searchParams;
   const r = await load(slug, sp.preview === "1");
   if (!r) notFound();
@@ -121,7 +125,17 @@ export default async function GymSitePage({ params, searchParams }: Props) {
     contact: t("site.public.navContact"),
   };
   const anchor = (s: string) => (s === "about" ? "message" : s === "plans" ? "formules" : s);
-  const nav = sections.map((s) => ({ href: `#${anchor(s)}`, label: NAV_LABEL[s] }));
+  const socials = socialLinks(site);
+  // Extra sections of premium gyms, built from their own data.
+  const showActivities = site.premium && site.activities.length > 1;
+  const showTimetable = site.premium && site.classes.length > 0;
+  const nav = [
+    ...(showActivities ? [{ href: "#activites", label: t("site.public.pro.navActivities") }] : []),
+    ...sections.flatMap((s) => [
+      { href: `#${anchor(s)}`, label: NAV_LABEL[s] },
+      ...(s === "plans" && showTimetable ? [{ href: "#planning", label: t("site.public.pro.navTimetable") }] : []),
+    ]),
+  ];
   const primaryHref = sections.includes("plans") ? "#formules" : sections.includes("contact") ? "#contact" : wa ?? "#top";
   const ctaLabel = design.cta || t(sections.includes("plans") ? "site.public.ctaPlans" : "site.public.ctaContact");
 
@@ -217,11 +231,14 @@ export default async function GymSitePage({ params, searchParams }: Props) {
     if (s === "about")
       return (
         <section key={s} id="message" className={cn("scroll-mt-20 border-b", band)}>
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-            {sectionTitle(t("site.public.messageKicker"), t("site.public.messageTitle", { gym: site.name }))}
-            <p className="max-w-3xl text-lg leading-relaxed whitespace-pre-line text-muted-foreground sm:text-xl">
-              {site.about ?? t("site.public.aboutFallback", { gym: site.name })}
-            </p>
+          <div className={cn("mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24", site.premium && "grid items-center gap-10 lg:grid-cols-2")}>
+            <div>
+              {sectionTitle(t("site.public.messageKicker"), t("site.public.messageTitle", { gym: site.name }))}
+              <p className="max-w-3xl text-lg leading-relaxed whitespace-pre-line text-muted-foreground sm:text-xl">
+                <bdi>{site.about ?? t("site.public.aboutFallback", { gym: site.name })}</bdi>
+              </p>
+            </div>
+            {site.premium ? <AboutPhoto card={card} /> : null}
           </div>
         </section>
       );
@@ -238,8 +255,8 @@ export default async function GymSitePage({ params, searchParams }: Props) {
                     className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary to-[var(--brand-2,var(--primary))]"
                   />
                   <p className="text-brand-2 font-display text-3xl font-extrabold tabular">{String(k + 1).padStart(2, "0")}</p>
-                  <h3 className="mt-3 text-lg font-semibold">{h.title}</h3>
-                  {h.text ? <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{h.text}</p> : null}
+                  <h3 className="mt-3 text-lg font-semibold"><bdi>{h.title}</bdi></h3>
+                  {h.text ? <p className="mt-2 text-sm leading-relaxed text-muted-foreground"><bdi>{h.text}</bdi></p> : null}
                 </article>
               ))}
             </div>
@@ -251,8 +268,9 @@ export default async function GymSitePage({ params, searchParams }: Props) {
         <section key={s} id="formules" className={cn("scroll-mt-20 border-b", band)}>
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
             {sectionTitle(t("site.public.plansKicker"), t("site.public.plansTitle"))}
+            {site.premium ? <PlanExplorer plans={site.plans.map((p) => ({ ...p, wa: planWa(p.name) }))} shape={{ card, btn, chip }} /> : null}
             <div className="space-y-10">
-              {groups.map((g) => (
+              {(site.premium ? [] : groups).map((g) => (
                 <div key={g.key ?? "general"}>
                   {showGroupTitles ? (
                     <h3 className="mb-4 flex items-center gap-2 text-lg font-semibold">
@@ -303,7 +321,14 @@ export default async function GymSitePage({ params, searchParams }: Props) {
       <section key={s} id="contact" className={cn("scroll-mt-20", band)}>
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
           {sectionTitle(t("site.public.contactKicker"), t("site.public.contactTitle"))}
-          <div className={cn("grid gap-4", hours.length && "md:grid-cols-2")}>
+          <div className={cn("grid gap-4", (hours.length || site.premium) && "md:grid-cols-2")}>
+            {site.premium ? (
+              <div className={cn("reveal relative overflow-hidden border bg-card p-6 sm:p-8", card, hours.length && "md:row-span-2")}>
+                <h3 className="text-xl font-semibold">{t("site.public.pro.joinTitle")}</h3>
+                <p className="mt-1 mb-6 text-sm text-muted-foreground">{t("site.public.pro.joinDesc")}</p>
+                <CallbackForm slug={site.slug} gym={site.name} plans={site.plans.map((p) => ({ id: p.id, name: p.name }))} draft={draft} btn={btn} />
+              </div>
+            ) : null}
             {hours.length ? (
               <div className={cn("reveal border bg-card p-6", card)}>
                 <h3 className="mb-4 flex items-center gap-2 font-semibold">
@@ -320,7 +345,7 @@ export default async function GymSitePage({ params, searchParams }: Props) {
                 </dl>
               </div>
             ) : null}
-            <div className={cn("reveal grid gap-3 border bg-card p-6 text-sm", card)}>
+            <div className={cn("reveal grid content-start gap-3 border bg-card p-6 text-sm", card)}>
               <h3 className="font-semibold">{t("site.public.contact")}</h3>
               {site.address || site.city ? (
                 <p className="flex items-start gap-3">
@@ -347,7 +372,13 @@ export default async function GymSitePage({ params, searchParams }: Props) {
                   WhatsApp
                 </a>
               ) : null}
-              {site.instagram ? (
+              {site.premium && socials.length ? (
+                <div className="mt-3 border-t pt-4">
+                  <p className="mb-3 font-medium">{t("site.public.pro.follow")}</p>
+                  <SocialButtons links={socials} />
+                </div>
+              ) : null}
+              {site.instagram && !site.premium ? (
                 <a href={`https://instagram.com/${site.instagram}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 hover:text-primary">
                   <AtSignIcon className="size-4 shrink-0 text-primary" />
                   {site.instagram}
@@ -418,14 +449,21 @@ export default async function GymSitePage({ params, searchParams }: Props) {
       <main id="top">
         {design.hero === "impact" ? (
           <section className="relative isolate overflow-hidden bg-sidebar text-white">
-            {backdrop}
-            <div className="mx-auto flex min-h-[64svh] max-w-6xl flex-col justify-end px-4 pt-20 pb-14 sm:px-6 sm:pb-20">
+            {site.premium ? <HeroPhoto /> : backdrop}
+            <div className={cn("mx-auto flex min-h-[64svh] max-w-6xl flex-col justify-end px-4 pt-20 pb-14 sm:px-6 sm:pb-20", site.premium && "min-h-[88svh]")}>
               {logo ? <GymMark site={site} logo={logo} className="pop-in mb-8 size-24 rounded-3xl p-3 shadow-2xl shadow-black/40 sm:size-28" /> : null}
               <div className="rise mb-4 [--d:0.2s]">{cityPill(true)}</div>
               <h1 className={cn("rise max-w-4xl font-display [--d:0.3s] leading-[0.92] font-extrabold tracking-tight", heroSize, upper)}>{name}</h1>
-              {site.tagline ? <p className="rise mt-5 max-w-2xl [--d:0.45s] text-lg text-white/80 sm:text-xl">{site.tagline}</p> : null}
+              {site.tagline ? <p className="rise mt-5 max-w-2xl [--d:0.45s] text-lg text-white/80 sm:text-xl"><bdi>{site.tagline}</bdi></p> : null}
               <div className="rise mt-8 [--d:0.6s]">{heroButtons(true)}</div>
-              <div className="rise mt-10 [--d:0.75s]">{activityChips(true)}</div>
+              {site.premium ? (
+                <div className="rise mt-12 flex flex-wrap items-end justify-between gap-6 border-t border-white/20 pt-6 [--d:0.75s]">
+                  <HeroStats site={site} />
+                  <SocialButtons links={socials} onDark />
+                </div>
+              ) : (
+                <div className="rise mt-10 [--d:0.75s]">{activityChips(true)}</div>
+              )}
             </div>
           </section>
         ) : design.hero === "split" ? (
@@ -435,7 +473,7 @@ export default async function GymSitePage({ params, searchParams }: Props) {
               <div className="space-y-6">
                 <div className="rise [--d:0.1s]">{cityPill(true)}</div>
                 <h1 className={cn("rise font-display [--d:0.2s] leading-[0.92] font-extrabold tracking-tight", heroSize, upper)}>{name}</h1>
-                {site.tagline ? <p className="rise max-w-xl [--d:0.35s] text-lg text-white/80 sm:text-xl">{site.tagline}</p> : null}
+                {site.tagline ? <p className="rise max-w-xl [--d:0.35s] text-lg text-white/80 sm:text-xl"><bdi>{site.tagline}</bdi></p> : null}
                 <div className="rise [--d:0.5s]">{heroButtons(true)}</div>
               </div>
               <div className={cn("tilt-in relative isolate overflow-hidden p-8 shadow-2xl shadow-black/40 [--d:0.3s] sm:p-10", card === "rounded-md" ? "rounded-lg" : "rounded-[2rem]")}>
@@ -456,14 +494,32 @@ export default async function GymSitePage({ params, searchParams }: Props) {
               <div className="rise [--d:0.15s]">{cityPill(false)}</div>
               <h1 className={cn("rise max-w-4xl font-display [--d:0.25s] leading-[0.92] font-extrabold tracking-tight", heroSize, upper)}>{name}</h1>
               <span aria-hidden className="rise h-1.5 w-28 [--d:0.35s] rounded-full bg-gradient-to-r from-primary to-[var(--brand-2,var(--primary))]" />
-              {site.tagline ? <p className="rise max-w-2xl [--d:0.45s] text-lg text-muted-foreground sm:text-xl">{site.tagline}</p> : null}
+              {site.tagline ? <p className="rise max-w-2xl [--d:0.45s] text-lg text-muted-foreground sm:text-xl"><bdi>{site.tagline}</bdi></p> : null}
               <div className="rise [--d:0.55s]">{heroButtons(false)}</div>
               <div className="rise [--d:0.7s]">{activityChips(false)}</div>
             </div>
           </section>
         )}
 
-        {sections.map(renderSection)}
+        {showActivities ? (
+          <section id="activites" className="scroll-mt-20 border-b">
+            <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+              {sectionTitle(t("site.public.pro.activitiesKicker"), t("site.public.pro.activitiesTitle"))}
+              <ActivityCards site={site} card={card} />
+            </div>
+          </section>
+        ) : null}
+        {sections.flatMap((s, i) => [
+          renderSection(s, showActivities ? i + 1 : i),
+          s === "plans" && showTimetable ? (
+            <section key="timetable" id="planning" className="scroll-mt-20 border-b">
+              <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+                {sectionTitle(t("site.public.pro.timetableKicker"), t("site.public.pro.timetableTitle"))}
+                <Timetable classes={site.classes} card={card} />
+              </div>
+            </section>
+          ) : null,
+        ])}
       </main>
 
       <footer className="border-t">
@@ -471,6 +527,7 @@ export default async function GymSitePage({ params, searchParams }: Props) {
           <p>
             © {new Date().getFullYear()} {site.name}
           </p>
+          {site.premium ? <SocialButtons links={socials} /> : null}
           <Link href="/" className="inline-flex items-center gap-1.5 hover:text-foreground">
             {t("site.public.poweredBy")}
             <LogoMark className="size-4" />

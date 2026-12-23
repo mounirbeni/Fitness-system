@@ -65,6 +65,10 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // Short public address of a gym (/<slug>), tried only when no app route matches.
+  async rewrites() {
+    return { beforeFiles: [], afterFiles: [], fallback: [{ source: "/:slug([a-zA-Z0-9-]{3,40})", destination: "/g/:slug" }] };
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

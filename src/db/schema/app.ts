@@ -534,7 +534,7 @@ export const lead = pgTable(
     /** Set for renewal requests, and once a prospect has joined. */
     clientId: text().references(() => client.id, { onDelete: "cascade" }),
     planId: text().references(() => plan.id, { onDelete: "set null" }),
-    source: text({ enum: ["staff", "renewal"] }).notNull().default("staff"),
+    source: text({ enum: ["staff", "renewal", "site"] }).notNull().default("staff"),
     name: text().notNull(),
     phone: text(),
     status: text({ enum: LEAD_STATUSES }).notNull().default("new"),
@@ -686,6 +686,9 @@ export const gymSite = pgTable("gym_site", {
   whatsapp: text(),
   /** Instagram handle without "@". */
   instagram: text(),
+  /** Path after facebook.com/ and TikTok handle without "@" (premium gyms). */
+  facebook: text(),
+  tiktok: text(),
   showPrices: boolean().notNull().default(true),
   /** Layout, typography and sections of the landing page (src/lib/site-design.ts). */
   design: jsonb().$type<SiteDesign>(),

@@ -10,10 +10,19 @@ import { audit } from "@/lib/audit";
 import { requireGym } from "@/lib/context";
 import { AppError } from "@/lib/errors";
 import { decodeImage, MAX_LOGO_BYTES } from "@/lib/photo";
-import { instagramHandle, isValidSlug, normalizeSlug } from "@/lib/site";
+import { facebookPath, instagramHandle, isValidSlug, normalizeSlug, tiktokHandle } from "@/lib/site";
 import { optionalPhone, optionalText } from "@/lib/validation";
 import { brandSchema } from "@/lib/brand-schema";
 import { designSchema } from "@/lib/site-design";
+
+const social = (parse: (v: string) => string | null, message: string) =>
+  z
+    .string()
+    .trim()
+    .max(200)
+    .optional()
+    .refine((v) => !v || parse(v) !== null, { message })
+    .transform((v) => (v ? parse(v) : null));
 
 const siteSchema = z.object({
   enabled: z
@@ -41,6 +50,8 @@ const siteSchema = z.object({
     .transform((v) => (v ? v : undefined))
     .refine((v) => v === undefined || instagramHandle(v) !== null, { message: "v:instagram" })
     .transform((v) => (v ? instagramHandle(v) : null)),
+  facebook: social(facebookPath, "v:facebook"),
+  tiktok: social(tiktokHandle, "v:tiktok"),
 });
 
 export async function saveSiteAction(_: ActionResult | null, formData: FormData): Promise<ActionResult<{ slug: string }>> {
@@ -65,6 +76,7 @@ export async function saveSiteAction(_: ActionResult | null, formData: FormData)
         hours: d.hours ?? null,
         whatsapp: d.whatsapp ?? null,
         instagram: d.instagram,
+        ...(ctx.gym.premium ? { facebook: d.facebook, tiktok: d.tiktok } : {}),
       };
       await tx
         .insert(gymSite)

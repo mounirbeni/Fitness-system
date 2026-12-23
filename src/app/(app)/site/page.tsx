@@ -25,7 +25,7 @@ export default async function SitePage() {
   const ctx = await requirePagePermission("settings.manage");
   const t = await getTranslations();
   const site = await getSiteSettings(ctx);
-  const url = `${appUrl}/g/${ctx.gym.slug}`;
+  const url = `${appUrl}/${ctx.gym.slug}`;
   const qr = await QRCode.toString(url, { type: "svg", margin: 0, errorCorrectionLevel: "M" });
   const live = site.enabled && ctx.writable;
   const initialBrand = parseBrand(ctx.gym.brand) ?? (BRAND_PALETTES.find((p) => p.id === ctx.gym.theme) ?? BRAND_PALETTES[0]).brand;
@@ -43,6 +43,7 @@ export default async function SitePage() {
             <SiteForm
               baseUrl={appUrl}
               gymPhone={ctx.gym.phone}
+              premium={ctx.gym.premium}
               site={{ ...site, slug: ctx.gym.slug }}
             />
           </CardContent>
@@ -75,7 +76,7 @@ export default async function SitePage() {
               <div className="flex flex-wrap gap-2">
                 <CopyLinkButton url={url} />
                 <Link
-                  href={live ? `/g/${ctx.gym.slug}` : `/g/${ctx.gym.slug}?preview=1`}
+                  href={live ? `/${ctx.gym.slug}` : `/g/${ctx.gym.slug}?preview=1`}
                   target="_blank"
                   className={buttonVariants({ variant: "outline", size: "sm" })}
                 >

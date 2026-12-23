@@ -1,8 +1,8 @@
 import "server-only";
 import { cache } from "react";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { gym, gymSite, plan } from "@/db/schema/app";
+import { gym, gymClass, gymSite, plan } from "@/db/schema/app";
 import { isGymWritable } from "@/lib/billing-state";
 import type { GymContext } from "@/lib/context";
 
@@ -19,6 +19,8 @@ export async function getSiteSettings(ctx: GymContext) {
       hours: gymSite.hours,
       whatsapp: gymSite.whatsapp,
       instagram: gymSite.instagram,
+      facebook: gymSite.facebook,
+      tiktok: gymSite.tiktok,
       showPrices: gymSite.showPrices,
       design: gymSite.design,
       hasLogo,
@@ -27,7 +29,7 @@ export async function getSiteSettings(ctx: GymContext) {
     .from(gymSite)
     .where(eq(gymSite.gymId, ctx.gym.id));
   return (
-    row ?? { enabled: false, tagline: null, about: null, hours: null, whatsapp: null, instagram: null, showPrices: true, design: null, hasLogo: false, logoVersion: 0 }
+    row ?? { enabled: false, tagline: null, about: null, hours: null, whatsapp: null, instagram: null, facebook: null, tiktok: null, showPrices: true, design: null, hasLogo: false, logoVersion: 0 }
   );
 }
 
@@ -60,6 +62,7 @@ export const getPublicSite = cache(async (slug: string, draft = false) => {
       email: gym.email,
       theme: gym.theme,
       brand: gym.brand,
+      premium: gym.premium,
       activities: gym.activities,
       billingStatus: gym.billingStatus,
       trialEndsAt: gym.trialEndsAt,
@@ -70,6 +73,8 @@ export const getPublicSite = cache(async (slug: string, draft = false) => {
       hours: gymSite.hours,
       whatsapp: gymSite.whatsapp,
       instagram: gymSite.instagram,
+      facebook: gymSite.facebook,
+      tiktok: gymSite.tiktok,
       showPrices: gymSite.showPrices,
       design: gymSite.design,
       hasLogo,
@@ -84,7 +89,14 @@ export const getPublicSite = cache(async (slug: string, draft = false) => {
   if (!row.enabled && !draft) return null;
   const showPrices = row.showPrices ?? true;
 
-  const plans = await db
+  const timetable = row.premium
+    ? db
+        .select({ id: gymClass.id, name: gymClass.name, activity: gymClass.activity, weekday: gymClass.weekday, startTime: gymClass.startTime, durationMin: gymClass.durationMin })
+        .from(gymClass)
+        .where(and(eq(gymClass.gymId, row.id), isNull(gymClass.archivedAt)))
+        .orderBy(asc(gymClass.weekday), asc(gymClass.startTime))
+    : [];
+  const activePlans = db
     .select({
       id: plan.id,
       name: plan.name,
@@ -100,10 +112,11 @@ export const getPublicSite = cache(async (slug: string, draft = false) => {
     .from(plan)
     .where(and(eq(plan.gymId, row.id), eq(plan.active, true)))
     .orderBy(asc(plan.price));
+  const [plans, classes] = await Promise.all([activePlans, timetable]);
 
   // Billing fields are only used for the check above; never hand them to the page.
   const site = { ...row, billingStatus: undefined, trialEndsAt: undefined, currentPeriodEnd: undefined };
-  return { ...site, enabled: !!row.enabled, showPrices, hasLogo: !!row.hasLogo, plans: plans.map((p) => (showPrices ? p : { ...p, price: null })) };
+  return { ...site, classes, enabled: !!row.enabled, showPrices, hasLogo: !!row.hasLogo, plans: plans.map((p) => (showPrices ? p : { ...p, price: null })) };
 });
 
 export type PublicSite = NonNullable<Awaited<ReturnType<typeof getPublicSite>>>;

@@ -978,7 +978,9 @@
     "slug": "Adresse invalide : 3 à 40 lettres, chiffres ou tirets.",
     "instagram": "Compte Instagram invalide.",
     "password_match": "Les deux mots de passe ne correspondent pas.",
-    "ice": "L’ICE comporte 15 chiffres."
+    "ice": "L’ICE comporte 15 chiffres.",
+    "facebook": "Adresse Facebook invalide.",
+    "tiktok": "Compte TikTok invalide."
   },
   "themes": {
     "emerald": "Émeraude",
@@ -1066,7 +1068,47 @@
       "waPlan": "Bonjour {gym}, je suis intéressé(e) par la formule « {plan} ».",
       "navHighlights": "Points forts",
       "highlightsKicker": "Pourquoi nous",
-      "highlightsTitle": "Ce qui fait {gym}"
+      "highlightsTitle": "Ce qui fait {gym}",
+      "pro": {
+        "navActivities": "Activités",
+        "activitiesKicker": "Sur place",
+        "activitiesTitle": "Votre sport, votre rythme",
+        "fromPrice": "Dès {price}",
+        "seePlans": "Voir les formules",
+        "allPlans": "Tout",
+        "perMonth": "soit {price} / mois",
+        "perSession": "soit {price} la séance",
+        "save": "{amount} économisés",
+        "saveHint": "par rapport au paiement mensuel",
+        "finderTitle": "Trouvez la formule la moins chère pour vous",
+        "finderActivity": "Activité",
+        "finderPerWeek": "Séances par semaine",
+        "finderMonths": "Pendant",
+        "finderResult": "La formule la plus avantageuse",
+        "finderUnits": "à prendre {n} fois",
+        "finderTotal": "Total",
+        "finderPerVisit": "La séance vous revient à",
+        "finderNote": "Calcul sur 4 semaines par mois, avec les prix affichés sur cette page.",
+        "timetableKicker": "Planning",
+        "timetableTitle": "Les cours de la semaine",
+        "navTimetable": "Planning",
+        "minutes": "{n} min",
+        "joinTitle": "On vous rappelle",
+        "joinDesc": "Laissez votre numéro : la salle vous contacte pour votre inscription.",
+        "joinName": "Votre nom",
+        "joinPhone": "Votre téléphone",
+        "joinPlan": "Formule souhaitée (facultatif)",
+        "joinAny": "Je ne sais pas encore",
+        "joinSend": "Rappelez-moi",
+        "joinPrivacy": "Votre numéro sert uniquement à vous recontacter.",
+        "joinDoneTitle": "C’est noté !",
+        "joinDone": "{gym} vous rappelle bientôt.",
+        "joinDraft": "Le formulaire fonctionnera une fois la page publiée.",
+        "follow": "Suivez-nous",
+        "statActivities": "activités",
+        "statPlans": "formules",
+        "statFrom": "pour commencer"
+      }
     }
   },
   "card": {
@@ -1654,7 +1696,8 @@
       "trial": "Séance d’essai",
       "won": "Inscrit",
       "lost": "Perdu"
-    }
+    },
+    "fromSite": "Depuis le site"
   },
   "invoice": {
     "title": "Facture",

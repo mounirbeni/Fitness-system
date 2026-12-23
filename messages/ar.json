@@ -978,7 +978,9 @@
     "slug": "عنوان غير صالح: من 3 إلى 40 حرفًا لاتينيًا أو رقمًا أو شرطة.",
     "instagram": "حساب إنستغرام غير صالح.",
     "password_match": "كلمتا المرور غير متطابقتين.",
-    "ice": "يتكون رقم ICE من 15 رقمًا."
+    "ice": "يتكون رقم ICE من 15 رقمًا.",
+    "facebook": "عنوان فيسبوك غير صالح.",
+    "tiktok": "حساب تيك توك غير صالح."
   },
   "themes": {
     "emerald": "زمردي",
@@ -1066,7 +1068,47 @@
       "waPlan": "مرحبًا {gym}، أنا مهتم بباقة «{plan}».",
       "navHighlights": "المميزات",
       "highlightsKicker": "لماذا نحن",
-      "highlightsTitle": "ما يميز {gym}"
+      "highlightsTitle": "ما يميز {gym}",
+      "pro": {
+        "navActivities": "الأنشطة",
+        "activitiesKicker": "في النادي",
+        "activitiesTitle": "رياضتك على إيقاعك",
+        "fromPrice": "ابتداءً من {price}",
+        "seePlans": "عرض الاشتراكات",
+        "allPlans": "الكل",
+        "perMonth": "أي {price} في الشهر",
+        "perSession": "أي {price} للحصة",
+        "save": "توفّر {amount}",
+        "saveHint": "مقارنة بالدفع كل شهر",
+        "finderTitle": "اعثر على أرخص اشتراك يناسبك",
+        "finderActivity": "النشاط",
+        "finderPerWeek": "عدد الحصص في الأسبوع",
+        "finderMonths": "المدة",
+        "finderResult": "الأوفر لك",
+        "finderUnits": "يُشترى {n} مرات",
+        "finderTotal": "المجموع",
+        "finderPerVisit": "تكلفة الحصة الواحدة",
+        "finderNote": "الحساب على أساس 4 أسابيع في الشهر وبالأسعار المعروضة في هذه الصفحة.",
+        "timetableKicker": "البرنامج",
+        "timetableTitle": "حصص الأسبوع",
+        "navTimetable": "البرنامج",
+        "minutes": "{n} د",
+        "joinTitle": "سنتصل بك",
+        "joinDesc": "اترك رقمك ليتواصل معك النادي بخصوص التسجيل.",
+        "joinName": "اسمك",
+        "joinPhone": "رقم هاتفك",
+        "joinPlan": "الاشتراك المطلوب (اختياري)",
+        "joinAny": "لم أقرر بعد",
+        "joinSend": "اتصلوا بي",
+        "joinPrivacy": "يُستعمل رقمك للتواصل معك فقط.",
+        "joinDoneTitle": "وصلنا طلبك!",
+        "joinDone": "سيتصل بك {gym} قريبًا.",
+        "joinDraft": "سيعمل النموذج بعد نشر الصفحة.",
+        "follow": "تابعونا",
+        "statActivities": "أنشطة",
+        "statPlans": "اشتراكًا",
+        "statFrom": "للبداية"
+      }
     }
   },
   "card": {
@@ -1654,7 +1696,8 @@
       "trial": "حصة تجريبية",
       "won": "سجّل",
       "lost": "لم يسجّل"
-    }
+    },
+    "fromSite": "من الموقع"
   },
   "invoice": {
     "title": "فاتورة",

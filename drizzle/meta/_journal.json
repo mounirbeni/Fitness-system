@@ -120,6 +120,13 @@
       "when": 1798034168909,
       "tag": "0016_premium_gym",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798035219937,
+      "tag": "0017_site_social_links",
+      "breakpoints": true
     }
   ]
 }

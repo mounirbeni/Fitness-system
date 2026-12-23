@@ -16,6 +16,8 @@ export type SiteValues = {
   hours: string | null;
   whatsapp: string | null;
   instagram: string | null;
+  facebook: string | null;
+  tiktok: string | null;
   showPrices: boolean;
 };
 
@@ -34,7 +36,7 @@ function Area({ label, name, defaultValue, error, hint, rows = 4, placeholder, m
   );
 }
 
-export function SiteForm({ site, baseUrl, gymPhone }: { site: SiteValues; baseUrl: string; gymPhone: string | null }) {
+export function SiteForm({ site, baseUrl, gymPhone, premium }: { site: SiteValues; baseUrl: string; gymPhone: string | null; premium: boolean }) {
   const t = useTranslations();
   const router = useRouter();
   const { formProps, pending, fieldErrors } = useFormAction(saveSiteAction, {
@@ -55,7 +57,7 @@ export function SiteForm({ site, baseUrl, gymPhone }: { site: SiteValues; baseUr
         <Label htmlFor="f-slug">{t("site.address")}</Label>
         <div dir="ltr" className="flex items-stretch overflow-hidden rounded-lg border bg-background focus-within:ring-3 focus-within:ring-ring/50">
           <span className="flex items-center border-e bg-muted px-3 text-xs text-muted-foreground select-none" dir="ltr">
-            {baseUrl.replace(/^https?:\/\//, "")}/g/
+            {baseUrl.replace(/^https?:\/\//, "")}/
           </span>
           <input
             id="f-slug"
@@ -83,6 +85,12 @@ export function SiteForm({ site, baseUrl, gymPhone }: { site: SiteValues; baseUr
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t("site.whatsapp")} name="whatsapp" type="tel" defaultValue={site.whatsapp ?? ""} placeholder={gymPhone ?? "06 12 34 56 78"} hint={t("site.whatsappHint")} error={fieldErrors.whatsapp} />
         <Field label="Instagram" name="instagram" defaultValue={site.instagram ? `@${site.instagram}` : ""} placeholder="@monclub" error={fieldErrors.instagram} />
+        {premium ? (
+          <>
+            <Field label="Facebook" name="facebook" dir="ltr" defaultValue={site.facebook ? `facebook.com/${site.facebook}` : ""} placeholder="facebook.com/monclub" error={fieldErrors.facebook} />
+            <Field label="TikTok" name="tiktok" dir="ltr" defaultValue={site.tiktok ? `@${site.tiktok}` : ""} placeholder="@monclub" error={fieldErrors.tiktok} />
+          </>
+        ) : null}
       </div>
 
       <label className="flex items-start gap-3 rounded-xl border p-4">

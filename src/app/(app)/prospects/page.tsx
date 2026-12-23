@@ -64,6 +64,7 @@ export default async function ProspectsPage({ searchParams }: PageProps<"/prospe
                         r.name
                       )}
                       {r.source === "renewal" ? <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">{t("leads.renewal")}</span> : null}
+                      {r.source === "site" ? <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">{t("leads.fromSite")}</span> : null}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       {r.phone ? <bdi dir="ltr">{r.phone}</bdi> : null}
