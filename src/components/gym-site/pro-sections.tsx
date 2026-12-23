@@ -215,7 +215,7 @@ export async function Packages({ site, packages, dayPass, shape, wa }: { site: P
                 {saving ? <span className={cn("shrink-0 bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground", shape.chip)}>{t("site.public.pro.save", { amount: formatDh(saving) })}</span> : null}
               </div>
               <p className="mt-6">
-                {p.price === null ? <span className="text-2xl font-semibold">{t("site.public.priceOnRequest")}</span> : <BigPrice cents={p.price} locale={locale} className={cn("leading-[0.85]", top ? "num-on-dark text-7xl xl:text-8xl" : "text-7xl")} />}
+                {p.price === null ? <span className="text-2xl font-semibold">{t("site.public.priceOnRequest")}</span> : <BigPrice cents={p.price} locale={locale} className={cn("leading-[0.85] text-7xl", packages.length === 4 ? "lg:text-5xl xl:text-[4rem]" : top && "xl:text-8xl", top && "num-on-dark")} />}
               </p>
               {p.price !== null && months > 1 ? <p className={cn("mt-3 text-sm", top ? "text-white/80" : "text-muted-foreground")}>{t("site.public.pro.perMonth", { price: formatDh(Math.round(p.price / months / 100) * 100) })}</p> : null}
               <p className={cn("mt-4 inline-flex w-fit items-center gap-1 px-2 py-1 text-xs", shape.chip, top ? "bg-white/15" : "bg-muted")}>
