@@ -18,10 +18,10 @@ export function MachineExplorer({ machines, card, chip }: { machines: Machine[];
   const rare = machines.filter((m) => m.rare);
   const zone = (z: PhotoZone) => t(`site.photos.zones.${z}`);
   const shown = pick === "all" ? machines : pick === "rare" ? rare : machines.filter((m) => m.zone === pick);
-  const tabs: { id: Pick; label: string; n: number }[] = [
-    { id: "all", label: t("site.public.pro.machinesAll"), n: machines.length },
-    ...(rare.length ? [{ id: "rare" as const, label: t("site.photos.rareBadge"), n: rare.length }] : []),
-    ...zones.map((z) => ({ id: z, label: zone(z), n: machines.filter((m) => m.zone === z).length })),
+  const tabs: { id: Pick; label: string }[] = [
+    { id: "all", label: t("site.public.pro.machinesAll") },
+    ...(rare.length ? [{ id: "rare" as const, label: t("site.photos.rareBadge") }] : []),
+    ...zones.map((z) => ({ id: z, label: zone(z) })),
   ];
   return (
     <div className="grid gap-10 lg:grid-cols-[340px_1fr] lg:gap-14">
@@ -45,7 +45,6 @@ export function MachineExplorer({ machines, card, chip }: { machines: Machine[];
             >
               {x.id === "rare" ? <GemIcon className="size-4" /> : null}
               {x.label}
-              <span className="tabular opacity-70">{x.n}</span>
             </button>
           ))}
         </div>
