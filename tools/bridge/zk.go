@@ -286,6 +286,10 @@ func (t *terminal) table(table, fct uint16) ([]byte, error) {
 			if err != nil {
 				return nil, err
 			}
+			// Some senders put the size of the piece (8 bytes) before it.
+			if len(part) == n+8 && int(binary.LittleEndian.Uint32(part)) == n {
+				part = part[8:]
+			}
 			if len(part) != n {
 				return nil, errors.New("données incomplètes")
 			}

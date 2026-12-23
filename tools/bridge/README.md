@@ -10,4 +10,4 @@ Optional files next to the program:
 - `mbnfit-bridge.txt`: one terminal per line, `address [comm key]`, for a terminal with a comm key or on another network.
 - `mbnfit-bridge.json`: written by the program, the last entry sent per terminal.
 
-Tried against a simulated terminal only (TCP and UDP, the three record layouts, comm key), on Linux and with the Windows file under Wine, not yet on real Windows or real hardware. Wine 9 refuses a UDP option of Go (error 10045), so UDP terminals are not found there: not a fault of the program.
+Tried against an independent simulator (samananias/zkteco-simulator-app, both read modes) and our own simulated terminal (TCP and UDP, the three record layouts, comm key), on Linux and with the Windows file under Wine, not yet on real Windows or real hardware. Wine 9 refuses a UDP option of Go (error 10045), so UDP terminals are not found there: not a fault of the program.
