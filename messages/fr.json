@@ -1114,7 +1114,8 @@
         "rareText": "{gym} est équipé de machines que la plupart des salles de la ville n’ont pas.",
         "statArea": "de salle",
         "m2": "m²",
-        "statSince": "année d’ouverture"
+        "statSince": "année d’ouverture",
+        "yearSpots": "Offre limitée : {count, plural, one {# personne} other {# personnes}} seulement"
       }
     },
     "separateHalls": "Salles hommes et femmes séparées",
@@ -1214,7 +1215,9 @@
       "area": "Surface (m²)",
       "since": "Année d’ouverture",
       "rare": "Équipement rare dans la ville",
-      "rareHint": "Annonce que la plupart des salles de la ville n’ont pas vos machines. À activer seulement si c’est vrai."
+      "rareHint": "Annonce que la plupart des salles de la ville n’ont pas vos machines. À activer seulement si c’est vrai.",
+      "yearSpots": "Places pour l’offre annuelle",
+      "yearSpotsHint": "Annoncé sur la carte « 1 an ». Dès que ce nombre de personnes a pris l’abonnement annuel, l’offre disparaît définitivement."
     }
   },
   "card": {

@@ -1,12 +1,14 @@
 import "server-only";
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { Tx } from "@/db";
-import { cashSession, client, lead, payment, plan, productSale, subscription, type PaymentMethod } from "@/db/schema/app";
+import { cashSession, client, gymSite, lead, payment, plan, productSale, subscription, type PaymentMethod } from "@/db/schema/app";
 import { AppError } from "@/lib/errors";
 import { nextCounter } from "@/lib/counters";
 import { addDays, periodEnd } from "@/lib/dates";
 import { audit } from "@/lib/audit";
 import type { GymContext } from "@/lib/context";
+import { planMonths } from "@/lib/plan-value";
+import { parseFacts } from "@/lib/site-facts";
 
 /** Loads a client of the current gym (row-locked) or throws not_found. */
 export async function getClientForUpdate(tx: Tx, gymId: string, clientId: string) {
@@ -111,6 +113,24 @@ export async function recordPaymentTx(
   return row;
 }
 
+/** How many people may take this plan: the yearly offer of a premium gym can be limited. null = no limit. */
+async function planSpots(tx: Tx, ctx: GymContext, p: typeof plan.$inferSelect): Promise<number | null> {
+  if (!ctx.gym.premium || p.sessionsLimit || planMonths(p) !== 12) return null;
+  const [s] = await tx.select({ facts: gymSite.facts }).from(gymSite).where(eq(gymSite.gymId, ctx.gym.id));
+  return parseFacts(s?.facts).yearSpots;
+}
+
+/** Once its last place is sold a limited plan is switched off: it leaves the public page and the desk for good. */
+async function closePlanWhenFull(tx: Tx, ctx: GymContext, planId: string, spots: number) {
+  const [r] = await tx
+    .select({ people: sql<string>`count(distinct ${subscription.clientId})` })
+    .from(subscription)
+    .where(and(eq(subscription.planId, planId), sql`${subscription.status} <> 'canceled'`));
+  if (Number(r.people) < spots) return;
+  await tx.update(plan).set({ active: false }).where(eq(plan.id, planId));
+  await audit(tx, { gymId: ctx.gym.id, actorId: ctx.user.id, action: "plan.deactivated", entityType: "plan", entityId: planId, metadata: { spots } });
+}
+
 export async function sellSubscriptionTx(
   tx: Tx,
   ctx: GymContext,
@@ -129,6 +149,12 @@ export async function sellSubscriptionTx(
     .from(plan)
     .where(and(eq(plan.id, s.planId), eq(plan.gymId, ctx.gym.id)));
   if (!p || !p.active) throw new AppError("plan_unavailable");
+  const spots = await planSpots(tx, ctx, p);
+  if (spots) {
+    // One sale at a time, so that the last place is never sold twice.
+    const [locked] = await tx.select({ active: plan.active }).from(plan).where(eq(plan.id, p.id)).for("update");
+    if (!locked?.active) throw new AppError("plan_unavailable");
+  }
   if (s.discount > 0 && !ctx.can("subscriptions.manage")) throw new AppError("discount_forbidden");
   if (s.discount > p.price) throw new AppError("discount_too_large");
 
@@ -163,6 +189,8 @@ export async function sellSubscriptionTx(
     severity: s.discount > 0 ? "warning" : "info",
     metadata: { plan: p.name, price, discount: s.discount, clientId: s.clientId, startDate: sub.startDate, endDate: sub.endDate },
   });
+
+  if (spots) await closePlanWhenFull(tx, ctx, p.id, spots);
 
   // The renewal the member asked for, or the prospect who joined, is done.
   await tx

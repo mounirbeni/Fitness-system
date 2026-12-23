@@ -113,6 +113,10 @@ export function SiteForm({ site, baseUrl, gymPhone, premium }: { site: SiteValue
             <Field label={t("site.facts.area")} name="area" inputMode="numeric" defaultValue={site.facts.area ?? ""} error={fieldErrors.area} />
             <Field label={t("site.facts.since")} name="since" inputMode="numeric" defaultValue={site.facts.since ?? ""} error={fieldErrors.since} />
           </div>
+          <div className="grid gap-1">
+            <Field label={t("site.facts.yearSpots")} name="yearSpots" inputMode="numeric" defaultValue={site.facts.yearSpots ?? ""} error={fieldErrors.yearSpots} />
+            <p className="text-xs text-muted-foreground">{t("site.facts.yearSpotsHint")}</p>
+          </div>
           <label className="flex items-start gap-3">
             <Switch name="rare" defaultChecked={site.facts.rare} value="on" />
             <span className="grid gap-0.5">

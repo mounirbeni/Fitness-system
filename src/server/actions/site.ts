@@ -69,6 +69,7 @@ const siteSchema = z.object({
   machines: figure(1, 2000),
   area: figure(10, 100_000),
   since: figure(1950, new Date().getFullYear()),
+  yearSpots: figure(1, 10_000),
   rare: z
     .string()
     .optional()
@@ -99,7 +100,7 @@ export async function saveSiteAction(_: ActionResult | null, formData: FormData)
         hours: d.hours ?? null,
         whatsapp: d.whatsapp ?? null,
         instagram: d.instagram,
-        ...(ctx.gym.premium ? { facebook: d.facebook, tiktok: d.tiktok, separateHalls: d.separateHalls, facts: { machines: d.machines, area: d.area, since: d.since, rare: d.rare } } : {}),
+        ...(ctx.gym.premium ? { facebook: d.facebook, tiktok: d.tiktok, separateHalls: d.separateHalls, facts: { machines: d.machines, area: d.area, since: d.since, yearSpots: d.yearSpots, rare: d.rare } } : {}),
       };
       await tx
         .insert(gymSite)

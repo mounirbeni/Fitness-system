@@ -7,6 +7,8 @@ const factsSchema = z.object({
   machines: n(1, 2000),
   area: n(10, 100_000),
   since: n(1950, 2100),
+  /** The yearly price is kept for this many people. null = no limit announced. */
+  yearSpots: n(1, 10_000),
   /** The owner states that most gyms of the city do not have this equipment. */
   rare: z.boolean().catch(false),
 });

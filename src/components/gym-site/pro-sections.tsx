@@ -218,6 +218,9 @@ export async function Packages({ site, packages, dayPass, shape, wa }: { site: P
                 {p.price === null ? <span className="text-2xl font-semibold">{t("site.public.priceOnRequest")}</span> : <BigPrice cents={p.price} locale={locale} className={cn("leading-[0.85] text-7xl", packages.length === 4 ? "lg:text-5xl xl:text-[4rem]" : top && "xl:text-8xl", top && "num-on-dark")} />}
               </p>
               {p.price !== null && months > 1 ? <p className={cn("mt-3 text-sm", top ? "text-white/80" : "text-muted-foreground")}>{t("site.public.pro.perMonth", { price: formatDh(Math.round(p.price / months / 100) * 100) })}</p> : null}
+              {months === 12 && site.facts.yearSpots ? (
+                <p className="mt-4 rounded-lg border border-primary px-3 py-2 text-sm font-semibold">{t("site.public.pro.yearSpots", { count: site.facts.yearSpots })}</p>
+              ) : null}
               <p className={cn("mt-4 inline-flex w-fit items-center gap-1 px-2 py-1 text-xs", shape.chip, top ? "bg-white/15" : "bg-muted")}>
                 <RepeatIcon className="size-3" />
                 {t("subs.unlimited")}

@@ -1114,7 +1114,8 @@
         "rareText": "{gym} is equipped with machines most gyms in the city don’t have.",
         "statArea": "of floor space",
         "m2": "m²",
-        "statSince": "opening year"
+        "statSince": "opening year",
+        "yearSpots": "Limited offer: {count, plural, one {# person} other {# people}} only"
       }
     },
     "separateHalls": "Separate halls for men and women",
@@ -1214,7 +1215,9 @@
       "area": "Floor area (m²)",
       "since": "Opening year",
       "rare": "Equipment rare in the city",
-      "rareHint": "States that most gyms in the city don’t have your machines. Turn on only if it is true."
+      "rareHint": "States that most gyms in the city don’t have your machines. Turn on only if it is true.",
+      "yearSpots": "Places for the yearly offer",
+      "yearSpotsHint": "Shown on the 1-year card. Once this many people have taken the yearly membership, the offer disappears for good."
     }
   },
   "card": {
