@@ -95,7 +95,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     description,
     alternates: { canonical: `${appUrl}/${site.slug}` },
     robots: { index: !draft, follow: !draft },
-    openGraph: { title, description, type: "website", url: `${appUrl}/${site.slug}`, images: cover ? [{ url: `${appUrl}/g/${site.slug}/photo/${cover.id}` }] : logo ? [{ url: logo }] : undefined },
+    openGraph: { title, description, type: "website", url: `${appUrl}/${site.slug}`, images: cover ? [{ url: `${appUrl}${cover.src ?? `/g/${site.slug}/photo/${cover.id}`}` }] : logo ? [{ url: logo }] : undefined },
   };
 }
 
@@ -125,7 +125,7 @@ export default async function GymSitePage({ params, searchParams }: Props) {
   const showGroupTitles = groups.length > 1;
   // Premium pages sell the usual packages; a gym without any keeps the full list.
   const { packages, dayPass } = site.premium ? standardPackages(site.plans) : { packages: [], dayPass: null };
-  const photoUrl = (id: string) => (draft ? `/api/gym/photo/${id}` : `/g/${site.slug}/photo/${id}`);
+  const photoUrl = (id: string) => site.photos.find((p) => p.id === id)?.src ?? (draft ? `/api/gym/photo/${id}` : `/g/${site.slug}/photo/${id}`);
   const planWa = (plan: string) => whatsappLink(waNumber, t("site.public.waPlan", { gym: site.name, plan }));
 
   // Sections in the owner's order; empty ones are skipped.

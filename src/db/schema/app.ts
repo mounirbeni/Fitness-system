@@ -684,6 +684,8 @@ export const gymPhoto = pgTable(
     model: text(),
     /** Hard to find in other gyms: shown first, with a badge. */
     rare: boolean().notNull().default(false),
+    /** Path under /public when the file ships with the app; `data` is then empty. */
+    src: text(),
     data: bytea().notNull(),
     mime: text().notNull(),
     createdAt: createdAt(),

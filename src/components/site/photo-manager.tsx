@@ -40,7 +40,7 @@ async function toPhoto(file: File): Promise<string> {
   throw new Error("too_large");
 }
 
-export function PhotoManager({ photos }: { photos: { id: string; zone: PhotoZone; label: string | null; model: string | null; rare: boolean }[] }) {
+export function PhotoManager({ photos }: { photos: { id: string; zone: PhotoZone; label: string | null; model: string | null; rare: boolean; src: string | null }[] }) {
   const t = useTranslations();
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
@@ -127,7 +127,7 @@ export function PhotoManager({ photos }: { photos: { id: string; zone: PhotoZone
           {photos.map((p) => (
             <li key={p.id} className="overflow-hidden rounded-xl border">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/api/gym/photo/${p.id}`} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
+              <img src={p.src ?? `/api/gym/photo/${p.id}`} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
               <div className="flex items-center justify-between gap-2 p-2 text-xs">
                 <span className="min-w-0">
                   <span className="block truncate font-medium">{p.label ? t(`site.photos.machines.${p.label}`) : t(`site.photos.zones.${p.zone}`)}</span>

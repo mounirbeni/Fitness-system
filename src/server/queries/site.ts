@@ -52,7 +52,7 @@ export async function getGymLogo(gymId: string) {
 
 /** Photos of a gym, oldest first (no bytes). */
 export function listGymPhotos(gymId: string) {
-  return db.select({ id: gymPhoto.id, zone: gymPhoto.zone, label: gymPhoto.label, model: gymPhoto.model, rare: gymPhoto.rare }).from(gymPhoto).where(eq(gymPhoto.gymId, gymId)).orderBy(asc(gymPhoto.createdAt));
+  return db.select({ id: gymPhoto.id, zone: gymPhoto.zone, label: gymPhoto.label, model: gymPhoto.model, rare: gymPhoto.rare, src: gymPhoto.src }).from(gymPhoto).where(eq(gymPhoto.gymId, gymId)).orderBy(asc(gymPhoto.createdAt));
 }
 
 /** Bytes of one photo (callers check who may see it). */

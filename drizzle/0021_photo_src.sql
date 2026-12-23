@@ -1,0 +1,1 @@
+ALTER TABLE "gym_photo" ADD COLUMN "src" text;
