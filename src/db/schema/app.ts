@@ -86,6 +86,8 @@ export const gym = pgTable("gym", {
   activities: text({ enum: ACTIVITY_IDS }).array().notNull().default(sql`'{}'::text[]`),
   /** Print the check-in QR code on member cards (off for gyms without a scanner/gate). */
   cardQr: boolean().notNull().default(true),
+  /** Premium features (src/lib/premium.ts). Granted by the platform, never by the gym itself. */
+  premium: boolean().notNull().default(false),
   /** Members may book classes and ask to renew from their own page (/c/<token>). */
   memberBooking: boolean().notNull().default(true),
   /** Email members around the end of their subscription (daily cron). */

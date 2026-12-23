@@ -73,7 +73,7 @@ export async function sendReminders() {
   const stats = { sent: 0, failed: 0 };
   if (!mailEnabled) return { ...stats, skipped: "mail_disabled" };
   const started = Date.now();
-  const gyms = (await db.select().from(gym).where(and(eq(gym.autoReminders, true), ownerVerified))).filter((g) => g.billingStatus !== "suspended" && isGymWritable(g));
+  const gyms = (await db.select().from(gym).where(and(eq(gym.premium, true), eq(gym.autoReminders, true), ownerVerified))).filter((g) => g.billingStatus !== "suspended" && isGymWritable(g));
   if (!gyms.length) return stats;
   const mailer = await openMailer();
   try {

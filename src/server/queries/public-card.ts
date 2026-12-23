@@ -7,6 +7,7 @@ import { user } from "@/db/schema/auth";
 import { isGymWritable } from "@/lib/billing-state";
 import { BOOKING_DAYS, isUpcoming, mayBook, type BookingSub } from "@/lib/booking";
 import type { Gym } from "@/lib/context";
+import { effectiveGym } from "@/lib/premium";
 import { addDays, diffDays, isoWeekday, timeIn, todayIn } from "@/lib/dates";
 import { memberCardProps } from "./member-card";
 
@@ -29,7 +30,7 @@ export const getCardMember = cache(async (token: string) => {
     .from(client)
     .innerJoin(gym, eq(gym.id, client.gymId))
     .where(and(eq(client.qrToken, token), isNull(client.archivedAt)));
-  return row ?? null;
+  return row ? { ...row, gym: effectiveGym(row.gym) } : null;
 });
 
 /** Members can only act while the gym itself may record things. */

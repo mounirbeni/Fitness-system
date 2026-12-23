@@ -6,7 +6,8 @@ import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { gym, staffMember, type StaffRole } from "@/db/schema/app";
 import { requireUser } from "./session";
-import { can, type Permission } from "./permissions";
+import type { Permission } from "./permissions";
+import { effectiveGym, gymCan } from "./premium";
 import { AppError } from "./errors";
 import { isGymWritable } from "./billing-state";
 
@@ -45,12 +46,13 @@ export const getGymContext = cache(async (): Promise<GymContext> => {
   const wanted = (await cookies()).get(ACTIVE_GYM_COOKIE)?.value;
   const current = memberships.find((m) => m.gym.id === wanted) ?? memberships[0];
   const role = current.role;
+  const g = effectiveGym(current.gym);
   return {
     user,
-    gym: current.gym,
+    gym: g,
     role,
-    can: (p: Permission) => can(role, p),
-    writable: isGymWritable(current.gym) && current.gym.billingStatus !== "suspended",
+    can: (p: Permission) => gymCan(g, role, p),
+    writable: isGymWritable(g) && g.billingStatus !== "suspended",
   };
 });
 

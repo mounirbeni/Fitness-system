@@ -137,13 +137,18 @@ export async function updateGymSettingsAction(_: ActionResult | null, formData: 
           locale: d.locale,
           activities: d.activities,
           cardQr: d.cardQr,
-          memberBooking: d.memberBooking,
-          autoReminders: d.autoReminders,
-          legalName: d.legalName ?? null,
-          ice: d.ice ?? null,
-          taxId: d.taxId ?? null,
-          tradeRegister: d.tradeRegister ?? null,
-          vatRate: d.vatRate,
+          // These fields are not on the form of other gyms: leave what is stored alone.
+          ...(ctx.gym.premium
+            ? {
+                memberBooking: d.memberBooking,
+                autoReminders: d.autoReminders,
+                legalName: d.legalName ?? null,
+                ice: d.ice ?? null,
+                taxId: d.taxId ?? null,
+                tradeRegister: d.tradeRegister ?? null,
+                vatRate: d.vatRate,
+              }
+            : {}),
         })
         .where(eq(gym.id, ctx.gym.id));
       await audit(tx, { gymId: ctx.gym.id, actorId: ctx.user.id, action: "gym.settings_updated", entityType: "gym", entityId: ctx.gym.id });
