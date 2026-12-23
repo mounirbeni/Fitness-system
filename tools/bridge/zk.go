@@ -291,7 +291,17 @@ func (t *terminal) table(table, fct uint16) ([]byte, error) {
 			return nil, err
 		}
 	default:
-		return nil, fmt.Errorf("lecture refusée (%d)", cmd)
+		// Older firmware does not know the buffered read: the table is asked for directly.
+		var arg []byte
+		if fct != 0 {
+			arg = []byte{byte(fct)}
+		}
+		if cmd, data, err = t.ask(table, arg); err != nil {
+			return nil, err
+		}
+		if out, err = t.payload(cmd, data); err != nil {
+			return nil, err
+		}
 	}
 	if len(out) < 4 {
 		return nil, nil
