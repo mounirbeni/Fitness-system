@@ -1,0 +1,71 @@
+name: bridge-windows
+on:
+  push:
+    branches: [claude/exciting-clarke-d4ma5h]
+    paths: [".github/workflows/bridge-windows.yml", "tools/bridge/wintest/**"]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Keep the network search inside this machine
+        shell: pwsh
+        run: |
+          foreach ($p in 'TCP','UDP') { New-NetFirewallRule -DisplayName "no-scan-$p" -Direction Outbound -Action Block -Protocol $p -RemotePort 4370 -RemoteAddress 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16 | Out-Null }
+      - name: Run the published program
+        shell: pwsh
+        run: |
+          (Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, OSArchitecture | Out-String).Trim()
+          pip install -q pyzk
+          mkdir d | Out-Null
+          Invoke-WebRequest https://mbnfit.vercel.app/mbnfit-bridge.exe -OutFile d/mbnfit-bridge.exe
+          "same file as in the repository: " + ((Get-FileHash d/mbnfit-bridge.exe).Hash -eq (Get-FileHash public/mbnfit-bridge.exe).Hash)
+          "signature: " + (Get-AuthenticodeSignature d/mbnfit-bridge.exe).Status
+          $m = 'tools/bridge/wintest/mock.py'
+          foreach ($a in @("127.0.0.11 tcp 40 0 SN40TCP001","127.0.0.12 tcp 40 0 SN40BIG001 4000","127.0.0.13 tcp 16 1234 SN16KEY001","127.0.0.14 tcp 8 0 SN08OLD001","127.0.0.15 udp 8 0 SN08UDP001","127.0.0.16 udp 40 0 SN40UDP001 900","127.0.0.17 tcp 40 999 WRONGKEY01","127.0.0.18 tcp 40 0 UNKNOWN01")) { Start-Process python -ArgumentList "$m $a" -NoNewWindow }
+          Start-Process python -ArgumentList 'tools/bridge/wintest/srv.py' -NoNewWindow
+          Start-Sleep 4
+          "127.0.0.11","127.0.0.12","127.0.0.13 1234","127.0.0.14","127.0.0.15","127.0.0.16","127.0.0.17","127.0.0.18" | Set-Content d/mbnfit-bridge.txt
+          $env:MBNFIT_SERVER = 'http://127.0.0.1:9099'
+          $b = Start-Process d/mbnfit-bridge.exe -PassThru -RedirectStandardOutput d/out.txt -RedirectStandardError d/log.txt
+          Start-Sleep 22
+          "== ADMS"; curl.exe -s -w "[%{http_code}]`n" -d "12`t2026-12-23 20:00:00`t0`t15" "http://127.0.0.1:8081/iclock/cdata?SN=ADMS000001&table=ATTLOG&Stamp=1"
+          "still running: " + (-not $b.HasExited) + ", memory MB: " + [int]((Get-Process -Id $b.Id).WorkingSet64/1MB)
+          "== window"; Get-Content d/out.txt -Encoding utf8; Get-Content d/log.txt -Encoding utf8 | Where-Object { $_ -notmatch ': 100 passage' }
+          "== received"
+          $got = Invoke-RestMethod http://127.0.0.1:9099/dump
+          $want = @{ SN40TCP001=5; SN40BIG001=4000; SN16KEY001=5; SN08OLD001=5; SN08UDP001=5; SN40UDP001=900; ADMS000001=1 }
+          $bad = 0
+          foreach ($k in $want.Keys) { $n = 0; foreach ($x in $got.$k) { if ($x[0] -eq 'POST') { $n += ($x[2].Trim() -split "`n").Count } }; "$k $n / $($want[$k])"; if ($n -ne $want[$k]) { $bad++ } }
+          "saved: "; Get-Content d/mbnfit-bridge.json
+          Stop-Process -Id $b.Id
+          "== second start: resumes, real server"
+          Set-Content d/mbnfit-bridge.txt '127.0.0.18'
+          $env:MBNFIT_SERVER = $null
+          $b = Start-Process d/mbnfit-bridge.exe -PassThru -RedirectStandardOutput d/out2.txt -RedirectStandardError d/log2.txt
+          Start-Sleep 9; Get-Content d/log2.txt -Encoding utf8
+          if (-not (Select-String -Path d/log2.txt -Pattern 'inconnu de MBNFit' -Quiet)) { $bad++ }
+          Stop-Process -Id $b.Id
+          if ($bad) { exit 1 }
+      - name: Double-click (own window)
+        if: always()
+        shell: pwsh
+        run: |
+          $b = Start-Process explorer.exe -ArgumentList (Resolve-Path d/mbnfit-bridge.exe) -PassThru; Start-Sleep 6
+          $q = Get-Process mbnfit-bridge -ErrorAction SilentlyContinue; "running after opening from Explorer: " + [bool]$q; $q | Stop-Process
+      - name: Microsoft Defender
+        if: always()
+        shell: pwsh
+        run: |
+          $mp = Get-ChildItem "$env:ProgramData\Microsoft\Windows Defender\Platform\*\MpCmdRun.exe","$env:ProgramFiles\Windows Defender\MpCmdRun.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          Start-Service WinDefend -ErrorAction SilentlyContinue
+          & $mp.FullName -SignatureUpdate | Select-Object -Last 2
+          & $mp.FullName -Scan -ScanType 3 -File (Resolve-Path d/mbnfit-bridge.exe) -DisableRemediation
+          "defender exit code: $LASTEXITCODE"; exit 0
