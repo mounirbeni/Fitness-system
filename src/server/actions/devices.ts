@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { and, count, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
-import { accessDevice, DEVICE_KINDS, type DeviceKind } from "@/db/schema/app";
+import { accessDevice, deviceAccess, DEVICE_KINDS, ZK_DATE_FORMATS, type DeviceKind } from "@/db/schema/app";
 import { runAction, type ActionResult } from "@/lib/action";
 import { audit } from "@/lib/audit";
 import { requireGym } from "@/lib/context";
@@ -91,6 +91,34 @@ export async function removeDeviceAction(input: { id: string }): Promise<ActionR
         .returning({ name: accessDevice.name });
       if (!row) throw new AppError("not_found");
       await audit(tx, { gymId: ctx.gym.id, actorId: ctx.user.id, action: "device.removed", entityType: "device", entityId: d.id, severity: "warning", metadata: { name: row.name } });
+    });
+    revalidatePath("/devices");
+  });
+}
+
+const accessSchema = z.object({
+  id: idSchema,
+  on: z.enum(["1", "0"]).transform((v) => v === "1"),
+  dateFormat: z.enum(["auto", ...ZK_DATE_FORMATS]).transform((v) => (v === "auto" ? null : v)),
+});
+
+/** ZKTeco only: whether the terminal is told who has a valid membership (see server/device-access.ts). */
+export async function setDeviceAccessAction(_: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  return runAction(accessSchema, formData, async (d) => {
+    const ctx = await requireGym("settings.manage", { write: true });
+    await db.transaction(async (tx) => {
+      const [row] = await tx
+        .select()
+        .from(accessDevice)
+        .where(and(eq(accessDevice.id, d.id), eq(accessDevice.gymId, ctx.gym.id)))
+        .for("update");
+      if (!row || row.kind !== "zkteco") throw new AppError("not_found");
+      await tx.update(accessDevice).set({ accessSync: d.on, dateFormat: d.dateFormat }).where(eq(accessDevice.id, d.id));
+      // Turned on, or saved again: every member is sent anew. Turned off: the rows say whom to release.
+      if (d.on) await tx.delete(deviceAccess).where(eq(deviceAccess.deviceId, d.id));
+      if (d.on !== row.accessSync) {
+        await audit(tx, { gymId: ctx.gym.id, actorId: ctx.user.id, action: d.on ? "device.access_on" : "device.access_off", entityType: "device", entityId: d.id, severity: "warning", metadata: { name: row.name } });
+      }
     });
     revalidatePath("/devices");
   });

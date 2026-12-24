@@ -63,6 +63,13 @@ export type EntryMethod = (typeof ENTRY_METHODS)[number];
 export const DEVICE_KINDS = ["kiosk", "zkteco", "hikvision", "dahua", "anviz", "akuvox", "other"] as const;
 export type DeviceKind = (typeof DEVICE_KINDS)[number];
 
+/** How a ZKTeco terminal talks: attendance push, or access-control push (dates packed in seconds, or as YYYYMMDD). */
+export const ZK_PROTOCOLS = ["att", "acc", "acc_dates"] as const;
+export type ZkProtocol = (typeof ZK_PROTOCOLS)[number];
+
+export const ZK_DATE_FORMATS = ["datetime", "seconds", "yyyymmdd"] as const;
+export type ZkDateFormat = (typeof ZK_DATE_FORMATS)[number];
+
 export const DURATION_UNITS = ["day", "week", "month", "year"] as const;
 export type DurationUnit = (typeof DURATION_UNITS)[number];
 
@@ -400,10 +407,53 @@ export const accessDevice = pgTable(
     /** SHA-256 of the secret in the connection address (shown once). Unused by ZKTeco. */
     tokenHash: text().unique(),
     lastSeenAt: timestamp({ withTimezone: true }),
+    /** ZKTeco: send each member's membership dates, so that the terminal itself refuses expired members. */
+    accessSync: boolean().notNull().default(false),
+    /** Date format sent to the terminal. Null = the usual one for its protocol. */
+    dateFormat: text({ enum: ZK_DATE_FORMATS }),
+    /** Learnt from the terminal when it starts. Null = it has not said yet. */
+    protocol: text({ enum: ZK_PROTOCOLS }),
+    /** Last command number given to the terminal. */
+    commandSeq: integer().notNull().default(0),
     createdBy: text().references(() => user.id),
     createdAt: createdAt(),
   },
   (t) => [index("access_device_gym_idx").on(t.gymId)],
+);
+
+/**
+ * What a terminal was told about a member. `sent` and `applied` hold "from:to" dates, "closed" or "open"
+ * (no limit: the terminal decides alone, as before the option was turned on).
+ */
+export const deviceAccess = pgTable(
+  "device_access",
+  {
+    deviceId: text()
+      .notNull()
+      .references(() => accessDevice.id, { onDelete: "cascade" }),
+    clientId: text()
+      .notNull()
+      .references(() => client.id, { onDelete: "cascade" }),
+    gymId: text()
+      .notNull()
+      .references(() => gym.id, { onDelete: "cascade" }),
+    sent: text().notNull(),
+    /** Confirmed by the terminal. */
+    applied: text(),
+    commandId: integer().notNull(),
+    /** Bits of the commands still to be confirmed. */
+    pending: integer().notNull(),
+    attempts: integer().notNull().default(0),
+    /** Last refusal by the terminal. */
+    returnCode: integer(),
+    sentAt: timestamp({ withTimezone: true }).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.deviceId, t.clientId] }),
+    uniqueIndex("device_access_command_uidx").on(t.deviceId, t.commandId),
+    index("device_access_client_idx").on(t.clientId),
+    index("device_access_gym_idx").on(t.gymId),
+  ],
 );
 
 /* ------------------------------------------------------------------ */

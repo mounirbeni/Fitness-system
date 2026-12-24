@@ -562,7 +562,9 @@
     "device": {
       "added": "Lecteur ajouté",
       "removed": "Lecteur supprimé",
-      "token_rotated": "Clé de lecteur renouvelée"
+      "token_rotated": "Clé de lecteur renouvelée",
+      "access_on": "Ouverture selon l’abonnement activée",
+      "access_off": "Ouverture selon l’abonnement arrêtée"
     },
     "lead": {
       "deleted": "Prospect supprimé"
@@ -1632,18 +1634,18 @@
     "rotateDesc": "L’ancienne adresse cesse de fonctionner tout de suite : saisissez la nouvelle dans l’appareil.",
     "remove": "Supprimer",
     "removeTitle": "Supprimer « {name} » ?",
-    "removeDesc": "Plus aucune entrée de ce lecteur ne sera acceptée. L’historique est conservé.",
+    "removeDesc": "Si « Ouverture selon l’abonnement » est activée, arrêtez-la d’abord et attendez la confirmation de l’appareil, sinon certains membres y resteront refusés. Plus aucune entrée de ce lecteur ne sera acceptée. L’historique est conservé.",
     "removed": "Lecteur supprimé",
     "howTitle": "Comment relier l’appareil ?",
     "how1": "Enregistrez le visage ou l’empreinte du membre dans l’appareil, avec son n° de membre MBNFit comme identifiant.",
     "howZk": "ZKTeco : dans les réglages du serveur cloud (ADMS), saisissez <host></host>, port 443, et activez HTTPS. Si un type de connexion est proposé, préférez la présence (T&A PUSH) ; le contrôle d’accès (A&C PUSH) est aussi accepté.",
     "bridge": "ZKTeco sans HTTPS ou sans ADMS (anciens modèles) : utilisez le programme de liaison sur un PC Windows 10 ou plus récent de la salle, qui doit rester allumé et sur le même réseau.",
-    "bridgeHow": "Ouvrez-le : il affiche l’adresse à saisir dans l’appareil (port 8081, sans HTTPS), et trouve seul les appareils sans ADMS. Ajoutez ensuite ici l’appareil avec son numéro de série. Le programme lit les passages et ne modifie rien dans l’appareil. Windows peut demander une confirmation, car il n’est pas signé.",
+    "bridgeHow": "Ouvrez-le : il affiche l’adresse à saisir dans l’appareil (port 8081, sans HTTPS), et trouve seul les appareils sans ADMS. Ajoutez ensuite ici l’appareil avec son numéro de série. Le programme lit les passages et ne modifie rien dans les appareils sans ADMS. Windows peut demander une confirmation, car il n’est pas signé.",
     "bridgeFirewall": "Important : si le pare-feu Windows affiche une fenêtre à la première ouverture, cochez réseaux privés et publics, puis « Autoriser l’accès ». Sinon, les messages des appareils ADMS n’arrivent pas. Si vous l’avez déjà refusé, ouvrez dans Windows « Autoriser une application via le pare-feu » et cochez les deux cases de mbnfit-bridge.exe.",
     "bridgeGet": "Télécharger le programme",
     "howHik": "Hikvision : dans HTTP Listening, saisissez l’adresse de connexion affichée à l’ajout du lecteur.",
     "howOther": "Autre système : envoyez un POST à l’adresse de connexion, au format <example></example>. La réponse contient granted à true ou false.",
-    "limit": "Avec un appareil facial ou à empreinte, c’est l’appareil qui ouvre la porte : MBNFit enregistre l’entrée et l’affiche en rouge sur la page « Accueil & entrées » si l’abonnement est expiré, mais ne peut pas empêcher cet appareil d’ouvrir. Seul un contrôleur qui attend la réponse de MBNFit peut refuser l’entrée.",
+    "limit": "Avec un appareil facial ou à empreinte, c’est l’appareil qui ouvre la porte : MBNFit enregistre l’entrée et l’affiche en rouge sur la page « Accueil & entrées » si l’abonnement est expiré, mais n’empêche pas l’appareil d’ouvrir. Pour refuser les abonnements expirés : le bouton « Ouverture selon l’abonnement » pour les appareils ZKTeco avec ADMS, ou un contrôleur qui attend la réponse de MBNFit.",
     "privacy": "Les visages et empreintes restent dans votre appareil. MBNFit ne les demande pas et ignore toute photo jointe : rien de biométrique n’est stocké.",
     "howKiosk": "Écran d’entrée en libre-service : posez une tablette ou un téléphone à l’entrée, ajoutez-le ici, puis scannez le code affiché avec sa caméra. Le membre montre son QR code à l’écran et son entrée s’enregistre sans personne à l’accueil. L’écran enregistre l’entrée mais n’ouvre pas la porte.",
     "kioskOpenHint": "Scannez ce code avec la caméra de la tablette, ou ouvrez-y l’adresse. Ce code n’est pas une carte de membre.",
@@ -1664,7 +1666,31 @@
       "note": "Liste établie d’après la documentation des fabricants et des sources techniques, sans essai sur les appareils eux-mêmes. Testez l’appareil avant de l’acheter ou de compter dessus.",
       "all": "Toutes les marques et modèles"
     },
-    "howGate": "Porte qui ne s’ouvre qu’aux membres à jour : si votre contrôleur peut interroger un serveur avant d’ouvrir, ajoutez <param></param> à la fin de l’adresse de connexion. MBNFit répond alors 200 si l’entrée est autorisée et 403 si elle est refusée. Testez-le sur votre porte avant de vous y fier."
+    "howGate": "Porte qui ne s’ouvre qu’aux membres à jour : si votre contrôleur peut interroger un serveur avant d’ouvrir, ajoutez <param></param> à la fin de l’adresse de connexion. MBNFit répond alors 200 si l’entrée est autorisée et 403 si elle est refusée. Testez-le sur votre porte avant de vous y fier.",
+    "access": {
+      "title": "Ouverture selon l’abonnement",
+      "desc": "MBNFit envoie à l’appareil la date de fin d’abonnement de chaque membre : l’appareil refuse lui-même les abonnements expirés, suspendus ou annulés, et accepte de nouveau après un renouvellement. Le changement arrive en une minute environ, et les dates restent dans l’appareil si Internet est coupé.",
+      "who": "À qui l’appareil ouvre-t-il ?",
+      "off": "À toutes les personnes enregistrées dans l’appareil",
+      "on": "Seulement aux membres dont l’abonnement est valable",
+      "warnAdmin": "Ne donnez pas à l’administrateur de l’appareil ou à un employé le numéro d’un membre : il perdrait ses droits d’administrateur et pourrait être refusé.",
+      "warnName": "L’appareil affiche le numéro du membre au lieu de son nom. Aucun visage ni aucune empreinte n’est supprimé.",
+      "warnTest": "Essayez avant de vous y fier : un membre à jour doit entrer, un membre expiré doit être refusé. Si l’appareil propose une « durée de validité des utilisateurs », activez-la.",
+      "warnHours": "L’appareil ne connaît pas les horaires d’accès de certaines formules : MBNFit les vérifie seulement à l’enregistrement de l’entrée.",
+      "format": "Format de la date",
+      "formatHint": "À changer seulement si un membre expiré entre pendant l’essai, puis recommencez l’essai.",
+      "formats": {
+        "auto": "Automatique",
+        "datetime": "Date et heure",
+        "seconds": "Secondes",
+        "yyyymmdd": "Date sans heure"
+      },
+      "saved": "Choix enregistré",
+      "waiting": "Ouverture selon l’abonnement : en attente de l’appareil. Redémarrez-le. Les appareils sans ADMS ne sont pas compatibles.",
+      "progress": "Ouverture selon l’abonnement : {done} sur {total} confirmés par l’appareil",
+      "refused": "Ouverture selon l’abonnement : l’appareil a refusé la mise à jour de {n} membres (code {code})",
+      "releasing": "Ouverture selon l’abonnement arrêtée : {left} membres restent limités jusqu’à la confirmation de l’appareil"
+    }
   },
   "quote": {
     "title": "Demander un tarif",

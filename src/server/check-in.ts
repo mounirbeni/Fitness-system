@@ -28,7 +28,7 @@ export type CheckInResult = {
 };
 
 /** Re-scans within this window don't consume an extra session. */
-const DUPLICATE_WINDOW_MIN = 120;
+export const DUPLICATE_WINDOW_MIN = 120;
 
 export type Entry = {
   /** Identifies the member; always combined with the gym id here. */

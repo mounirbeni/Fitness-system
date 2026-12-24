@@ -1,12 +1,12 @@
-import { asc, eq } from "drizzle-orm";
+import { asc, count, eq, sql } from "drizzle-orm";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { ScanFaceIcon } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
-import { AddDeviceDialog, RemoveDeviceButton, RotateDeviceButton } from "@/components/devices/device-client";
+import { AddDeviceDialog, DeviceAccessButton, RemoveDeviceButton, RotateDeviceButton } from "@/components/devices/device-client";
 import { DeviceFinder } from "@/components/devices/device-finder";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { db } from "@/db";
-import { accessDevice } from "@/db/schema/app";
+import { accessDevice, client, deviceAccess } from "@/db/schema/app";
 import { appUrl } from "@/lib/auth";
 import { requirePagePermission } from "@/lib/context";
 
@@ -25,11 +25,42 @@ export default async function DevicesPage() {
   const ctx = await requirePagePermission("settings.manage");
   const t = await getTranslations();
   const f = await getFormatter();
-  const devices = await db
-    .select({ id: accessDevice.id, name: accessDevice.name, kind: accessDevice.kind, serial: accessDevice.serial, lastSeenAt: accessDevice.lastSeenAt })
-    .from(accessDevice)
-    .where(eq(accessDevice.gymId, ctx.gym.id))
-    .orderBy(asc(accessDevice.createdAt));
+  const [devices, [{ members }], told] = await Promise.all([
+    db
+      .select({
+        id: accessDevice.id,
+        name: accessDevice.name,
+        kind: accessDevice.kind,
+        serial: accessDevice.serial,
+        lastSeenAt: accessDevice.lastSeenAt,
+        accessSync: accessDevice.accessSync,
+        dateFormat: accessDevice.dateFormat,
+        protocol: accessDevice.protocol,
+      })
+      .from(accessDevice)
+      .where(eq(accessDevice.gymId, ctx.gym.id))
+      .orderBy(asc(accessDevice.createdAt)),
+    db.select({ members: count() }).from(client).where(eq(client.gymId, ctx.gym.id)),
+    db
+      .select({
+        deviceId: deviceAccess.deviceId,
+        done: sql<number>`count(*) FILTER (WHERE ${deviceAccess.applied} = ${deviceAccess.sent})`.mapWith(Number),
+        restricted: sql<number>`count(*) FILTER (WHERE ${deviceAccess.applied} IS DISTINCT FROM 'open')`.mapWith(Number),
+        refused: count(deviceAccess.returnCode),
+        code: sql<number | null>`min(${deviceAccess.returnCode})`,
+      })
+      .from(deviceAccess)
+      .where(eq(deviceAccess.gymId, ctx.gym.id))
+      .groupBy(deviceAccess.deviceId),
+  ]);
+  /** What the terminal has confirmed, never what was merely sent. */
+  const accessStatus = (d: (typeof devices)[number]) => {
+    const s = told.find((x) => x.deviceId === d.id);
+    if (!d.accessSync) return s?.restricted ? t("devices.access.releasing", { left: s.restricted }) : null;
+    if (!d.protocol) return t("devices.access.waiting");
+    if (s?.refused) return t("devices.access.refused", { n: s.refused, code: String(s.code) });
+    return t("devices.access.progress", { done: s?.done ?? 0, total: members });
+  };
 
   return (
     <div className="space-y-6">
@@ -54,10 +85,11 @@ export default async function DevicesPage() {
                     <p className="text-xs text-muted-foreground">
                       {d.lastSeenAt ? t("devices.lastSeen", { when: f.dateTime(d.lastSeenAt, { dateStyle: "medium", timeStyle: "short", timeZone: ctx.gym.timezone }) }) : t("devices.never")}
                     </p>
+                    {accessStatus(d) ? <p className="text-xs font-medium">{accessStatus(d)}</p> : null}
                   </div>
                   {ctx.writable ? (
                     <div className="flex items-center gap-1.5">
-                      {d.kind === "zkteco" ? null : <RotateDeviceButton id={d.id} kiosk={d.kind === "kiosk"} />}
+                      {d.kind === "zkteco" ? <DeviceAccessButton id={d.id} name={d.name} on={d.accessSync} dateFormat={d.dateFormat} /> : <RotateDeviceButton id={d.id} kiosk={d.kind === "kiosk"} />}
                       <RemoveDeviceButton id={d.id} name={d.name} />
                     </div>
                   ) : null}

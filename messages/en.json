@@ -562,7 +562,9 @@
     "device": {
       "added": "Access device added",
       "removed": "Access device removed",
-      "token_rotated": "Device key renewed"
+      "token_rotated": "Device key renewed",
+      "access_on": "Open by membership turned on",
+      "access_off": "Open by membership turned off"
     },
     "lead": {
       "deleted": "Prospect deleted"
@@ -1632,18 +1634,18 @@
     "rotateDesc": "The old address stops working right away: enter the new one in the device.",
     "remove": "Remove",
     "removeTitle": "Remove “{name}”?",
-    "removeDesc": "No more entries from this device will be accepted. History is kept.",
+    "removeDesc": "If “Open by membership” is on, turn it off first and wait for the device to confirm, otherwise some members will stay refused there. No more entries from this device will be accepted. History is kept.",
     "removed": "Device removed",
     "howTitle": "How do I connect the device?",
     "how1": "Enrol the member’s face or fingerprint on the device, using their MBNFit member number as the ID.",
     "howZk": "ZKTeco: in the cloud server (ADMS) settings, enter <host></host>, port 443, and turn on HTTPS. If there is a connection type, prefer attendance (T&A PUSH); access control (A&C PUSH) is accepted too.",
     "bridge": "ZKTeco without HTTPS or without ADMS (older models): use the link program on a Windows 10 or newer PC at the gym, which must stay on and on the same network.",
-    "bridgeHow": "Open it: it shows the address to enter on the device (port 8081, no HTTPS), and finds devices without ADMS by itself. Then add the device here with its serial number. The program reads entries and changes nothing on the device. Windows may ask you to confirm, because it is not signed.",
+    "bridgeHow": "Open it: it shows the address to enter on the device (port 8081, no HTTPS), and finds devices without ADMS by itself. Then add the device here with its serial number. The program reads entries and changes nothing on devices without ADMS. Windows may ask you to confirm, because it is not signed.",
     "bridgeFirewall": "Important: if Windows Firewall shows a window the first time, tick private and public networks, then “Allow access”. Otherwise messages from ADMS devices do not arrive. If you refused it before, open “Allow an app through Windows Firewall” in Windows and tick both boxes for mbnfit-bridge.exe.",
     "bridgeGet": "Download the program",
     "howHik": "Hikvision: under HTTP Listening, enter the connection address shown when you add the device.",
     "howOther": "Other system: send a POST to the connection address as <example></example>. The response contains granted, true or false.",
-    "limit": "With a face or fingerprint device, it’s the device that opens the door: MBNFit records the entry and shows it in red on the Front desk page if the membership has expired, but can’t stop that device from opening. Only a controller that waits for MBNFit’s answer can refuse entry.",
+    "limit": "With a face or fingerprint device, it’s the device that opens the door: MBNFit records the entry and shows it in red on the Front desk page if the membership has expired, but doesn’t stop the device from opening. To refuse expired members, use the “Open by membership” button with ZKTeco devices that have ADMS, or a controller that waits for MBNFit’s answer.",
     "privacy": "Faces and fingerprints stay in your device. MBNFit doesn’t ask for them and ignores any attached photo: nothing biometric is stored.",
     "howKiosk": "Self check-in screen: place a tablet or phone at the entrance, add it here, then scan the code shown with its camera. Members show their QR code to the screen and their entry is recorded with nobody at the desk. The screen records the entry but doesn’t open the door.",
     "kioskOpenHint": "Scan this code with the tablet’s camera, or open the address on it. This code is not a member card.",
@@ -1664,7 +1666,31 @@
       "note": "List based on manufacturers’ documentation and technical sources, not tried on the devices themselves. Test the device before buying it or relying on it.",
       "all": "All brands and models"
     },
-    "howGate": "Door that only opens for valid members: if your controller can check with a server before opening, add <param></param> to the end of the connection address. MBNFit then answers 200 when entry is allowed and 403 when it’s refused. Test it on your own door before relying on it."
+    "howGate": "Door that only opens for valid members: if your controller can check with a server before opening, add <param></param> to the end of the connection address. MBNFit then answers 200 when entry is allowed and 403 when it’s refused. Test it on your own door before relying on it.",
+    "access": {
+      "title": "Open by membership",
+      "desc": "MBNFit sends each member’s membership end date to the device, so the device itself refuses expired, paused or cancelled memberships, and accepts them again after a renewal. A change arrives within about a minute, and the dates stay in the device if the internet goes down.",
+      "who": "Who does the device open for?",
+      "off": "Everyone enrolled on the device",
+      "on": "Only members with a valid membership",
+      "warnAdmin": "Don’t give the device administrator or a staff member a number that belongs to a member: they would lose their administrator rights and could be refused.",
+      "warnName": "The device shows the member’s number instead of their name. No face or fingerprint is deleted.",
+      "warnTest": "Try it before relying on it: a member with a valid membership must get in, an expired one must be refused. If the device has a “user validity period” option, turn it on.",
+      "warnHours": "The device doesn’t know the access hours of some plans: MBNFit only checks them when the entry is recorded.",
+      "format": "Date format",
+      "formatHint": "Change it only if an expired member gets in during the test, then test again.",
+      "formats": {
+        "auto": "Automatic",
+        "datetime": "Date and time",
+        "seconds": "Seconds",
+        "yyyymmdd": "Date without time"
+      },
+      "saved": "Choice saved",
+      "waiting": "Open by membership: waiting for the device. Restart it. Devices without ADMS don’t support this.",
+      "progress": "Open by membership: {done} of {total} confirmed by the device",
+      "refused": "Open by membership: the device refused the update of {n} members (code {code})",
+      "releasing": "Open by membership is off: {left} members stay restricted until the device confirms"
+    }
   },
   "quote": {
     "title": "Request a quote",

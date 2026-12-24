@@ -3,14 +3,14 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { CopyIcon, ExternalLinkIcon, KeyRoundIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { CopyIcon, ExternalLinkIcon, DoorOpenIcon, KeyRoundIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Field, NativeSelect, SubmitButton, useFormAction } from "@/components/forms/form";
 import { useCall } from "@/components/forms/use-call";
-import { DEVICE_KINDS, type DeviceKind } from "@/db/schema/app";
-import { addDeviceAction, removeDeviceAction, rotateDeviceAction } from "@/server/actions/devices";
+import { DEVICE_KINDS, ZK_DATE_FORMATS, type DeviceKind, type ZkDateFormat } from "@/db/schema/app";
+import { addDeviceAction, removeDeviceAction, rotateDeviceAction, setDeviceAccessAction } from "@/server/actions/devices";
 
 /** Shown once: only a hash of the key is stored. */
 function Secret({ url, kiosk }: { url: string; kiosk: boolean }) {
@@ -103,6 +103,59 @@ export function AddDeviceDialog() {
               </DialogFooter>
             </form>
           )}
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+/** ZKTeco: whether the terminal refuses members without a valid membership. */
+export function DeviceAccessButton({ id, name, on, dateFormat }: { id: string; name: string; on: boolean; dateFormat: ZkDateFormat | null }) {
+  const t = useTranslations();
+  const [open, setOpen] = useState(false);
+  const { formProps, pending, fieldErrors } = useFormAction(setDeviceAccessAction, {
+    successMessage: t("devices.access.saved"),
+    onSuccess: () => setOpen(false),
+  });
+  return (
+    <>
+      <Button variant="outline" className="h-9" onClick={() => setOpen(true)} aria-label={`${t("devices.access.title")} — ${name}`}>
+        <DoorOpenIcon />
+        {t("devices.access.title")}
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t("devices.access.title")}</DialogTitle>
+            <DialogDescription>{t("devices.access.desc")}</DialogDescription>
+          </DialogHeader>
+          <form {...formProps} className="grid gap-4">
+            <input type="hidden" name="id" value={id} />
+            <ul className="list-disc space-y-1.5 rounded-lg border border-amber-200 bg-amber-50 p-3 ps-7 text-sm text-amber-900">
+              <li>{t("devices.access.warnAdmin")}</li>
+              <li>{t("devices.access.warnName")}</li>
+              <li>{t("devices.access.warnTest")}</li>
+              <li>{t("devices.access.warnHours")}</li>
+            </ul>
+            <Field label={t("devices.access.who")} name="on" error={fieldErrors.on}>
+              <NativeSelect id="f-on" name="on" defaultValue={on ? "1" : "0"}>
+                <option value="0">{t("devices.access.off")}</option>
+                <option value="1">{t("devices.access.on")}</option>
+              </NativeSelect>
+            </Field>
+            <Field label={t("devices.access.format")} name="dateFormat" hint={t("devices.access.formatHint")} error={fieldErrors.dateFormat}>
+              <NativeSelect id="f-dateFormat" name="dateFormat" defaultValue={dateFormat ?? "auto"}>
+                {(["auto", ...ZK_DATE_FORMATS] as const).map((f) => (
+                  <option key={f} value={f}>
+                    {t(`devices.access.formats.${f}`)}
+                  </option>
+                ))}
+              </NativeSelect>
+            </Field>
+            <DialogFooter>
+              <SubmitButton pending={pending}>{t("common.save")}</SubmitButton>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
     </>

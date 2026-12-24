@@ -1,13 +1,14 @@
-import { parseZkAttlog, parseZkEvents } from "@/lib/devices";
+import { parseZkAttlog, parseZkEvents, parseZkResults, zkAccProtocol } from "@/lib/devices";
 import { reportRequestError } from "@/lib/error-report";
 import { sha256 } from "@/lib/tokens";
+import { accessCommands, learnProtocol, recordResults } from "@/server/device-access";
 import { findDevice, recordDeviceEntry } from "@/server/devices";
 
 /**
  * ZKTeco "push" (ADMS) protocol. The paths are fixed in the terminals' firmware:
  *   GET  /iclock/cdata?SN=…            settings at start-up
  *   POST /iclock/cdata?SN=…&table=…    attendance logs
- *   GET  /iclock/getrequest?SN=…       asks for commands (we have none)
+ *   GET  /iclock/getrequest?SN=…       asks for commands (membership dates, if the gym turned that on)
  *   POST /iclock/devicecmd?SN=…        command results
  * Access-control terminals (DeviceType=acc) add a registration and name their tables differently:
  *   POST /iclock/registry?SN=…         wants a registration code, always the same for a terminal
@@ -59,11 +60,25 @@ async function handle(req: Request, path: string[]) {
   if (!found) return text("ERROR", 403);
 
   const command = path.join("/").replace(/\.aspx$/, "");
-  if (command === "registry") return text(`RegistryCode=${sha256(`zk-registry:${serial}`).slice(0, 32)}`);
+  const tooBig = Number(req.headers.get("content-length") ?? 0) > MAX_BODY;
+  if (command === "registry") {
+    if (!tooBig) await learnProtocol(found, zkAccProtocol(await req.text()));
+    return text(`RegistryCode=${sha256(`zk-registry:${serial}`).slice(0, 32)}`);
+  }
   if (command === "push") return text(accessSettings(serial));
+  if (command === "getrequest") return text((await accessCommands(found)).join("\n") || "OK");
+  if (command === "devicecmd") {
+    if (tooBig) return text("ERROR", 413);
+    await recordResults(found, parseZkResults(await req.text()));
+    return text("OK");
+  }
   if (command !== "cdata") return text("OK");
-  // "OK" sends an access-control terminal on to its registration.
-  if (req.method === "GET") return text(url.searchParams.get("DeviceType")?.toLowerCase() === "acc" ? "OK" : settings(serial));
+  if (req.method === "GET") {
+    // "OK" sends an access-control terminal on to its registration.
+    if (url.searchParams.get("DeviceType")?.toLowerCase() === "acc") return text("OK");
+    await learnProtocol(found, "att");
+    return text(settings(serial));
+  }
   const table = url.searchParams.get("table")?.toLowerCase();
   const tableName = url.searchParams.get("tablename")?.toLowerCase() ?? "";
   const stored = table === "tabledata" && tableName === "transaction";
@@ -71,7 +86,7 @@ async function handle(req: Request, path: string[]) {
   if (table !== "attlog" && table !== "rtlog" && !stored) return text("OK");
   // Refused, not acknowledged: the terminal keeps the logs and sends them again once the gym is active.
   if (!found.writable) return text("ERROR", 403);
-  if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY) return text("ERROR", 413);
+  if (tooBig) return text("ERROR", 413);
 
   const body = await req.text();
   const entries = (table === "attlog" ? parseZkAttlog : parseZkEvents)(body, found.gym.timezone);

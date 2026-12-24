@@ -1,5 +1,5 @@
 /** Parsers for what access terminals send. Pure functions: covered by tests/devices.test.ts. */
-import type { EntryMethod } from "@/db/schema/app";
+import type { EntryMethod, ZkDateFormat, ZkProtocol } from "@/db/schema/app";
 import { isIsoDate, zonedToUtc } from "./dates";
 
 export type DeviceEntry = { member: number; at: Date; method: EntryMethod };
@@ -117,4 +117,74 @@ export function parseQueryEntry(q: URLSearchParams, now = new Date()): DeviceEnt
 export function entryTime(at: Date, connectedAt: Date, now = new Date()): Date | null {
   if (at < connectedAt) return null;
   return at > now ? now : at;
+}
+
+/* ------------------------------------------------------------------ */
+/* Membership dates sent to ZKTeco terminals                            */
+/* ------------------------------------------------------------------ */
+
+/** Seconds since 2000 in a calendar where every month has 31 days (the reverse of unpackZkTime). */
+function packZkTime(date: string, time: string): number {
+  const [y, m, d] = date.split("-").map(Number);
+  const [h, mi, s] = time.split(":").map(Number);
+  return ((y - 2000) * 372 + (m - 1) * 31 + d - 1) * 86_400 + h * 3600 + mi * 60 + s;
+}
+
+/** Both dates are past: the terminal refuses. (0 would mean "no limit".) */
+const CLOSED = ["2001-01-01", "2001-01-02"];
+
+/** Commands for one member are numbered commandId × 10 + step. */
+const USER = 0;
+const REVOKE = 1;
+const AUTHORIZE = 2;
+
+export type ZkAccess = { member: number; commandId: number; state: string };
+
+/** The bits of the steps that must be confirmed before a state counts as applied. */
+export function zkPending(protocol: ZkProtocol, state: string): number {
+  if (protocol === "att") return 1 << USER;
+  return (1 << USER) | (1 << (state === "closed" ? REVOKE : AUTHORIZE));
+}
+
+/**
+ * The commands that give a member the access `state` ("from:to" dates, "closed" or "open").
+ * The member is only updated, never deleted: deleting them would erase their face from the terminal.
+ * The name sent is the member number, because terminals prove who they are by a serial number only.
+ */
+export function zkAccessCommands(protocol: ZkProtocol, format: ZkDateFormat | null, { member, commandId, state }: ZkAccess): string[] {
+  const line = (step: number, text: string) => `C:${commandId * 10 + step}:${text}`;
+  const as = format ?? (protocol === "att" ? "datetime" : protocol === "acc" ? "seconds" : "yyyymmdd");
+  const stamp = (date: string, time: string) => (as === "datetime" ? `${date} ${time}` : as === "seconds" ? packZkTime(date, time) : date.replaceAll("-", ""));
+  const [from, to] = state === "closed" ? CLOSED : state.split(":");
+  const [start, end] = state === "open" ? [0, 0] : [stamp(from, "00:00:00"), stamp(to, "23:59:59")];
+  if (protocol === "att") {
+    return [line(USER, `DATA UPDATE USERINFO ${[`PIN=${member}`, `Name=${member}`, "Pri=0", "Grp=1", `StartDatetime=${start}`, `EndDatetime=${end}`].join("\t")}`)];
+  }
+  const commands = [
+    line(USER, `DATA UPDATE user ${[`Pin=${member}`, "Group=1", `StartTime=${start}`, `EndTime=${end}`, `Name=${member}`, "Privilege=0"].join("\t")}`),
+    // Without a door authorization the terminal refuses, whatever it does with the dates.
+    line(REVOKE, `DATA DELETE userauthorize Pin=${member}`),
+  ];
+  if (state !== "closed") commands.push(line(AUTHORIZE, `DATA UPDATE userauthorize ${[`Pin=${member}`, "AuthorizeTimezoneId=1", "AuthorizeDoorId=1"].join("\t")}`));
+  return commands;
+}
+
+export type ZkResult = { commandId: number; bit: number; code: number; ok: boolean };
+
+/** Results of commands, one per line: ID=12&Return=0&CMD=DATA. Zero or more means done. */
+export function parseZkResults(body: string): ZkResult[] {
+  return body.split(/\r?\n/).flatMap((line) => {
+    const id = /(?:^|&)ID=(\d{1,10})(?:&|$)/i.exec(line.trim())?.[1];
+    const code = /(?:^|&)Return=(-?\d{1,9})(?:&|$)/i.exec(line.trim())?.[1];
+    if (!id || !code) return [];
+    const step = Number(id) % 10;
+    // -1: there was no authorization to remove.
+    const ok = Number(code) >= 0 || (step === REVOKE && Number(code) === -1);
+    return [{ commandId: Math.floor(Number(id) / 10), bit: 1 << step, code: Number(code), ok }];
+  });
+}
+
+/** An access-control terminal says at registration how it writes dates (DateFmtFunOn=0: YYYYMMDD). */
+export function zkAccProtocol(registration: string): ZkProtocol {
+  return /(?:^|,)~?DateFmtFunOn=0(?:,|$)/i.test(registration.trim()) ? "acc_dates" : "acc";
 }

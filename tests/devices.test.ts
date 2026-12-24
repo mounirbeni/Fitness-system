@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { findModels, MODEL_GROUPS } from "@/lib/device-models";
-import { entryTime, memberNumberOf, parseAnvizRecords, parseDahuaEvents, parseHikEvent, parseQueryEntry, parseZkAttlog, parseZkEvents } from "@/lib/devices";
+import { entryTime, memberNumberOf, parseAnvizRecords, parseDahuaEvents, parseHikEvent, parseQueryEntry, parseZkAttlog, parseZkEvents, parseZkResults, zkAccessCommands, zkAccProtocol, zkPending } from "@/lib/devices";
 
 const TZ = "Africa/Casablanca";
 const now = new Date("2026-06-15T12:00:00Z");
@@ -131,5 +131,44 @@ describe("entry time", () => {
     expect(entryTime(new Date("2030-01-01T00:00:00Z"), connected, now)).toEqual(now);
     const past = new Date("2026-06-10T08:00:00Z");
     expect(entryTime(past, connected, now)).toEqual(past);
+  });
+});
+
+describe("ZKTeco membership dates", () => {
+  const one = (protocol: "att" | "acc" | "acc_dates", state: string, format: "datetime" | "seconds" | "yyyymmdd" | null = null) => zkAccessCommands(protocol, format, { member: 29, commandId: 7, state });
+  it("attendance terminals get one user update with the last second of the last day", () => {
+    expect(one("att", "2026-01-15:2026-02-14")).toEqual(["C:70:DATA UPDATE USERINFO PIN=29\tName=29\tPri=0\tGrp=1\tStartDatetime=2026-01-15 00:00:00\tEndDatetime=2026-02-14 23:59:59"]);
+  });
+  it("a closed member gets past dates, never 0 which means no limit", () => {
+    expect(one("att", "closed")[0]).toContain("EndDatetime=2001-01-02 23:59:59");
+    expect(one("att", "closed", "seconds")[0]).toMatch(/StartDatetime=[1-9]\d+\tEndDatetime=[1-9]\d+$/);
+    expect(one("att", "open")[0]).toContain("StartDatetime=0\tEndDatetime=0");
+  });
+  it("access-control terminals also get or lose the door authorization", () => {
+    const open = one("acc", "2026-01-15:2026-02-14");
+    expect(open.map((c) => c.split(" ").slice(0, 3).join(" "))).toEqual(["C:70:DATA UPDATE user", "C:71:DATA DELETE userauthorize", "C:72:DATA UPDATE userauthorize"]);
+    expect(one("acc", "closed").map((c) => c.split(":")[1])).toEqual(["70", "71"]);
+    expect(one("acc_dates", "2026-01-15:2026-02-14")[0]).toContain("StartTime=20260115\tEndTime=20260214");
+  });
+  it("packs seconds the way terminals report them", () => {
+    const end = /EndTime=(\d+)/.exec(one("acc", "2026-01-15:2026-02-14")[0])![1];
+    const [e] = parseZkEvents(`transaction pin=29\tverified=15\teventtype=0\ttime_second=${end}`, TZ);
+    expect(e.at.toLocaleString("sv-SE", { timeZone: TZ })).toBe("2026-02-14 23:59:59");
+  });
+  it("never deletes a member", () => {
+    for (const p of ["att", "acc", "acc_dates"] as const) for (const s of ["closed", "open", "2026-01-15:2026-02-14"]) expect(one(p, s).join("\n")).not.toMatch(/DELETE (user|USERINFO|biodata)\b/);
+  });
+  it("reads results, and tells which ones must be confirmed", () => {
+    expect(parseZkResults("ID=70&Return=0&CMD=DATA\r\nID=72&return=-1004&CMD=DATA\ngarbage\n")).toEqual([
+      { commandId: 7, bit: 1, code: 0, ok: true },
+      { commandId: 7, bit: 4, code: -1004, ok: false },
+    ]);
+    expect(parseZkResults("ID=71&Return=-1&CMD=DATA")[0].ok).toBe(true);
+    expect(parseZkResults("ID=70&Return=-1&CMD=DATA")[0].ok).toBe(false);
+    expect([zkPending("att", "closed"), zkPending("acc", "closed"), zkPending("acc", "open")]).toEqual([1, 3, 5]);
+  });
+  it("reads the date format an access-control terminal announces", () => {
+    expect(zkAccProtocol("DeviceType=acc,~DeviceName=X,DateFmtFunOn=0,LockCount=1")).toBe("acc_dates");
+    expect(zkAccProtocol("DeviceType=acc,DateFmtFunOn=1")).toBe("acc");
   });
 });
