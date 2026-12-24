@@ -87,6 +87,7 @@ export default async function DevicesPage() {
             <li className="space-y-1">
               <p>{t("devices.bridge")}</p>
               <p>{t("devices.bridgeHow")}</p>
+              <p>{t("devices.bridgeFirewall")}</p>
               <a href="/mbnfit-bridge.exe" download className="inline-block py-1 font-medium text-primary underline underline-offset-4">
                 {t("devices.bridgeGet")}
               </a>

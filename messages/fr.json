@@ -1639,6 +1639,7 @@
     "howZk": "ZKTeco : dans les réglages du serveur cloud (ADMS), saisissez <host></host>, port 443, et activez HTTPS. Si un type de connexion est proposé, préférez la présence (T&A PUSH) ; le contrôle d’accès (A&C PUSH) est aussi accepté.",
     "bridge": "ZKTeco sans HTTPS ou sans ADMS (anciens modèles) : utilisez le programme de liaison sur un PC Windows 10 ou plus récent de la salle, qui doit rester allumé et sur le même réseau.",
     "bridgeHow": "Ouvrez-le : il affiche l’adresse à saisir dans l’appareil (port 8081, sans HTTPS), et trouve seul les appareils sans ADMS. Ajoutez ensuite ici l’appareil avec son numéro de série. Le programme lit les passages et ne modifie rien dans l’appareil. Windows peut demander une confirmation, car il n’est pas signé.",
+    "bridgeFirewall": "Important : si le pare-feu Windows affiche une fenêtre à la première ouverture, cochez réseaux privés et publics, puis « Autoriser l’accès ». Sinon, les messages des appareils ADMS n’arrivent pas. Si vous l’avez déjà refusé, ouvrez dans Windows « Autoriser une application via le pare-feu » et cochez les deux cases de mbnfit-bridge.exe.",
     "bridgeGet": "Télécharger le programme",
     "howHik": "Hikvision : dans HTTP Listening, saisissez l’adresse de connexion affichée à l’ajout du lecteur.",
     "howOther": "Autre système : envoyez un POST à l’adresse de connexion, au format <example></example>. La réponse contient granted à true ou false.",

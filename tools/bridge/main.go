@@ -333,6 +333,8 @@ func main() {
 		fmt.Printf("Appareil avec ADMS : adresse du serveur %s, port 8081, sans HTTPS.\n", ip)
 	}
 	fmt.Println("Appareil sans ADMS : rien à régler, il est cherché sur le réseau.")
+	fmt.Println("Pare-feu Windows : si une fenêtre s'affiche, cochez réseaux privés et publics, puis « Autoriser l'accès ».")
+	fmt.Println("Sinon, les messages des appareils avec ADMS n'arrivent pas.")
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("/iclock/", relay)
