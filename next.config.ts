@@ -27,8 +27,13 @@ const csp = [
   .filter(Boolean)
   .join("; ");
 
-/** Gym landing pages may be framed by this app only (live preview in the page editor). */
-const siteCsp = csp.replace("frame-ancestors 'none'", "frame-ancestors 'self'");
+/**
+ * Gym landing pages may be framed by this app only (live preview in the page editor),
+ * and show their address on an embedded Google map.
+ */
+const siteCsp = csp
+  .replace("frame-ancestors 'none'", "frame-ancestors 'self'")
+  .replace("frame-src 'self'", "frame-src 'self' https://www.google.com");
 
 const securityHeaders = [
   { key: "Content-Security-Policy", value: csp },

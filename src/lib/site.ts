@@ -76,7 +76,7 @@ export function socialLinks(s: { instagram: string | null; facebook: string | nu
   return out;
 }
 
-/** Google Maps search link for an address (no embed: keeps the CSP strict). */
+/** Google Maps search link for an address. */
 export function mapsUrl(parts: (string | null | undefined)[]): string | null {
   const q = parts.map((p) => p?.trim()).filter(Boolean).join(", ");
   return q ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}` : null;
@@ -96,4 +96,85 @@ export function hoursLines(text: string | null | undefined): { label: string; va
       if (!m || m.index === 0) return { label: l, value: null };
       return { label: l.slice(0, m.index).trim(), value: l.slice(m.index + m[0].length).trim() || null };
     });
+}
+
+/** Google Maps embed for an address (the page CSP allows frames from www.google.com for this). */
+export function mapsEmbedUrl(parts: (string | null | undefined)[]): string | null {
+  const q = parts.map((p) => p?.trim()).filter(Boolean).join(", ");
+  return q ? `https://www.google.com/maps?q=${encodeURIComponent(q)}&output=embed` : null;
+}
+
+const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
+type Day = (typeof DAYS)[number];
+
+/** French, English and Arabic day names (and short forms) → index in DAYS. */
+const DAY_WORDS: [RegExp, number][] = [
+  [/^(lundi|lun|monday|mon|الاثنين|الإثنين)\.?$/i, 0],
+  [/^(mardi|mar|tuesday|tue|tues|الثلاثاء)\.?$/i, 1],
+  [/^(mercredi|mer|wednesday|wed|الأربعاء|الاربعاء)\.?$/i, 2],
+  [/^(jeudi|jeu|thursday|thu|thurs|الخميس)\.?$/i, 3],
+  [/^(vendredi|ven|friday|fri|الجمعة)\.?$/i, 4],
+  [/^(samedi|sam|saturday|sat|السبت)\.?$/i, 5],
+  [/^(dimanche|dim|sunday|sun|الأحد|الاحد)\.?$/i, 6],
+];
+const EVERY_DAY = /^(tous les jours|7\s*j\s*\/\s*7|7\/7|every\s*day|daily|كل يوم|كل الأيام|طيلة الأسبوع)$/i;
+
+function dayIndex(word: string): number | null {
+  const w = word.trim();
+  for (const [re, i] of DAY_WORDS) if (re.test(w)) return i;
+  return null;
+}
+
+function days(label: string): Day[] | null {
+  const l = label.trim();
+  if (EVERY_DAY.test(l)) return [...DAYS];
+  const range = l.split(/\s*(?:[–—-]|à|au|to|إلى)\s*/i);
+  if (range.length === 2) {
+    const a = dayIndex(range[0]);
+    const b = dayIndex(range[1]);
+    if (a === null || b === null) return null;
+    const out: Day[] = [];
+    for (let i = a; ; i = (i + 1) % 7) {
+      out.push(DAYS[i]);
+      if (i === b) break;
+    }
+    return out;
+  }
+  const list = l.split(/\s*[,/&]\s*|\s+et\s+|\s+and\s+/i).map(dayIndex);
+  return list.length && list.every((i) => i !== null) ? list.map((i) => DAYS[i as number]) : null;
+}
+
+function time(s: string): string | null {
+  const m = /^(\d{1,2})\s*(?:h|:)?\s*(\d{2})?$/i.exec(s.trim());
+  if (!m) return null;
+  const h = Number(m[1]);
+  const min = Number(m[2] ?? 0);
+  if (h > 24 || min > 59) return null;
+  return `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
+}
+
+export type OpeningHours = { "@type": "OpeningHoursSpecification"; dayOfWeek: Day[]; opens: string; closes: string };
+
+/**
+ * schema.org opening hours from the free-form hours text. Only lines that read clearly
+ * ("Lundi – Dimanche : 8h – 22h", "Tous les jours : 08:00 - 22:00") are kept; the rest are skipped.
+ */
+export function openingHoursSpec(text: string | null | undefined): OpeningHours[] {
+  return hoursLines(text).flatMap(({ label, value }) => {
+    if (!value) return [];
+    const d = days(label);
+    const t = value.split(/\s*(?:[–—-]|à|to|إلى)\s*/i);
+    if (!d || t.length !== 2) return [];
+    const opens = time(t[0]);
+    const closes = time(t[1]);
+    return opens && closes ? [{ "@type": "OpeningHoursSpecification" as const, dayOfWeek: d, opens, closes }] : [];
+  });
+}
+
+/** Moroccan numbers in international form (0661…/212661… → +212661…); others as written. */
+export function intlPhone(phone: string): string {
+  const p = phone.replace(/[\s.()-]/g, "");
+  if (/^0[5-8]\d{8}$/.test(p)) return `+212${p.slice(1)}`;
+  if (/^(?:00)?212[5-8]\d{8}$/.test(p)) return `+${p.replace(/^00/, "")}`;
+  return phone.trim();
 }
