@@ -19,7 +19,7 @@ import { baseLocale, dirOf } from "@/i18n/config";
 import { formatDhIn } from "@/lib/money";
 import { localizeDesign, localizeTexts } from "@/lib/site-i18n";
 import { getSession } from "@/lib/session";
-import { hoursLines, mapsUrl, SLUG_RE, socialLinks } from "@/lib/site";
+import { hoursLines, intlPhone, mapsEmbedUrl, mapsUrl, openingHoursSpec, SLUG_RE, socialLinks } from "@/lib/site";
 import { CallbackForm } from "@/components/gym-site/callback-form";
 import { AboutPhoto, ActivityCards, firstPhoto, Halls, HeroPhoto, machinePhotos, Machines, packageName, Packages, Timetable } from "@/components/gym-site/pro-sections";
 import { standardPackages } from "@/lib/plan-value";
@@ -86,8 +86,9 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const { draft } = r;
   const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
   const site = localizeTexts(r.site, r.site.translations, locale);
-  const title = site.city ? `${site.name} — ${site.city}` : site.name;
-  const description = site.tagline ?? site.about?.slice(0, 160) ?? t("site.public.metaDefault", { gym: site.name });
+  // A short tagline says what people search for ("Salle de sport à Marrakech…"); the city is the fallback.
+  const title = site.tagline && site.tagline.length <= 60 ? `${site.name} — ${site.tagline}` : site.city ? `${site.name} — ${site.city}` : site.name;
+  const description = site.about?.slice(0, 160) ?? site.tagline ?? t("site.public.metaDefault", { gym: site.name });
   const logo = !draft && site.hasLogo ? `${appUrl}/g/${site.slug}/logo?v=${site.logoVersion}` : undefined;
   const cover = draft ? undefined : firstPhoto(site, "hero");
   return {
@@ -121,6 +122,28 @@ export default async function GymSitePage({ params, searchParams }: Props) {
   const wa = whatsappLink(waNumber, t("site.public.waText", { gym: site.name }));
   const map = mapsUrl([site.name, site.address, site.city]);
   const hours = hoursLines(site.hours);
+  const mapEmbed = site.address ? mapsEmbedUrl([site.name, site.address, site.city]) : null;
+  // Structured data for Google local search, built from the gym's own published details (in its own language).
+  const base = r.site;
+  const cover = firstPhoto(site, "hero");
+  const jsonLd = draft
+    ? null
+    : JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "ExerciseGym",
+        name: site.name,
+        url: `${appUrl}/${site.slug}`,
+        ...(base.about || base.tagline ? { description: base.about ?? base.tagline } : {}),
+        ...(cover ? { image: `${appUrl}${cover.src ?? `/g/${site.slug}/photo/${cover.id}`}` } : {}),
+        ...(site.hasLogo ? { logo: `${appUrl}/g/${site.slug}/logo?v=${site.logoVersion}` } : {}),
+        ...(site.phone ? { telephone: intlPhone(site.phone) } : {}),
+        ...(base.address || base.city
+          ? { address: { "@type": "PostalAddress", ...(base.address ? { streetAddress: base.address } : {}), ...(base.city ? { addressLocality: base.city } : {}), addressCountry: "MA" } }
+          : {}),
+        ...(map ? { hasMap: map } : {}),
+        ...(openingHoursSpec(base.hours).length ? { openingHoursSpecification: openingHoursSpec(base.hours) } : {}),
+        ...(socialLinks(site).length ? { sameAs: socialLinks(site).map((l) => l.href) } : {}),
+      }).replace(/</g, "\\u003c");
   const groups = groupPlansByActivity(site.plans);
   const showGroupTitles = groups.length > 1;
   // Premium pages sell the usual packages; a gym without any keeps the full list.
@@ -416,6 +439,18 @@ export default async function GymSitePage({ params, searchParams }: Props) {
               ) : null}
             </div>
           </div>
+          {mapEmbed ? (
+            <div className={cn("reveal mt-4 overflow-hidden border bg-card", card)}>
+              <iframe
+                src={mapEmbed}
+                title={`${site.name} — ${[site.address, site.city].filter(Boolean).join(", ")}`}
+                className="block h-72 w-full sm:h-96"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+              />
+            </div>
+          ) : null}
         </div>
       </section>
     );
@@ -426,6 +461,7 @@ export default async function GymSitePage({ params, searchParams }: Props) {
   return (
     <div className={cn("min-h-svh bg-background", font.className)} style={font.style}>
       <GymThemeStyle theme={site.theme} brand={brand} />
+      {jsonLd ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} /> : null}
 
       {draft && !embedded ? (
         <div className="flex items-center justify-center gap-2 bg-amber-400 px-4 py-2 text-center text-sm font-medium text-amber-950">
