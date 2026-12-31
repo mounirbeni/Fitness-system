@@ -15,7 +15,8 @@ const csp = [
   "img-src 'self' data: blob: https://www.paypalobjects.com",
   "font-src 'self' data:",
   "connect-src 'self' https://www.paypal.com https://www.sandbox.paypal.com",
-  "frame-src 'self' https://www.paypal.com https://www.sandbox.paypal.com",
+  // Google Maps: the map embedded on gym pages, which are also served at the short /<slug> address.
+  "frame-src 'self' https://www.paypal.com https://www.sandbox.paypal.com https://www.google.com",
   "media-src 'self' blob:",
   "worker-src 'self' blob:",
   "object-src 'none'",
@@ -28,12 +29,9 @@ const csp = [
   .join("; ");
 
 /**
- * Gym landing pages may be framed by this app only (live preview in the page editor),
- * and show their address on an embedded Google map.
+ * Gym landing pages may be framed by this app only (live preview in the page editor).
  */
-const siteCsp = csp
-  .replace("frame-ancestors 'none'", "frame-ancestors 'self'")
-  .replace("frame-src 'self'", "frame-src 'self' https://www.google.com");
+const siteCsp = csp.replace("frame-ancestors 'none'", "frame-ancestors 'self'");
 
 const securityHeaders = [
   { key: "Content-Security-Policy", value: csp },
